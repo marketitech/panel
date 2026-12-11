@@ -13,8 +13,8 @@ button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:10px;p
 button:hover{background:var(--acd)}
 button.g{background:var(--sf);border:1px solid var(--bd);font-weight:600}button.g:hover{background:var(--bg)}button.d{color:var(--rd)}
 :focus-visible{outline:3px solid var(--ac);outline-offset:2px}
-input,select{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--sf);color:var(--tx);margin-top:6px}
-input:focus,select:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px #fcc13155}
+input,select,textarea{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--sf);color:var(--tx);margin-top:6px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px #fcc13155}
 label{display:block;margin-bottom:14px;font-size:14px;font-weight:600}
 .row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
 .auth{min-height:100vh;display:grid;place-items:center;padding:16px}
@@ -52,7 +52,7 @@ td.a{text-align:right}td.a button{padding:6px 12px;font-size:14px;margin-left:6p
 nav{flex-direction:row;align-items:center;overflow-x:auto;border:0;border-bottom:1px solid var(--bd);padding:12px}
 nav .logo{width:110px;margin:0 8px 0 0;flex:none}nav button{white-space:nowrap}nav button.g{margin:0 0 0 auto}
 nav button.on{box-shadow:inset 0 -3px var(--ac)}main{padding:20px 16px}.hero{padding:22px}}
-</style></head>
+.sec{cursor:pointer;letter-spacing:2px}.top>div{display:flex;gap:8px}</style></head>
 <body>
 <div id="auth" class="auth"><form id="login">
 <img class="logo" src="logo.png" alt="Marketitech"><p class="mu">Gestiona tus usuarios, suscripciones, pagos, gastos, deudas y retiros en un solo lugar.</p>
@@ -63,15 +63,21 @@ nav button.on{box-shadow:inset 0 -3px var(--ac)}main{padding:20px 16px}.hero{pad
 <div id="app" class="app" hidden><nav id="nav"></nav><main id="main"></main></div>
 <dialog id="dlg"><form id="frm"></form></dialog><div id="toast" role="status" hidden></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
 <script>
 const SUPABASE_URL='https://ejbvqateictyfycefjtc.supabase.co', SUPABASE_KEY='sb_publishable_lcFoyeo5pAL4sCb-x5OvUQ_IYSSCjMJ', MONEDA='COP';
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 // Campo: [columna, etiqueta, tipo, obligatorio]. tipo: text|email|number|date | [opciones] | '@tabla.columna' (referencia)
 const M={
- clientes:{t:'Usuarios',f:[['nombre','Nombre','text',1],['email','Correo','email'],['telefono','Teléfono','text'],['estado','Estado',['activo','inactivo']]]},
- suscripciones:{t:'Suscripciones',f:[['cliente_id','Usuario','@clientes.nombre',1],['plan','Plan','text',1],['monto','Monto','number',1],['periodicidad','Periodicidad',['mensual','trimestral','anual']],['proximo_cobro','Próximo cobro','date'],['estado','Estado',['activa','pausada','cancelada']]]},
+ clientes:{t:'Usuarios',f:[['documento','Documento','text'],['nombre','Nombre','text',1],['whatsapp','WhatsApp','text'],['email','Email principal','email'],['email2','Email secundario','email'],['fecha_registro','Fecha de registro','date'],['estado','Estado',['activo','inactivo']]]},
+ cuentas:{t:'Cuentas',f:[['num','ID','ro'],['plan','Plan','text',1],['email','Email','email',1],['clave','Contraseña','secret'],['clave_cambio','Último cambio de contraseña','date'],['detalles','Detalles','text'],['revision','Revisión',['pendiente','revisada','con problema']],['fecha_creacion','Fecha de creación','date'],
+  ['dm','Días en mora','calc',0,r=>SC(r).reduce((a,x)=>a+dias(x),0)],
+  ['cm','Clientes en mora','calc',0,r=>new Set(SC(r).filter(x=>dias(x)>0).map(x=>x.cliente_id)).size],
+  ['ua','Usuarios activos','calc',0,r=>nEst(r,'activa')],['uc','Usuarios a cancelar','calc',0,r=>nEst(r,'por cancelar')],['ug','Usuarios gratis','calc',0,r=>nEst(r,'gratis')],
+  ['ud','Usuarios disponibles','calc',0,r=>(r.cupos||0)-SC(r).filter(x=>['activa','por cancelar','gratis'].includes(x.estado)).length],
+  ['cupos','Cupos totales','int'],['renovacion','Fecha de renovación','date'],['instr','Instrucción de pago','text'],['forma_pago','Forma de pago','text']]},
+ suscripciones:{t:'Suscripciones',f:[['cliente_id','Usuario','@clientes.nombre',1],['cuenta_id','Cuenta','@cuentas.email'],['plan','Plan','text',1],['monto','Monto','number',1],['periodicidad','Periodicidad',['mensual','trimestral','anual']],['proximo_cobro','Próximo cobro','date'],['estado','Estado',['activa','por cancelar','gratis','pausada','cancelada']]]},
  pagos:{t:'Pagos',f:[['cliente_id','Usuario','@clientes.nombre'],['suscripcion_id','Suscripción','@suscripciones.plan'],['monto','Monto','number',1],['fecha','Fecha','date',1],['metodo','Método',['transferencia','efectivo','tarjeta','otro']],['nota','Nota','text']]},
  gastos:{t:'Gastos',f:[['concepto','Concepto','text',1],['categoria','Categoría','text'],['monto','Monto','number',1],['fecha','Fecha','date',1]]},
  deudas:{t:'Deudas',f:[['tipo','Tipo',['por cobrar','por pagar']],['contraparte','Persona o empresa','text',1],['monto','Monto','number',1],['abonado','Abonado','number'],['vencimiento','Vence','date'],['estado','Estado',['pendiente','pagada']]]},
@@ -102,9 +108,12 @@ function nav(){$('#nav').innerHTML='<img class="logo" src="logo.png" alt="Market
 function go(k){cur=k;nav();view()}
 
 // Tablas
-const BG={activo:'ok',activa:'ok',pagada:'ok','por cobrar':'ok',pendiente:'warn','por pagar':'warn',inactivo:'mu',pausada:'mu',cancelada:'bad'};
-function cell([k,,t],v){
- if((k==='estado'||k==='tipo')&&v)return `<span class="pill ${BG[v]||'mu'}">${esc(v)}</span>`;
+const BG={revisada:'ok','con problema':'bad','por cancelar':'warn',gratis:'mu',activo:'ok',activa:'ok',pagada:'ok','por cobrar':'ok',pendiente:'warn','por pagar':'warn',inactivo:'mu',pausada:'mu',cancelada:'bad'};
+function cell(f,v,r){const[k,,t]=f;
+ if(t==='calc')return f[4](r);
+ if(t==='secret')return v?`<span class="sec" data-v="${esc(v)}" onclick="this.textContent=this.dataset.v">••••••</span>`:'—';
+ if(t==='date'&&v)return v.split('-').reverse().join('/');
+ if(['estado','tipo','revision'].includes(k)&&v)return `<span class="pill ${BG[v]||'mu'}">${esc(v)}</span>`;
  if(t==='number')return money(v);
  if(typeof t==='string'&&t[0]==='@'){const[tb,c]=t.slice(1).split('.');return esc((D[tb].find(x=>x.id===v)||{})[c])||'—'}
  return esc(v)||'—';
@@ -112,18 +121,18 @@ function cell([k,,t],v){
 function view(){
  if(cur==='resumen')return $('#main').innerHTML=resumen();
  const m=M[cur];
- $('#main').innerHTML=`<div class="top"><h2>${m.t}</h2><button onclick="edit()">Agregar</button></div>
+ $('#main').innerHTML=`<div class="top"><h2>${m.t}</h2><div>${cur==='clientes'?'<button class="g" onclick="imp()">Importar</button>':''}<button onclick="edit()">Agregar</button></div></div>
  <div class="tw"><table><thead><tr>${m.f.map(f=>`<th>${f[1]}</th>`).join('')}<th></th></tr></thead><tbody>
- ${D[cur].map(r=>`<tr>${m.f.map(f=>`<td>${cell(f,r[f[0]])}</td>`).join('')}<td class="a"><button class="g" onclick="edit('${r.id}')">Editar</button><button class="g d" onclick="del('${r.id}')">Eliminar</button></td></tr>`).join('')||`<tr><td colspan="9" class="mu">Aún no hay registros. Usa "Agregar" para crear el primero.</td></tr>`}
+ ${D[cur].map(r=>`<tr>${m.f.map(f=>`<td>${cell(f,r[f[0]],r)}</td>`).join('')}<td class="a"><button class="g" onclick="edit('${r.id}')">Editar</button><button class="g d" onclick="del('${r.id}')">Eliminar</button></td></tr>`).join('')||`<tr><td colspan="9" class="mu">Aún no hay registros. Usa "Agregar" para crear el primero.</td></tr>`}
  </tbody></table></div>`;
 }
 function edit(id){
  eid=id||null;const m=M[cur],r=id?D[cur].find(x=>x.id===id):{};
- $('#frm').innerHTML=`<h3>${id?'Editar':'Agregar'}: ${m.t.toLowerCase()}</h3>`+m.f.map(([k,l,t,q])=>{
-  const v=r[k]??(k==='fecha'?today():'');let i;
+ $('#frm').innerHTML=`<h3>${id?'Editar':'Agregar'}: ${m.t.toLowerCase()}</h3>`+m.f.filter(f=>!['calc','ro'].includes(f[2])).map(([k,l,t,q])=>{
+  const v=r[k]??({fecha:today(),fecha_creacion:today(),cupos:5}[k]??'');let i;
   if(Array.isArray(t))i=`<select name="${k}">${t.map(o=>`<option ${v===o?'selected':''}>${o}</option>`).join('')}</select>`;
   else if(t[0]==='@'){const[tb,c]=t.slice(1).split('.');i=`<select name="${k}" ${q?'required':''}><option value="">Ninguno</option>${D[tb].map(o=>`<option value="${o.id}" ${v===o.id?'selected':''}>${esc(o[c])}</option>`).join('')}</select>`}
-  else i=`<input name="${k}" type="${t}" ${t==='number'?'step="any" min="0"':''} ${q?'required':''} value="${esc(v)}">`;
+  else i=`<input name="${k}" type="${{int:'number',secret:'text'}[t]||t}" ${t==='number'?'step="any" min="0"':t==='int'?'step="1" min="0"':''} ${q?'required':''} value="${esc(v)}">`;
   return `<label>${l}${i}</label>`}).join('')
   +'<div class="row"><button type="button" class="g" onclick="$(\'#dlg\').close()">Cancelar</button><button>Guardar</button></div>';
  $('#dlg').showModal();
@@ -138,6 +147,41 @@ async function del(id){
  if(!confirm('¿Eliminar este registro? No se puede deshacer.'))return;
  const{error}=await db.from(cur).delete().eq('id',id);
  if(error)return toast(error.message);await loadAll();view();
+}
+
+// Cuentas: mora y cupos (mora = suscripción activa o por cancelar con "Próximo cobro" vencido)
+const dias=x=>!['activa','por cancelar'].includes(x.estado)||!x.proximo_cobro?0:Math.max(0,Math.floor((Date.now()-new Date(x.proximo_cobro+'T00:00:00'))/864e5));
+const SC=r=>D.suscripciones.filter(x=>x.cuenta_id===r.id), nEst=(r,e)=>SC(r).filter(x=>x.estado===e).length;
+
+// Importar usuarios (pegar desde Excel o subir CSV/TXT)
+const iso=s=>{s=(s||'').trim();const m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/);return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:/^\d{4}-\d{2}-\d{2}$/.test(s)?s:null};
+function parse(t){
+ const L=t.split(/\r?\n/).filter(l=>l.trim());if(L.length&&/documento/i.test(L[0]))L.shift();
+ const d=L[0]?.includes('\t')?'\t':L[0]?.includes(';')?';':',',seen=new Map(),sin=[];
+ for(const l of L){const c=l.split(d).map(x=>x.trim().replace(/^"|"$/g,'')),doc=(c[0]||'').replace(/[\s.]/g,'');if(!c[1])continue;
+  const r={documento:doc||null,nombre:c[1],whatsapp:(c[2]||'').replace(/[^\d+]/g,'')||null,email:(c[3]||'').toLowerCase()||null,email2:(c[4]||'').toLowerCase()||null,fecha_registro:iso(c[5])};
+  doc?seen.set(doc,r):sin.push(r)}
+ return{con:[...seen.values()],sin};
+}
+let P={con:[],sin:[]};
+function imp(){
+ P={con:[],sin:[]};
+ $('#frm').innerHTML=`<h3>Importar usuarios</h3><p class="mu" style="margin-top:0">Columnas: Documento, Nombre, WhatsApp, Email principal, Email secundario y Fecha de registro (dd/mm/aaaa). Si el documento ya existe, se actualiza con los datos nuevos.</p>
+ <label>Archivo CSV o TXT<input type="file" id="fi" accept=".csv,.tsv,.txt"></label>
+ <label>O pega las filas copiadas desde Excel<textarea id="ta" rows="6"></textarea></label><p id="ip" class="mu"></p>
+ <div class="row"><button type="button" class="g" onclick="$('#dlg').close()">Cancelar</button><button type="button" id="go" disabled>Importar</button></div>`;
+ const upd=t=>{P=parse(t);const n=P.con.length+P.sin.length,ex=P.con.filter(r=>D.clientes.some(c=>c.documento===r.documento)).length;
+  $('#ip').textContent=n?`${n} usuarios listos (${ex} ya existen y se actualizarán).`:'No se encontraron usuarios.';$('#go').disabled=!n};
+ $('#ta').oninput=e=>upd(e.target.value);
+ $('#fi').onchange=async e=>{const f=e.target.files[0];if(!f)return;const b=await f.arrayBuffer();let t;
+  try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{t=new TextDecoder('windows-1252').decode(b)}$('#ta').value=t;upd(t)};
+ $('#go').onclick=async()=>{
+  const{data:{user}}=await db.auth.getUser(),add=r=>({...r,user_id:user.id});let err;
+  for(let i=0;i<P.con.length&&!err;i+=500)err=(await db.from('clientes').upsert(P.con.slice(i,i+500).map(add),{onConflict:'user_id,documento'})).error;
+  if(!err&&P.sin.length)err=(await db.from('clientes').insert(P.sin.map(add))).error;
+  if(err)return toast(err.message);
+  const n=P.con.length+P.sin.length;$('#dlg').close();await loadAll();view();toast(`Se importaron ${n} usuarios`)};
+ $('#dlg').showModal();
 }
 
 // Resumen
