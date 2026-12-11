@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marketitech · Gestión</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f6f7;--sf:#fff;--tx:#141414;--mu:#6b7280;--ac:#fcc131;--acd:#ebb32e;--soft:#fef5de;--bd:#e7e9ec;--rd:#e5484d;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 Nunito,system-ui,sans-serif}
+h2{margin:0;font-size:26px;font-weight:800;letter-spacing:-.01em}.mu{color:var(--mu)}
+.logo{display:block;height:auto}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:10px;padding:10px 18px;background:var(--ac);color:var(--tx);transition:background .15s}
+button:hover{background:var(--acd)}
+button.g{background:var(--sf);border:1px solid var(--bd);font-weight:600}button.g:hover{background:var(--bg)}button.d{color:var(--rd)}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+input,select{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--sf);color:var(--tx);margin-top:6px}
+input:focus,select:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px #fcc13155}
+label{display:block;margin-bottom:14px;font-size:14px;font-weight:600}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+.auth{min-height:100vh;display:grid;place-items:center;padding:16px}
+.auth form,dialog form{background:var(--sf);padding:32px;border-radius:16px;width:min(420px,100%)}
+.auth .logo{width:230px;margin-bottom:14px}.auth p{margin:0 0 24px}
+dialog{border:0;padding:0;border-radius:16px;background:transparent;color:var(--tx)}dialog::backdrop{background:#0d0d0d80}
+dialog h3{margin:0 0 18px;font-size:20px;font-weight:800}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+nav{padding:26px 14px;background:var(--sf);border-right:1px solid var(--bd);display:flex;flex-direction:column;gap:4px}
+nav .logo{width:150px;margin:0 10px 26px}
+nav button{background:none;color:var(--mu);text-align:left;font-weight:600;padding:10px 12px}
+nav button:hover{background:var(--bg);color:var(--tx)}
+nav button.on{background:var(--soft);color:var(--tx);font-weight:800;box-shadow:inset 4px 0 var(--ac)}
+nav button.g{margin-top:auto;text-align:center;border:1px solid var(--bd);background:var(--sf);color:var(--tx)}
+main{padding:36px 40px;max-width:1040px;width:100%}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.tw{overflow-x:auto;background:var(--sf);border:1px solid var(--bd);border-radius:16px}
+table{width:100%;border-collapse:collapse}th,td{padding:13px 18px;text-align:left;white-space:nowrap}
+th{font-size:13px;font-weight:700;color:var(--mu);background:#fafbfb;border-bottom:1px solid var(--bd)}
+td{border-bottom:1px solid var(--bd);font-variant-numeric:tabular-nums}tbody tr:last-child td{border:0}tbody tr:hover{background:var(--soft)}
+td.a{text-align:right}td.a button{padding:6px 12px;font-size:14px;margin-left:6px}
+.pill{display:inline-block;padding:2px 12px;border-radius:999px;font-size:13px;font-weight:700}
+.pill.ok{background:#e3f5ec;color:#11643f}.pill.warn{background:#fff1c9;color:#7a5200}.pill.bad{background:#fde4e4;color:#a12a2f}.pill.mu{background:#eceef1;color:#4b5563}
+.hero{background:var(--tx);color:#fff;border-radius:20px;padding:32px;margin-bottom:20px}
+.hero p{margin:0;color:#b9bcc2}
+.big{font-size:clamp(40px,8vw,68px);font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:4px 0;font-variant-numeric:tabular-nums}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:20px 0 12px;background:#2b2d31}
+.leg{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.st{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;margin:0;background:var(--bd);border:1px solid var(--bd);border-radius:16px;overflow:hidden}
+.st div{background:var(--sf);padding:18px 22px}.st dt{font-size:14px;color:var(--mu)}
+.st dd{margin:0;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--tx);color:#fff;padding:12px 18px;border-radius:12px;z-index:9;max-width:90vw}
+@media(max-width:760px){.app{grid-template-columns:1fr}
+nav{flex-direction:row;align-items:center;overflow-x:auto;border:0;border-bottom:1px solid var(--bd);padding:12px}
+nav .logo{width:110px;margin:0 8px 0 0;flex:none}nav button{white-space:nowrap}nav button.g{margin:0 0 0 auto}
+nav button.on{box-shadow:inset 0 -3px var(--ac)}main{padding:20px 16px}.hero{padding:22px}}
+</style></head>
+<body>
+<div id="auth" class="auth"><form id="login">
+<img class="logo" src="logo.png" alt="Marketitech"><p class="mu">Gestiona tus usuarios, suscripciones, pagos, gastos, deudas y retiros en un solo lugar.</p>
+<label>Correo<input id="em" type="email" required autocomplete="email"></label>
+<label>Contraseña<input id="pw" type="password" minlength="6" required autocomplete="current-password"></label>
+<div class="row"><button type="button" class="g" id="signup">Crear cuenta</button><button>Entrar</button></div>
+</form></div>
+<div id="app" class="app" hidden><nav id="nav"></nav><main id="main"></main></div>
+<dialog id="dlg"><form id="frm"></form></dialog><div id="toast" role="status" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL='https://TU-PROYECTO.supabase.co', SUPABASE_KEY='TU_ANON_KEY', MONEDA='COP';
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+// Campo: [columna, etiqueta, tipo, obligatorio]. tipo: text|email|number|date | [opciones] | '@tabla.columna' (referencia)
+const M={
+ clientes:{t:'Usuarios',f:[['nombre','Nombre','text',1],['email','Correo','email'],['telefono','Teléfono','text'],['estado','Estado',['activo','inactivo']]]},
+ suscripciones:{t:'Suscripciones',f:[['cliente_id','Usuario','@clientes.nombre',1],['plan','Plan','text',1],['monto','Monto','number',1],['periodicidad','Periodicidad',['mensual','trimestral','anual']],['proximo_cobro','Próximo cobro','date'],['estado','Estado',['activa','pausada','cancelada']]]},
+ pagos:{t:'Pagos',f:[['cliente_id','Usuario','@clientes.nombre'],['suscripcion_id','Suscripción','@suscripciones.plan'],['monto','Monto','number',1],['fecha','Fecha','date',1],['metodo','Método',['transferencia','efectivo','tarjeta','otro']],['nota','Nota','text']]},
+ gastos:{t:'Gastos',f:[['concepto','Concepto','text',1],['categoria','Categoría','text'],['monto','Monto','number',1],['fecha','Fecha','date',1]]},
+ deudas:{t:'Deudas',f:[['tipo','Tipo',['por cobrar','por pagar']],['contraparte','Persona o empresa','text',1],['monto','Monto','number',1],['abonado','Abonado','number'],['vencimiento','Vence','date'],['estado','Estado',['pendiente','pagada']]]},
+ retiros:{t:'Retiros',f:[['monto','Monto','number',1],['fecha','Fecha','date',1],['destino','Destino','text'],['nota','Nota','text']]}
+};
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const money=n=>new Intl.NumberFormat('es-CO',{style:'currency',currency:MONEDA,maximumFractionDigits:0}).format(n||0);
+const today=()=>new Date().toISOString().slice(0,10);
+let D={}, cur='resumen', eid=null;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;setTimeout(()=>t.hidden=true,4500)};
+
+// Sesión
+const cred=()=>({email:$('#em').value,password:$('#pw').value});
+$('#login').onsubmit=async e=>{e.preventDefault();const{error}=await db.auth.signInWithPassword(cred());error?toast(error.message):boot()};
+$('#signup').onclick=async()=>{const{data,error}=await db.auth.signUp(cred());if(error)return toast(error.message);data.session?boot():toast('Revisa tu correo para confirmar la cuenta')};
+async function salir(){await db.auth.signOut();boot()}
+async function boot(){
+ if(SUPABASE_URL.includes('TU-PROYECTO'))toast('Falta configurar SUPABASE_URL y SUPABASE_KEY en index.html');
+ const{data:{session}}=await db.auth.getSession();
+ $('#auth').hidden=!!session;$('#app').hidden=!session;
+ if(session){await loadAll();nav();view()}
+}
+async function loadAll(){for(const k in M){const{data,error}=await db.from(k).select('*').order('created_at',{ascending:false});if(error){toast(error.message);D[k]=[]}else D[k]=data}}
+
+// Navegación
+const tabs={resumen:'Resumen',...Object.fromEntries(Object.entries(M).map(([k,m])=>[k,m.t]))};
+function nav(){$('#nav').innerHTML='<img class="logo" src="logo.png" alt="Marketitech">'+Object.entries(tabs).map(([k,t])=>`<button class="${k===cur?'on':''}" onclick="go('${k}')">${t}</button>`).join('')+'<button class="g" onclick="salir()">Cerrar sesión</button>'}
+function go(k){cur=k;nav();view()}
+
+// Tablas
+const BG={activo:'ok',activa:'ok',pagada:'ok','por cobrar':'ok',pendiente:'warn','por pagar':'warn',inactivo:'mu',pausada:'mu',cancelada:'bad'};
+function cell([k,,t],v){
+ if((k==='estado'||k==='tipo')&&v)return `<span class="pill ${BG[v]||'mu'}">${esc(v)}</span>`;
+ if(t==='number')return money(v);
+ if(typeof t==='string'&&t[0]==='@'){const[tb,c]=t.slice(1).split('.');return esc((D[tb].find(x=>x.id===v)||{})[c])||'—'}
+ return esc(v)||'—';
+}
+function view(){
+ if(cur==='resumen')return $('#main').innerHTML=resumen();
+ const m=M[cur];
+ $('#main').innerHTML=`<div class="top"><h2>${m.t}</h2><button onclick="edit()">Agregar</button></div>
+ <div class="tw"><table><thead><tr>${m.f.map(f=>`<th>${f[1]}</th>`).join('')}<th></th></tr></thead><tbody>
+ ${D[cur].map(r=>`<tr>${m.f.map(f=>`<td>${cell(f,r[f[0]])}</td>`).join('')}<td class="a"><button class="g" onclick="edit('${r.id}')">Editar</button><button class="g d" onclick="del('${r.id}')">Eliminar</button></td></tr>`).join('')||`<tr><td colspan="9" class="mu">Aún no hay registros. Usa "Agregar" para crear el primero.</td></tr>`}
+ </tbody></table></div>`;
+}
+function edit(id){
+ eid=id||null;const m=M[cur],r=id?D[cur].find(x=>x.id===id):{};
+ $('#frm').innerHTML=`<h3>${id?'Editar':'Agregar'}: ${m.t.toLowerCase()}</h3>`+m.f.map(([k,l,t,q])=>{
+  const v=r[k]??(k==='fecha'?today():'');let i;
+  if(Array.isArray(t))i=`<select name="${k}">${t.map(o=>`<option ${v===o?'selected':''}>${o}</option>`).join('')}</select>`;
+  else if(t[0]==='@'){const[tb,c]=t.slice(1).split('.');i=`<select name="${k}" ${q?'required':''}><option value="">Ninguno</option>${D[tb].map(o=>`<option value="${o.id}" ${v===o.id?'selected':''}>${esc(o[c])}</option>`).join('')}</select>`}
+  else i=`<input name="${k}" type="${t}" ${t==='number'?'step="any" min="0"':''} ${q?'required':''} value="${esc(v)}">`;
+  return `<label>${l}${i}</label>`}).join('')
+  +'<div class="row"><button type="button" class="g" onclick="$(\'#dlg\').close()">Cancelar</button><button>Guardar</button></div>';
+ $('#dlg').showModal();
+}
+$('#frm').onsubmit=async e=>{
+ e.preventDefault();const o=Object.fromEntries(new FormData(e.target));for(const k in o)if(o[k]==='')o[k]=null;
+ const{error}=await(eid?db.from(cur).update(o).eq('id',eid):db.from(cur).insert(o));
+ if(error)return toast(error.message);
+ $('#dlg').close();await loadAll();view();
+};
+async function del(id){
+ if(!confirm('¿Eliminar este registro? No se puede deshacer.'))return;
+ const{error}=await db.from(cur).delete().eq('id',id);
+ if(error)return toast(error.message);await loadAll();view();
+}
+
+// Resumen
+const S=(k,f,w=()=>1)=>D[k].filter(w).reduce((a,r)=>a+Number(r[f]||0),0);
+function resumen(){
+ const ing=S('pagos','monto'),gas=S('gastos','monto'),ret=S('retiros','monto'),bal=ing-gas-ret;
+ const deuda=t=>{const w=d=>d.estado!=='pagada'&&d.tipo===t;return S('deudas','monto',w)-S('deudas','abonado',w)};
+ const fx={mensual:1,trimestral:1/3,anual:1/12},act=D.suscripciones.filter(s=>s.estado==='activa');
+ const mrr=act.reduce((a,s)=>a+Number(s.monto)*(fx[s.periodicidad]||1),0);
+ const p=n=>ing>0?Math.min(100,n/ing*100):0;
+ const st=[['Pagos recibidos',money(ing)],['Gastos',money(gas)],['Retiros',money(ret)],['Por cobrar',money(deuda('por cobrar'))],['Por pagar',money(deuda('por pagar'))],['Ingreso mensual de suscripciones',money(mrr)],['Suscripciones activas',act.length],['Usuarios activos',D.clientes.filter(c=>c.estado==='activo').length]];
+ return `<section class="hero"><p>Balance: pagos menos gastos y retiros</p><div class="big">${money(bal)}</div>
+ <div class="bar"><i style="width:${p(gas)}%;background:var(--rd)"></i><i style="width:${p(ret)}%;background:#8b8f98"></i><i style="flex:1;background:var(--ac)"></i></div>
+ <p class="leg"><span><i style="background:var(--rd)"></i>Gastos</span><span><i style="background:#8b8f98"></i>Retiros</span><span><i style="background:var(--ac)"></i>Lo que queda</span></p></section>
+ <dl class="st">${st.map(([l,v])=>`<div><dt>${l}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+}
+boot();
+</script></body></html>
