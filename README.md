@@ -73,3 +73,12 @@ Ejecuta una vez `supabase/08_estado_cuentas.sql` (después del 07).
 ## Actualización: enlace propio para cada módulo
 
 Cada módulo (Resumen, Usuarios, Cuentas, Suscripciones, Ingresos, Gastos, Deudas, Retiros, Horas trabajadas, Configuración) tiene su propia dirección, por ejemplo `…/panel/#/cuentas` o `…/panel/#/usuarios`. Al recargar la página se queda en el mismo módulo, el enlace se puede guardar o compartir, y los botones Atrás y Adelante del navegador cambian de módulo.
+
+## Actualización: ajustes dentro de cada módulo
+
+Los ajustes de cada módulo ahora están dentro del mismo módulo, en una pestaña **Configuración** (arriba, junto al nombre del módulo):
+
+- **Cuentas → Configuración** (`#/cuentas/configuracion`): plataformas y planes. Las plataformas ya no aparecen debajo de Suscripciones.
+- **Ingresos → Configuración** (`#/ingresos/configuracion`): cuentas de recaudo.
+- **Gastos → Configuración** (`#/gastos/configuracion`): medios de pago.
+- El módulo **Configuración** queda como configuración general: equipo y permisos, con enlaces a los ajustes de cada módulo.
