@@ -69,3 +69,7 @@ Ejecuta una vez `supabase/08_estado_cuentas.sql` (después del 07).
 - **Cuentas**: nueva columna **Estado** (activa o inactiva), junto al ID. Se cambia con triple clic en la celda. Las cuentas nuevas quedan como activas.
 - **Importar cuentas**: el formato tiene una última columna, Estado (Activa o Inactiva). Si se deja vacía, la cuenta queda activa; los archivos de antes siguen sirviendo.
 - Las cuentas **inactivas** no aparecen en "Cuentas por pagar ahora" ni generan tareas de pago.
+
+## Actualización: enlace propio para cada módulo
+
+Cada módulo (Resumen, Usuarios, Cuentas, Suscripciones, Ingresos, Gastos, Deudas, Retiros, Horas trabajadas, Configuración) tiene su propia dirección, por ejemplo `…/panel/#/cuentas` o `…/panel/#/usuarios`. Al recargar la página se queda en el mismo módulo, el enlace se puede guardar o compartir, y los botones Atrás y Adelante del navegador cambian de módulo.

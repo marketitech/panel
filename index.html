@@ -310,7 +310,7 @@ async function boot(){
  if(SUPABASE_URL.includes('TU-PROYECTO'))toast('Falta configurar SUPABASE_URL y SUPABASE_KEY en index.html');
  const{data:{session}}=await db.auth.getSession();
  $('#auth').hidden=!!session;$('#app').hidden=!session;
- if(session){const{data:r}=await db.rpc('mi_rol');ROL=r||'admin';await loadAll();vivo();nav();view();const n=tareas().length;if(n)toast(`Hay ${n} ${n===1?'tarea pendiente':'tareas pendientes'} para el equipo.`)}
+ if(session){const{data:r}=await db.rpc('mi_rol');ROL=r||'admin';await loadAll();vivo();cur=mhash()||cur;nav();view();const n=tareas().length;if(n)toast(`Hay ${n} ${n===1?'tarea pendiente':'tareas pendientes'} para el equipo.`)}
 }
 async function todas(k,ord){let L=[];for(let i=0;;i+=1000){let q=db.from(k).select('*');if(ord)q=q.order(ord,{ascending:false});const{data,error}=await q.order('id').range(i,i+999);if(error)return{error};L=L.concat(data);if(data.length<1000)return{data:L}}}
 const TBS=()=>[...Object.keys(M),'empleados','horas_trabajadas'],ORD=k=>k==='horas_trabajadas'?null:k==='equipo'?'invitado_en':'created_at';
@@ -350,9 +350,15 @@ const IC={resumen:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y
  tareas:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
  salir:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'};
 const ico=k=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]||''}</svg>`;
-function nav(){$('#nav').innerHTML='<div class="logo brand">Aplicación</div>'+Object.entries(tabs).map(([k,t])=>`<button class="${k===cur?'on':''}" onclick="go('${k}')">${ico(k)}<span>${t}</span></button>`).join('')+`<button class="g" onclick="salir()">${ico('salir')}<span>Cerrar sesión</span></button>`}
+function nav(){msync();$('#nav').innerHTML='<div class="logo brand">Aplicación</div>'+Object.entries(tabs).map(([k,t])=>`<button class="${k===cur?'on':''}" onclick="go('${k}')">${ico(k)}<span>${t}</span></button>`).join('')+`<button class="g" onclick="salir()">${ico('salir')}<span>Cerrar sesión</span></button>`}
 const FOC={clientes:"#main input.tfi[aria-label='Filtrar Documento']",cuentas:"#main table.cta input.tfi[aria-label='Filtrar ID']",gastos:"#main table.gsh input.tfi[aria-label='Filtrar Cuenta']"};
 function go(k){cur=k;nav();view();const i=FOC[k]&&$(FOC[k]);if(i)i.focus({preventScroll:true})}
+// Enlace de cada módulo: la dirección termina en #/nombre-del-módulo (por ejemplo #/cuentas), así se puede recargar, guardar o compartir
+const MSLUG={clientes:'usuarios',pagos:'ingresos',horas:'horas-trabajadas',config:'configuracion'},mslug=k=>MSLUG[k]||k,
+ mhash=()=>{const h=decodeURIComponent(location.hash.replace(/^#\/?/,'')).toLowerCase();return Object.keys(tabs).find(k=>mslug(k)===h)||null};
+function msync(){const h='#/'+mslug(cur);if(location.hash!==h)history[mhash()?'pushState':'replaceState'](null,'',h);document.title=(tabs[cur]||'Gestión')+' · Marketitech'}
+addEventListener('popstate',()=>{const k=mhash();if(k&&k!==cur&&!$('#app').hidden)go(k)});
+addEventListener('hashchange',()=>{const k=mhash();if(k&&k!==cur&&!$('#app').hidden)go(k)});
 
 // Tablas
 const BG={revisada:'ok','con problema':'bad','por cancelar':'warn',gratis:'mu',activo:'ok',activa:'ok',pagada:'ok','por cobrar':'ok',pendiente:'warn','por pagar':'warn',inactivo:'mu',inactiva:'mu',pausada:'mu',cancelada:'bad'};
