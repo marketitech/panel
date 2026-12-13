@@ -131,6 +131,12 @@ td.a button{padding:4px 10px;font-size:13px}.pill{padding:1px 10px;font-size:12p
 .sheet tr.pr td{background:#fafbfc}.pr .perf{display:flex;flex-wrap:wrap;gap:4px 22px;margin:4px 0 0}.pr .perf li{display:block;border:0;padding:0}
 @media(max-width:1100px){.sheetw{overflow-x:auto}.sheet{min-width:1000px}}
 .sheet tr.ad td{text-align:center;padding:6px;background:#fafbfc}
+/* Columnas: ancho (arrastrar el borde derecho del título) y orden (arrastrar el título) */
+#main thead th{position:relative}#main th .crh{position:absolute;top:0;right:0;width:6px;height:100%;cursor:col-resize;z-index:2;user-select:none}
+#main th .crh:hover,#main th .crh.on{background:var(--ac)}#main th.cdr{cursor:grab}#main th.cdr:active{cursor:grabbing}
+#main th.dl{box-shadow:inset 3px 0 var(--ac)}#main th.dr{box-shadow:inset -3px 0 var(--ac)}body.crs,body.crs *{cursor:col-resize!important;user-select:none}
+.crb{display:flex;justify-content:flex-end;margin:0 0 6px}.crb button{padding:4px 10px;font-size:12px}
+.sheet td.x .vd{padding:2px 8px;font-size:12px;font-weight:600;margin-right:4px;white-space:nowrap}.sheet td.x .vd.on{background:var(--soft)}
 .plus{background:none;color:var(--tx);border:1px dashed #aab3c0;border-radius:8px;width:100%;padding:4px;font-size:20px;line-height:1.2}.plus:hover{background:var(--soft)}
 .gg .lb{margin-bottom:10px;font-size:12px;font-weight:600}
 .gcp{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px;min-height:34px}.gcp .cp{margin:0;padding:6px 10px;font-size:12.5px}
@@ -991,14 +997,14 @@ function cuentas(){
   H2=Object.keys(SUB).map(k=>`<th class="sub" title="${TT[k]}">${tfh('cuentas',k,SUB[k])}</th>`).join(''),
   H3=m.f.map(f=>`<th>${CC[f[0]]?tfi('cuentas',f[0],TT[f[0]]||ST[f[0]]||SH[f[0]]||f[1],1):''}</th>`).join('')+`<th>${tfb('cuentas')}</th>`,
   td=(r,f)=>{const k=f[0],t=f[2];
-   if(k==='codigo')return `<td class="idc${we?' c':''}" ${we?`data-e="cuentas|${r.id}|codigo"`:''}><span class="xp" onclick="event.stopPropagation();tx('${r.id}')">${X.has(r.id)?'▾':'▸'}</span><b>${esc(cid(r))}</b></td>`;
+   if(k==='codigo')return `<td class="idc${we?' c':''}" ${we?`data-e="cuentas|${r.id}|codigo"`:''}><b>${esc(cid(r))}</b></td>`;
    if(t==='bool')return `<td class="ck"><input type="checkbox" ${r[k]?'checked':''} ${we?'':'disabled'} onchange="cnr('${r.id}',this.checked)" title="${ST[k]}" aria-label="No renovar"></td>`;
    if(t==='calc'){const v=f[4](r),c=['dm','cm'].includes(k)?(v>0?' bad':' zero'):k==='ud'?(v<0?' bad':v>0?' ok':' zero'):(v?'':' zero');return `<td class="n${c}">${v}</td>`}
    return `<td class="${we?'c':''}" ${we?`data-e="cuentas|${r.id}|${k}"`:''}>${cv(f,r[k])}</td>`},
   NR=!we?'':!NO?`<tr class="ad"><td colspan="21"><button class="plus" onclick="NO=1;view()" title="Agregar cuenta">+</button></td></tr>`:`<tr class="nr">${m.f.map(f=>f[2]==='ro'?'<td><span class="xp">＋ Nueva</span></td>':['calc','bool'].includes(f[2])?'<td></td>':`<td class="c" onclick="ce(this,'cuentas','new','${f[0]}')">${cv(f,NW[f[0]])}</td>`).join('')}<td class="x"><button class="sv" onclick="na()" title="Guardar cuenta nueva">✓</button><button class="rm" onclick="NO=0;NW={};view()" title="Cancelar">✕</button></td></tr>`,
-  R=L.map(r=>`<tr>${m.f.map(f=>td(r,f)).join('')}<td class="x">${we?`<button class="rm" onclick="del('${r.id}','cuentas')" title="Eliminar cuenta">✕</button>`:''}</td></tr>${X.has(r.id)?`<tr class="pr"><td></td><td colspan="${m.f.length}"><b>Perfiles · ${NP(r)} según el plan</b><ul class="perf">${perf(r)}</ul></td></tr>`:''}`).join('');
+  R=L.map(r=>`<tr>${m.f.map(f=>td(r,f)).join('')}<td class="x"><button type="button" class="g vd${X.has(r.id)?' on':''}" onclick="tx('${r.id}')" aria-expanded="${X.has(r.id)}">${X.has(r.id)?'Ocultar':'Ver detalles'}</button>${we?`<button class="rm" onclick="del('${r.id}','cuentas')" title="Eliminar cuenta">✕</button>`:''}</td></tr>${X.has(r.id)?`<tr class="pr"><td colspan="${m.f.length+1}"><b>Perfiles · ${NP(r)} según el plan</b><ul class="perf">${perf(r)}</ul></td></tr>`:''}`).join('');
  return `<div class="top"><h2>${CT?'Correos':'Cuentas'}<span class="mu" id="tc_cuentas">${L.length<B.length?` · ${L.length} de ${B.length}`:''}</span>${inf((we?'Doble clic en una celda copia su texto; triple clic la edita · Enter guarda, Esc cancela · ▸ muestra los perfiles. El botón + al final de la tabla crea una cuenta nueva: completa plan y correo, y pulsa ✓.':'Doble clic en una celda copia su texto · ▸ muestra los perfiles de cada cuenta. Tu rol es de solo lectura.')+' Clic en el título de una columna para ordenar; escribe bajo el título para filtrar (en las columnas de números también >, < o =, por ejemplo >0 en Días en mora). ⟲ quita filtros y orden.')}</h2><div><button class="g" onclick="xa()">${X.size?'Ocultar perfiles':'Mostrar perfiles'}</button><button class="g" onclick="fmt()">Descargar formato</button>${we?'<button class="g" onclick="imp(\'cuentas\')">Importar</button>':''}</div></div>
- <div class="sheetw"><table class="sheet cta"><colgroup>${m.f.map(f=>`<col style="width:${W[f[0]]}%">`).join('')}<col style="width:3%"></colgroup><thead><tr>${H1}</tr><tr>${H2}</tr><tr class="fr">${H3}</tr></thead>
+ <div class="sheetw"><table class="sheet cta"><colgroup>${m.f.map(f=>`<col style="width:${W[f[0]]}%">`).join('')}<col style="width:8%"></colgroup><thead><tr>${H1}</tr><tr>${H2}</tr><tr class="fr">${H3}</tr></thead>
  <tbody id="tb_cuentas">${R||`<tr><td colspan="21" class="mu">${B.length?'Ninguna cuenta coincide con la búsqueda o los filtros.':CT?'Aún no hay correos. Son las cuentas de plataformas de tipo Correo (por ejemplo Gmail).':'Aún no hay cuentas. Crea primero una plataforma y un plan en la pestaña Configuración de este módulo.'}</td></tr>`}</tbody><tbody>${NR}</tbody></table></div>`;
 }
 
@@ -1146,6 +1152,62 @@ function imp(k='clientes'){
 
 // Resumen
 const S=(k,f,w=()=>1)=>D[k].filter(w).reduce((a,r)=>a+Number(r[f]||0),0);
+// Columnas de las tablas: cada persona puede cambiar el ancho (arrastrando el borde derecho del título)
+// y el orden (arrastrando el título). Se guarda en este navegador, por tabla. "Restablecer columnas" vuelve al diseño original.
+const COLK='cols:';
+const cokey=t=>{const b=t.querySelector('tbody[id]');return COLK+cur+(CFG?'/cfg':'')+(CT?'/ct':'')+'|'+(b?b.id:[...t.classList].join('.')+'#'+[...document.querySelectorAll('#main table')].filter(x=>x.className===t.className).indexOf(t))};
+const coget=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch{return{}}},coset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+// Estructura de la tabla: columnas, nombre de cada una y grupos que se mueven juntos (títulos que abarcan varias columnas)
+function costr(t){const H=[...t.tHead.rows],G=[];
+ H.forEach((tr,ri)=>{G[ri]=G[ri]||[];let c=0;[...tr.cells].forEach(td=>{while(G[ri][c])c++;if(td.dataset.oc==null)td.dataset.oc=c;else c=+td.dataset.oc;const cs=td.colSpan||1,rs=td.rowSpan||1;
+  for(let i=0;i<rs;i++){G[ri+i]=G[ri+i]||[];for(let j=0;j<cs;j++)G[ri+i][c+j]=td}c+=cs})});
+ const n=Math.max(0,...G.map(r=>r.length)),nm=[],leaf=[],U=[...Array(n).keys()].map(i=>[i]);
+ for(let c=0;c<n;c++){let L=null;for(let ri=H.length-1;ri>=0;ri--){if(H[ri].classList.contains('fr'))continue;const td=G[ri]&&G[ri][c];if(td&&(td.colSpan||1)===1){L=td;break}}
+  leaf[c]=L;let x=L?L.textContent.replace(/[▲▼]|\bi$/g,'').trim():'';if(!x)x='col'+c;while(nm.includes(x))x+='·';nm[c]=x}
+ const top=[];H.forEach((tr,ri)=>{if(tr.classList.contains('fr'))return;[...tr.cells].forEach(td=>{const c=+td.dataset.oc,cs=td.colSpan||1;if(cs>1&&cs<n){const g=[...Array(cs).keys()].map(j=>c+j);g.forEach(j=>U[j]=g);top[c]=top[c]||td}else if(cs===1&&top[c]==null&&!(U[c].length>1))top[c]=td})});
+ const units=[],seen=new Set();for(let c=0;c<n;c++){const u=U[c];if(seen.has(u[0]))continue;seen.add(u[0]);units.push({cols:u,name:u.map(i=>nm[i]).join('+'),th:top[u[0]]})}
+ return{n,nm,leaf,units}}
+function colay(t){if(!t.tHead||t.closest('.hcal')||t.classList.contains('hcal'))return;const k=cokey(t),P=coget(k),S=costr(t);if(!S.n)return;
+ // orden
+ let ord=S.units;if(P.o&&P.o.length){const by=new Map(S.units.map(u=>[u.name,u]));ord=P.o.map(x=>by.get(x)).filter(Boolean);S.units.forEach((u,i)=>{if(!ord.includes(u))ord.splice(Math.min(i,ord.length),0,u)})}
+ const pos=[];let q=0;ord.forEach(u=>u.cols.forEach(c=>pos[c]=q++));const sig=JSON.stringify([ord.map(u=>u.name),P.w||{}]);
+ const ok=tr=>[...tr.cells].every(td=>(td.colSpan||1)===1||ord.some(u=>u.cols.length===td.colSpan&&u.cols[0]===+td.dataset.oc));
+ const re=tr=>{if(tr.dataset.cs===sig)return;let c=0;[...tr.cells].forEach(td=>{if(td.dataset.oc==null)td.dataset.oc=c;c=+td.dataset.oc+(td.colSpan||1)});
+  if(ok(tr)){const C=[...tr.cells].sort((a,b)=>pos[+a.dataset.oc]-pos[+b.dataset.oc]);if(C.some((td,i)=>td!==tr.cells[i]))C.forEach(td=>tr.appendChild(td))}tr.dataset.cs=sig};
+ [...t.tHead.rows].forEach(re);[...t.tBodies].forEach(b=>[...b.rows].forEach(re));
+ // anchos
+ let cg=t.querySelector('colgroup');const cols=cg?[...cg.children]:[];
+ if(cols.length===S.n){cols.forEach((c,i)=>{if(c.dataset.oc==null)c.dataset.oc=i});const C=[...cols].sort((a,b)=>pos[+a.dataset.oc]-pos[+b.dataset.oc]);if(C.some((x,i)=>x!==cg.children[i]))C.forEach(x=>cg.appendChild(x))}
+ if(P.w&&Object.keys(P.w).length){if(!cg||cols.length!==S.n){if(cg)cg.remove();cg=document.createElement('colgroup');for(let i=0;i<S.n;i++){const c=document.createElement('col');c.dataset.oc=i;cg.appendChild(c)}t.prepend(cg);
+   [...cg.children].sort((a,b)=>pos[+a.dataset.oc]-pos[+b.dataset.oc]).forEach(x=>cg.appendChild(x))}
+  let tw=0;[...cg.children].forEach(c=>{const w=P.w[S.nm[+c.dataset.oc]]||Math.round((S.leaf[+c.dataset.oc]||{}).offsetWidth||100);c.style.width=w+'px';tw+=w});
+  t.style.tableLayout='fixed';t.style.width=tw+'px';t.style.minWidth='0'}
+ // controles: borde para el ancho y título arrastrable para el orden
+ S.leaf.forEach((th,c)=>{if(th&&!th.querySelector('.crh')){const h=document.createElement('span');h.className='crh';h.title='Arrastra para cambiar el ancho · doble clic para volver al ancho original';h.onmousedown=e=>cores(e,t,c);h.ondblclick=e=>{e.stopPropagation();const P=coget(k);if(P.w){delete P.w[S.nm[c]];if(!Object.keys(P.w).length)delete P.w;coset(k,P)}view()};h.onclick=e=>e.stopPropagation();th.appendChild(h)}});
+ S.units.forEach(u=>{const th=u.th;if(!th||th.draggable)return;th.draggable=true;th.classList.add('cdr');th.title=th.title||'Arrastra el título para cambiar el orden de las columnas';
+  th.ondragstart=e=>{if(e.target.closest&&e.target.closest('input,.crh'))return e.preventDefault();e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',u.name);CDRAG={t,name:u.name}};
+  th.ondragover=e=>{if(!CDRAG||CDRAG.t!==t)return;e.preventDefault();const r=th.getBoundingClientRect(),R=e.clientX>r.left+r.width/2;th.classList.toggle('dr',R);th.classList.toggle('dl',!R)};
+  th.ondragleave=()=>th.classList.remove('dl','dr');
+  th.ondrop=e=>{if(!CDRAG||CDRAG.t!==t)return;e.preventDefault();const R=th.classList.contains('dr');th.classList.remove('dl','dr');const src=CDRAG.name;CDRAG=null;if(src===u.name)return;
+   const P=coget(k),cur0=costr(t);let o=(P.o&&P.o.length?P.o:[]).filter(x=>cur0.units.some(v=>v.name===x));cur0.units.forEach((v,i)=>{if(!o.includes(v.name))o.splice(Math.min(i,o.length),0,v.name)});
+   o=o.filter(x=>x!==src);o.splice(o.indexOf(u.name)+(R?1:0),0,src);P.o=o;coset(k,P);colay(t);cobtn(t)};
+  th.ondragend=()=>{CDRAG=null;t.querySelectorAll('th.dl,th.dr').forEach(x=>x.classList.remove('dl','dr'))}});
+ cobtn(t)}
+let CDRAG=null;
+// Botón "Restablecer columnas" encima de la tabla, solo si se cambió algo
+function cobtn(t){const w=t.closest('.sheetw,.tw')||t,k=cokey(t),P=coget(k),has=(P.o&&P.o.length)||(P.w&&Object.keys(P.w).length),b=w.previousElementSibling&&w.previousElementSibling.classList.contains('crb')?w.previousElementSibling:null;
+ if(!has){if(b)b.remove();return}if(b)return;const d=document.createElement('div');d.className='crb';d.innerHTML='<button type="button" class="g" title="Vuelve al orden y ancho originales de las columnas de esta tabla">Restablecer columnas</button>';
+ d.firstChild.onclick=()=>{localStorage.removeItem(k);view()};w.before(d)}
+function cores(e,t,c){e.preventDefault();e.stopPropagation();const k=cokey(t),S=costr(t),P=coget(k);P.w=P.w||{};
+ // al empezar, fija el ancho actual de todas las columnas en píxeles
+ S.leaf.forEach((th,i)=>{if(P.w[S.nm[i]]==null)P.w[S.nm[i]]=Math.round(th?th.offsetWidth:100)});coset(k,P);colay(t);
+ const col=[...t.querySelector('colgroup').children].find(x=>+x.dataset.oc===c),x0=e.clientX,w0=P.w[S.nm[c]],h=e.target;h.classList.add('on');document.body.classList.add('crs');
+ const mv=ev=>{const w=Math.max(40,Math.round(w0+ev.clientX-x0));col.style.width=w+'px';P.w[S.nm[c]]=w;t.style.width=Object.values(P.w).reduce((a,b)=>a+b,0)+'px'},
+  up=()=>{removeEventListener('mousemove',mv);removeEventListener('mouseup',up);h.classList.remove('on');document.body.classList.remove('crs');coset(k,P);colay(t);cobtn(t)};
+ addEventListener('mousemove',mv);addEventListener('mouseup',up)}
+// Se aplica cada vez que cambia el contenido de la página
+let COBS=false;const coall=()=>{if(COBS)return;COBS=true;try{document.querySelectorAll('#main table').forEach(colay)}catch(e){console.error(e)}finally{COBO.takeRecords();COBS=false}};
+const COBO=new MutationObserver(()=>{if(!COBS)queueMicrotask(coall)});COBO.observe($('#main'),{childList:true,subtree:true});
 function resumen(){
  const ing=S('pagos','monto'),gas=S('gastos','monto',g=>g.registrado!==false),ret=S('retiros','monto'),bal=ing-gas-ret;
  const deuda=t=>{const w=d=>d.estado!=='pagada'&&d.tipo===t;return S('deudas','monto',w)-S('deudas','abonado',w)};
