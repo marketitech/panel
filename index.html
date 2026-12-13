@@ -874,7 +874,7 @@ function view(){const q='#main .sheetw,#main .tw',k=cur+'|'+(cur==='gastos'?GT:c
  if(S.length)document.querySelectorAll(q).forEach((e,i)=>{if(S[i]){e.scrollTop=S[i][0];e.scrollLeft=S[i][1]}})}
 const sup=()=>document.querySelectorAll('#main .sheetw').forEach(e=>e.scrollTop=0);   // sube la tabla para ver la fila nueva
 function view0(){
- ACT=new Set(D.suscripciones.filter(s=>['activa','por cancelar'].includes(s.estado)).map(s=>s.cliente_id));CBO.length=0;tbar();tbadge();$('#main').className=!CFG&&['cuentas','config','gastos'].includes(cur)?'wide':'';
+ ACT=new Set(D.suscripciones.filter(s=>['activa','por cancelar'].includes(s.estado)).map(s=>s.cliente_id));CBO.length=0;tbar();tbadge();$('#main').className=!CFG&&['cuentas','config','gastos','clientes'].includes(cur)?'wide':'';
  if(CFG&&MCFG[cur])return $('#main').innerHTML=`<h2>Configuración de ${tabs[cur].toLowerCase()}</h2><p class="mu" style="margin:4px 0 24px">${MCFG[cur].d}</p>`+MCFG[cur].h();
  if(cur==='resumen')return $('#main').innerHTML=resumen();
  if(cur==='config')return $('#main').innerHTML=`<h2>Configuración general</h2><p class="mu" style="margin:4px 0 24px">Aquí está el equipo. Los ajustes de cada módulo están dentro del módulo, en su pestaña Configuración: ${Object.keys(MCFG).map(k=>`<a href="#/${mslug(k)}/configuracion">${tabs[k]}</a>`).join(', ')}.</p>`+eqpage();
