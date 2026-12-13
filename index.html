@@ -1034,7 +1034,7 @@ function ct(t){const ok=[],bad=[],L=LL;let dup=0;
   const id=(c[0]||'').trim(),k=L(c[3])+'|'+L(c[1])+'|'+L(c[2]);
   if(id?ids.has(L(id)):ep.has(k)){dup++;continue}
   if(id)ids.add(L(id));ep.add(k);
-  ok.push({codigo:id||null,_pl:c[1],_pn:c[2],email:c[3],clave:c[4]||null,clave_cambio:iso(c[5]),detalles:c[6]||null,revision:['pendiente','revisada','con problema'].includes(L(c[7]))?L(c[7]):'pendiente',fecha_creacion:iso(c[8]),renovacion:iso(c[9]),instr:c[10]||null,forma_pago:c[11]||null})}
+  ok.push({codigo:id||null,_pl:c[1],_pn:c[2],email:c[3],clave:c[4]||null,clave_cambio:iso(c[5]),detalles:c[6]||null,revision:['pendiente','revisada','con problema'].includes(L(c[7]))?L(c[7]):'pendiente',fecha_creacion:iso(c[8]),renovacion:iso(c[9]),instr:c[10]||null,forma_pago:c[11]||null,estado:L(c[12])==='inactiva'?'inactiva':'activa'})}
  const np=fst(ok,r=>L(r._pl)).filter(r=>!D.plataformas.some(p=>L(p.nombre)===L(r._pl))).map(r=>r._pl),
   nn=fst(ok,r=>L(r._pl)+'|'+L(r._pn)).filter(r=>!D.planes.some(p=>pk(p)===L(r._pl)+'|'+L(r._pn))).map(r=>`${r._pl} · ${r._pn}`);
  return{ok,bad,dup,np,nn}}
@@ -1081,14 +1081,14 @@ const IM={
   msg:P=>{const n=P.con.length+P.sin.length,ex=P.con.filter(r=>D.clientes.some(c=>c.documento===r.documento)).length;return n?`${n} usuarios listos (${ex} ya existen y se actualizarán).`:'No se encontraron usuarios.'},
   run:async(P,add)=>{let err;for(let i=0;i<P.con.length&&!err;i+=500)err=(await db.from('clientes').upsert(P.con.slice(i,i+500).map(add),{onConflict:'user_id,documento'})).error;
    if(!err&&P.sin.length)err=(await db.from('clientes').insert(P.sin.map(add))).error;return err}},
- cuentas:{t:'cuentas',fmt:'fmt',help:'Usa el formato descargable: ID, Plataforma, Plan, Email, Contraseña y los demás datos. Si una plataforma o un plan no existen todavía, se crean al importar.',parse:ct,n:P=>P.ok.length,
+ cuentas:{t:'cuentas',fmt:'fmt',help:'Usa el formato descargable: ID, Plataforma, Plan, Email, Contraseña y los demás datos. La última columna, Estado, es Activa o Inactiva (si se deja vacía, queda Activa). Si una plataforma o un plan no existen todavía, se crean al importar.',parse:ct,n:P=>P.ok.length,
   msg:P=>P.ok.length||P.bad.length||P.dup?`${P.ok.length} cuentas listas${P.np.length||P.nn.length?`; se crearán ${P.np.length} plataformas y ${P.nn.length} planes nuevos${P.nn.length&&P.nn.length<=8?` (${P.nn.join(', ')})`:''}`:''}${P.dup?`; ${P.dup} ya existían o están repetidas`:''}${P.bad.length?`; ${P.bad.length} omitidas por plan no encontrado (${uniq(P.bad).join(', ')})`:''}.`:'No se encontraron cuentas.',
   run:P=>ctrun(P)},
  medios_pago:{t:'medios de pago',help:'Columnas: Abreviatura, Fecha, Código, Estado, Banco, Tipo, Descripción, Titular, Nombre y Número de tarjeta. Los que ya existen con el mismo nombre no se repiten.',parse:mt,n:P=>P.ok.length,
   msg:P=>P.ok.length||P.dup?`${P.ok.length} medios de pago listos${P.dup?`; ${P.dup} ya existían o están repetidos`:''}.`:'No se encontraron medios de pago.',
   run:async P=>(await db.from('medios_pago').insert(P.ok)).error}};
-function fmt(){const H=['ID','Plataforma','Plan','Email','Contraseña','Último cambio de contraseña','Detalles','Revisión','Fecha de creación','Fecha de renovación','Instrucción de pago','Forma de pago'],
- E=['N101','Netflix','Premium','cuenta@ejemplo.com','clave123','19/12/2024','Pantalla 4K','pendiente','19/12/2024','19/01/2025','Pagar el día 5','Tarjeta de crédito'],a=document.createElement('a');
+function fmt(){const H=['ID','Plataforma','Plan','Email','Contraseña','Último cambio de contraseña','Detalles','Revisión','Fecha de creación','Fecha de renovación','Instrucción de pago','Forma de pago','Estado'],
+ E=['N101','Netflix','Premium','cuenta@ejemplo.com','clave123','19/12/2024','Pantalla 4K','pendiente','19/12/2024','19/01/2025','Pagar el día 5','Tarjeta de crédito','Activa'],a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob(['\ufeff'+[H,E].map(r=>r.join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='formato_cuentas.csv';a.click()}
 function imp(k='clientes'){
  if(!canEdit())return toast('Tu rol es de solo lectura: no puedes importar.');
