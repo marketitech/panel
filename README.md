@@ -61,3 +61,10 @@ Además:
 - **Gastos**: columna Plataforma (sale de la cuenta, no se edita) con el color de cada plataforma; en la fila nueva, Enter pasa de celda en celda hasta el botón "Registrar pago". "Importar" carga gastos desde CSV o pegados desde Excel (columnas: ID de cuenta, Monto, Fecha de pago, Cubre desde, Días, Medio de pago) y ofrece el formato para descargar.
 - Al entrar a Usuarios, Cuentas y Gastos el cursor queda en el filtro de documento, ID y cuenta.
 - Los colores de plataforma están en la lista `PBR` de `index.html` (se reconocen por el nombre).
+
+## Actualización: estado de las cuentas
+
+Ejecuta una vez `supabase/08_estado_cuentas.sql` (después del 07).
+
+- **Cuentas**: nueva columna **Estado** (activa o inactiva), junto al ID. Las cuentas nuevas e importadas quedan como activas; se cambia con triple clic en la celda.
+- Las cuentas **inactivas** no aparecen en "Cuentas por pagar ahora" ni generan tareas de pago.

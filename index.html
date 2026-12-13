@@ -279,7 +279,7 @@ const M={
  clientes:{t:'Usuarios',f:[['documento','Documento','text'],['nombre','Nombre','text',1],['whatsapp','WhatsApp','text'],['email','Email principal','email'],['email2','Email secundario','email'],['fecha_registro','Fecha de registro','date'],['estado','Estado','calc',0,c=>pill(cest(c))]]},
  plataformas:{t:'Plataformas',hide:1,f:[['nombre','Plataforma','text',1],['detalles','Notas','text']]},
  planes:{t:'Planes',hide:1,f:[['plataforma_id','Plataforma','@plataformas.nombre',1],['nombre','Tipo de plan','text',1],['perfiles','Perfiles','int',1],['precio','Precio sugerido','number']]},
- cuentas:{t:'Cuentas',f:[['codigo','ID','text'],['plan_id','Plan','@planes.nombre',1],['email','Email','email',1],['clave','Contraseña','secret'],['clave_cambio','Último cambio de contraseña','date'],['detalles','Detalles','text'],['revision','Revisión',['pendiente','revisada','con problema']],['fecha_creacion','Fecha de creación','date'],
+ cuentas:{t:'Cuentas',f:[['codigo','ID','text'],['estado','Estado',['activa','inactiva']],['plan_id','Plan','@planes.nombre',1],['email','Email','email',1],['clave','Contraseña','secret'],['clave_cambio','Último cambio de contraseña','date'],['detalles','Detalles','text'],['revision','Revisión',['pendiente','revisada','con problema']],['fecha_creacion','Fecha de creación','date'],
   ['dm','Días en mora','calc',0,r=>SC(r).reduce((a,x)=>a+dias(x),0)],
   ['cm','Clientes en mora','calc',0,r=>new Set(SC(r).filter(x=>dias(x)>0).map(x=>x.cliente_id)).size],
   ['ua','Usuarios activos','calc',0,r=>nEst(r,'activa')],['uc','Usuarios a cancelar','calc',0,r=>nEst(r,'por cancelar')],['ug','Usuarios gratis','calc',0,r=>nEst(r,'gratis')],
@@ -355,7 +355,7 @@ const FOC={clientes:"#main input.tfi[aria-label='Filtrar Documento']",cuentas:"#
 function go(k){cur=k;nav();view();const i=FOC[k]&&$(FOC[k]);if(i)i.focus({preventScroll:true})}
 
 // Tablas
-const BG={revisada:'ok','con problema':'bad','por cancelar':'warn',gratis:'mu',activo:'ok',activa:'ok',pagada:'ok','por cobrar':'ok',pendiente:'warn','por pagar':'warn',inactivo:'mu',pausada:'mu',cancelada:'bad'};
+const BG={revisada:'ok','con problema':'bad','por cancelar':'warn',gratis:'mu',activo:'ok',activa:'ok',pagada:'ok','por cobrar':'ok',pendiente:'warn','por pagar':'warn',inactivo:'mu',inactiva:'mu',pausada:'mu',cancelada:'bad'};
 const pill=v=>`<span class="pill ${BG[v]||'mu'}">${esc(v)}</span>`;
 const cn=id=>(D.clientes.find(c=>c.id===id)||{}).nombre||'—', pn=id=>(D.plataformas.find(p=>p.id===id)||{}).nombre||'?';
 const RL={planes:o=>{const p=pn(o.plataforma_id);return nrm(p)===nrm(o.nombre)?o.nombre:`${p} · ${o.nombre}`},
@@ -954,16 +954,16 @@ async function na(){if(!canEdit())return toast('Tu rol es de solo lectura: no pu
  const o={...NW};if(!o.fecha_creacion)o.fecha_creacion=today();
  const{error}=await db.from('cuentas').insert(o);if(error)return toast(emsg(error));NW={};NO=0;await rl('cuentas');view()}
 // Cuenta activa: tiene algún cliente con suscripción activa o por cancelar. Solo esas se pagan, salvo las marcadas "No renovar"
-const cact=a=>SC(a).some(s=>['activa','por cancelar'].includes(s.estado)),cpagar=a=>cact(a)&&!a.no_renovar;
+const cact=a=>SC(a).some(s=>['activa','por cancelar'].includes(s.estado)),cpagar=a=>a.estado!=='inactiva'&&cact(a)&&!a.no_renovar;
 async function cnr(id,on){if(!canEdit())return view();const{error}=await db.from('cuentas').update({no_renovar:on}).eq('id',id);
  if(error)toast(emsg(error));else{const a=D.cuentas.find(x=>x.id===id);if(a)a.no_renovar=on;toast(on?`La cuenta ${cid(a)} no se renovará: ya no aparece en las cuentas por pagar.`:`La cuenta ${cid(a)} vuelve a renovarse.`)}view()}
 function cuentas(){
  const m=M.cuentas,we=canEdit(),w=Q.toLowerCase().split(/\s+/).filter(Boolean),
   CC=(()=>{const C=tcols('cuentas');C.codigo={t:r=>cid(r)};m.f.forEach(f=>{if(f[2]==='calc')C[f[0]]={t:r=>String(f[4](r)),n:r=>Number(f[4](r))}});return C})(),
   L=tfa('cuentas',D.cuentas.filter(r=>{const h=[r.num,RL.cuentas(r),r.detalles,r.forma_pago,r.instr,r.revision,...SC(r).map(s=>cn(s.cliente_id))].join(' ').toLowerCase();return w.every(x=>h.includes(x))}),CC),
-  SH={codigo:'ID',plan_id:'Plan',email:'Email',clave:'Clave',clave_cambio:'Cambio de clave',detalles:'Detalles',revision:'Revisión',fecha_creacion:'Creada',renovacion:'Renueva',instr:'Instr. de pago',forma_pago:'Forma de pago',no_renovar:'No renovar'},
-  ST={instr:'Instrucción de pago',clave:'Contraseña',clave_cambio:'Último cambio de contraseña',fecha_creacion:'Fecha de creación',renovacion:'Fecha de renovación',no_renovar:'Márcala si esta cuenta no se va a renovar: deja de aparecer en las cuentas por pagar'},
-  W={codigo:5.7,plan_id:9.3,email:12.8,clave:4.3,clave_cambio:5.5,detalles:5.2,revision:7.5,fecha_creacion:5.5,dm:3,cm:4.2,ua:3,uc:3.5,ug:3.3,ud:3.3,renovacion:5.5,instr:5.1,forma_pago:4.7,no_renovar:5.3},
+  SH={codigo:'ID',estado:'Estado',plan_id:'Plan',email:'Email',clave:'Clave',clave_cambio:'Cambio de clave',detalles:'Detalles',revision:'Revisión',fecha_creacion:'Creada',renovacion:'Renueva',instr:'Instr. de pago',forma_pago:'Forma de pago',no_renovar:'No renovar'},
+  ST={estado:'Activa o inactiva. Las cuentas inactivas no aparecen en las cuentas por pagar ni generan tareas',instr:'Instrucción de pago',clave:'Contraseña',clave_cambio:'Último cambio de contraseña',fecha_creacion:'Fecha de creación',renovacion:'Fecha de renovación',no_renovar:'Márcala si esta cuenta no se va a renovar: deja de aparecer en las cuentas por pagar'},
+  W={codigo:5.7,estado:5,plan_id:8.3,email:10.8,clave:4.3,clave_cambio:5.5,detalles:4.2,revision:7.5,fecha_creacion:5.5,dm:3,cm:4.2,ua:3,uc:3.5,ug:3.3,ud:3.3,renovacion:5.5,instr:4.1,forma_pago:4.7,no_renovar:5.3},
   SUB={dm:'Días',cm:'Clientes',ua:'Act.',uc:'Canc.',ug:'Grat.',ud:'Disp.'},
   TT={dm:'Días en mora',cm:'Clientes en mora',ua:'Usuarios activos',uc:'Usuarios a cancelar',ug:'Usuarios gratis',ud:'Usuarios disponibles'},
   H1=m.f.map(f=>{const k=f[0];return k==='dm'?'<th colspan="2" class="gc">En mora</th>':k==='ua'?'<th colspan="4" class="gc">Usuarios</th>':['cm','uc','ug','ud'].includes(k)?'':`<th rowspan="2"${ST[k]?` title="${ST[k]}"`:''}${k==='no_renovar'?' class="ck"':''}>${CC[k]?tfh('cuentas',k,SH[k]):SH[k]}</th>`}).join('')+'<th rowspan="2"></th>',
@@ -974,11 +974,11 @@ function cuentas(){
    if(t==='bool')return `<td class="ck"><input type="checkbox" ${r[k]?'checked':''} ${we?'':'disabled'} onchange="cnr('${r.id}',this.checked)" title="${ST[k]}" aria-label="No renovar"></td>`;
    if(t==='calc'){const v=f[4](r),c=['dm','cm'].includes(k)?(v>0?' bad':' zero'):k==='ud'?(v<0?' bad':v>0?' ok':' zero'):(v?'':' zero');return `<td class="n${c}">${v}</td>`}
    return `<td class="${we?'c':''}" ${we?`data-e="cuentas|${r.id}|${k}"`:''}>${cv(f,r[k])}</td>`},
-  NR=!we?'':!NO?`<tr class="ad"><td colspan="19"><button class="plus" onclick="NO=1;view()" title="Agregar cuenta">+</button></td></tr>`:`<tr class="nr">${m.f.map(f=>f[2]==='ro'?'<td><span class="xp">＋ Nueva</span></td>':['calc','bool'].includes(f[2])?'<td></td>':`<td class="c" onclick="ce(this,'cuentas','new','${f[0]}')">${cv(f,NW[f[0]])}</td>`).join('')}<td class="x"><button class="sv" onclick="na()" title="Guardar cuenta nueva">✓</button><button class="rm" onclick="NO=0;NW={};view()" title="Cancelar">✕</button></td></tr>`,
+  NR=!we?'':!NO?`<tr class="ad"><td colspan="20"><button class="plus" onclick="NO=1;view()" title="Agregar cuenta">+</button></td></tr>`:`<tr class="nr">${m.f.map(f=>f[2]==='ro'?'<td><span class="xp">＋ Nueva</span></td>':['calc','bool'].includes(f[2])?'<td></td>':`<td class="c" onclick="ce(this,'cuentas','new','${f[0]}')">${cv(f,NW[f[0]])}</td>`).join('')}<td class="x"><button class="sv" onclick="na()" title="Guardar cuenta nueva">✓</button><button class="rm" onclick="NO=0;NW={};view()" title="Cancelar">✕</button></td></tr>`,
   R=L.map(r=>`<tr>${m.f.map(f=>td(r,f)).join('')}<td class="x">${we?`<button class="rm" onclick="del('${r.id}','cuentas')" title="Eliminar cuenta">✕</button>`:''}</td></tr>${X.has(r.id)?`<tr class="pr"><td></td><td colspan="${m.f.length}"><b>Perfiles · ${NP(r)} según el plan</b><ul class="perf">${perf(r)}</ul></td></tr>`:''}`).join('');
  return `<div class="top"><h2>Cuentas<span class="mu" id="tc_cuentas">${L.length<D.cuentas.length?` · ${L.length} de ${D.cuentas.length}`:''}</span>${inf((we?'Doble clic en una celda copia su texto; triple clic la edita · Enter guarda, Esc cancela · ▸ muestra los perfiles. El botón + al final de la tabla crea una cuenta nueva: completa plan y correo, y pulsa ✓.':'Doble clic en una celda copia su texto · ▸ muestra los perfiles de cada cuenta. Tu rol es de solo lectura.')+' Clic en el título de una columna para ordenar; escribe bajo el título para filtrar (en las columnas de números también >, < o =, por ejemplo >0 en Días en mora). ⟲ quita filtros y orden.')}</h2><div><button class="g" onclick="xa()">${X.size?'Ocultar perfiles':'Mostrar perfiles'}</button><button class="g" onclick="fmt()">Descargar formato</button>${we?'<button class="g" onclick="imp(\'cuentas\')">Importar</button>':''}</div></div>
  <div class="sheetw"><table class="sheet cta"><colgroup>${m.f.map(f=>`<col style="width:${W[f[0]]}%">`).join('')}<col style="width:3%"></colgroup><thead><tr>${H1}</tr><tr>${H2}</tr><tr class="fr">${H3}</tr></thead>
- <tbody id="tb_cuentas">${R||`<tr><td colspan="19" class="mu">${D.cuentas.length?'Ninguna cuenta coincide con la búsqueda o los filtros.':'Aún no hay cuentas. Crea primero una plataforma y un plan en Configuración.'}</td></tr>`}</tbody><tbody>${NR}</tbody></table></div>`;
+ <tbody id="tb_cuentas">${R||`<tr><td colspan="20" class="mu">${D.cuentas.length?'Ninguna cuenta coincide con la búsqueda o los filtros.':'Aún no hay cuentas. Crea primero una plataforma y un plan en Configuración.'}</td></tr>`}</tbody><tbody>${NR}</tbody></table></div>`;
 }
 
 // Informes de usuarios
