@@ -123,3 +123,9 @@ Ejecuta `supabase/12_invitaciones_con_aprobacion.sql` en el editor SQL de Supaba
 Las invitaciones ya no se aceptan solas: la persona se registra con el correo invitado,
 aparece como "Por aprobar" en Configuración → Equipo y el administrador pulsa "Aprobar acceso".
 Una vez aprobada, la persona ve toda la información según su rol.
+
+## Actualización: vistas guardadas por usuario y color de plataformas
+
+Ejecuta `supabase/13_vistas_por_usuario.sql`. Debajo de cada tabla está "Editar vista" (orden, ancho y tamaño de letra),
+"Guardar vista" y "Restablecer columnas". Las vistas se guardan por usuario en la tabla `vistas`.
+En Cuentas cada cuenta muestra el color de su plataforma; se puede cambiar en Cuentas → Configuración → Plataformas.
