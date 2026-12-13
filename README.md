@@ -96,8 +96,12 @@ Ejecuta una vez `supabase/09_plataforma_en_cuentas_y_correos.sql` (después del 
   - Estado: "0" y "-" se importan como No aplica; vacío queda Activa.
   - Si un ID se repite en el archivo, la segunda vez entra con sufijo `-2` (la tercera `-3`…).
   - Si el ID ya existe en la app, la cuenta se **actualiza** con los datos del archivo. Volver a importar el mismo archivo no duplica cuentas.
-  - Si la columna Revisión tiene un texto que no es Pendiente, Revisada o Con problema, ese texto se guarda en Detalles.
+  - La columna Revisión se guarda tal cual viene en el archivo.
 
 ## Actualización: revisión opcional
 
 Ejecuta una vez `supabase/10_revision_opcional.sql` (después del 09). La columna **Revisión** de Cuentas ya no se llena sola con "Pendiente": queda vacía hasta que alguien elija una opción, también al importar.
+
+## Actualización: revisión como texto libre
+
+Ejecuta una vez `supabase/11_revision_texto_libre.sql` (después del 10). La columna **Revisión** de Cuentas es ahora un texto libre: se escribe lo que se quiera y al importar se guarda tal cual viene en el archivo.
