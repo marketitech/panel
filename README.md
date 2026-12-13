@@ -25,3 +25,39 @@ En el repositorio: **Settings → Pages →** rama `main`, carpeta `/ (root)`. L
 
 ## Actualización: cuentas e importación
 Si ya habías ejecutado `schema.sql`, ejecuta además `supabase/02_cuentas_e_importacion.sql` en el SQL Editor.
+
+## Actualización: ID de cuentas, medios de pago y fechas
+Ejecuta `supabase/06_id_cuentas_y_medios_pago.sql` en el SQL Editor (después de 05).
+
+- **Cuentas:** cada cuenta tiene su propio ID (por ejemplo `S010`). "Importar" acepta el formato descargable (ID, Plataforma, Plan, Email, Contraseña…) y crea las plataformas y planes que falten.
+- **Medios de pago** (Configuración): abreviatura, vencimiento, código, estado, banco, tipo, descripción, titular, nombre y número de tarjeta. También tienen "Importar".
+- **Cuentas de recaudo** (Configuración): las cuentas donde pagan los clientes; se eligen al registrar un ingreso. El script crea Nequi, Bancolombia, Daviplata, Mercado Pago, BBVA y Nu.
+- **Gastos:** hoja tipo Excel con consecutivo. "Añadir gasto" abre el registro en la primera fila (cuenta, monto, fecha de pago, cubre desde, días); cada campo se guarda al editarlo y el indicador de arriba avisa si se guardó o si se perdió la conexión. El gasto queda registrado al marcar su casilla. El panel "Cuentas por pagar ahora" lista las cuentas activas vencidas, salvo las marcadas "No renovar".
+- **Usuarios:** el estado se calcula: activo si tiene alguna suscripción activa o por cancelar.
+- **Tareas:** el botón "Tareas" de la barra superior abre el panel de alertas del equipo. Avisa 7 días antes de que haya que pagar una cuenta (según el último gasto o, si no hay, la fecha de renovación) y la alerta se quita al registrar el pago.
+- **Fechas:** se pueden digitar (`5/12`, `05-12-26`, `051226`, `5 dic`, `hoy`) o elegir en el calendario.
+
+No subas a GitHub archivos con contraseñas ni datos de tarjetas: se cargan desde "Importar" dentro de la app.
+
+
+## Actualización: datos en vivo, deudas con borrador, orden y filtros
+
+Ejecuta una vez `supabase/07_en_vivo_deudas_y_usuarios.sql` (después del 06). Sin ese script:
+- los cambios de otras personas no llegan al instante (la app igual revisa al volver a la ventana y cada 2 minutos);
+- Deudas no puede guardar borradores (falta la columna `registrado`);
+- los usuarios se podrían eliminar por la API (en la app ya no hay botón).
+
+Qué cambió en la app:
+- **Datos en vivo**: Supabase Realtime avisa qué tabla cambió y la app la vuelve a traer sin recargar la página. No interrumpe mientras se escribe en un campo. Guardar ya no recarga toda la base, solo la tabla afectada.
+- **Ingresos**: al registrar un ingreso, el "Próximo cobro" de la suscripción avanza un periodo (mensual, trimestral o anual) desde la fecha que tenía; si no tenía fecha, desde la fecha del pago. Si el usuario tiene varias suscripciones activas hay que elegir cuál.
+- **Usuarios**: no se eliminan.
+- **Gastos**: pestañas (Todos los gastos, Cuentas por pagar ahora, Indicadores). No se registra un gasto cuyo periodo se cruce con otro registrado de la misma cuenta (uno puede empezar el día en que termina el anterior).
+- **Deudas**: tabla tipo hoja; "Agregar" abre una fila que se guarda como borrador a medida que se llena y queda en firme con "Registrar deuda".
+- **Horas trabajadas**: en el menú.
+- **Orden y filtros** por columna en Usuarios, Cuentas, Suscripciones, Gastos y demás tablas. En columnas numéricas el filtro acepta `>`, `<`, `>=`, `<=` e `=`.
+- La ayuda de cada página está en el icono "i" junto al título.
+
+Además:
+- **Gastos**: columna Plataforma (sale de la cuenta, no se edita) con el color de cada plataforma; en la fila nueva, Enter pasa de celda en celda hasta el botón "Registrar pago". "Importar" carga gastos desde CSV o pegados desde Excel (columnas: ID de cuenta, Monto, Fecha de pago, Cubre desde, Días, Medio de pago) y ofrece el formato para descargar.
+- Al entrar a Usuarios, Cuentas y Gastos el cursor queda en el filtro de documento, ID y cuenta.
+- Los colores de plataforma están en la lista `PBR` de `index.html` (se reconocen por el nombre).
