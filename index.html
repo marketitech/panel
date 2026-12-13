@@ -363,7 +363,9 @@ addEventListener('popstate',mpop);addEventListener('hashchange',mpop);
 
 // Tablas
 const BG={revisada:'ok','con problema':'bad','por cancelar':'warn',gratis:'mu',activo:'ok',activa:'ok',pagada:'ok','por cobrar':'ok',pendiente:'warn','por pagar':'warn',inactivo:'mu',inactiva:'mu',pausada:'mu',cancelada:'bad'};
-const pill=v=>`<span class="pill ${BG[v]||'mu'}">${esc(v)}</span>`;
+// Los valores se muestran siempre con mayúscula inicial (en la base se guardan igual que antes)
+const cap=v=>{v=v==null?'':String(v);return v.charAt(0).toLocaleUpperCase('es')+v.slice(1)};
+const pill=v=>`<span class="pill ${BG[v]||'mu'}">${esc(cap(v))}</span>`;
 const cn=id=>(D.clientes.find(c=>c.id===id)||{}).nombre||'—', pn=id=>(D.plataformas.find(p=>p.id===id)||{}).nombre||'?';
 const RL={planes:o=>{const p=pn(o.plataforma_id);return nrm(p)===nrm(o.nombre)?o.nombre:`${p} · ${o.nombre}`},
  cuentas:o=>{const p=D.planes.find(x=>x.id===o.plan_id);return `${cid(o)} · ${o.email}`+(p?` (${p.nombre})`:'')},
@@ -442,7 +444,7 @@ function cbk(e,i){const p=i.nextElementSibling,L=[...p.querySelectorAll('.cbo')]
 addEventListener('scroll',e=>{if(e.target.closest&&e.target.closest('.cbp'))return;document.querySelectorAll('.cbp:not([hidden])').forEach(p=>p.hidden=true);document.querySelectorAll('.dpp:not([hidden])').forEach(p=>dpl(p.previousElementSibling))},true);
 
 const ctl=([k,l,t,q],v,x='')=>{
- if(Array.isArray(t)){if(v===''||v==null)v=t[0];return t.length>3?cb(k,t.map(o=>[o,o]),v,x,1):`<select name="${k}" ${x}>${t.map(o=>`<option ${v===o?'selected':''}>${o}</option>`).join('')}</select>`}
+ if(Array.isArray(t)){if(v===''||v==null)v=t[0];return t.length>3?cb(k,t.map(o=>[o,cap(o)]),v,x,1):`<select name="${k}" ${x}>${t.map(o=>`<option value="${esc(o)}" ${v===o?'selected':''}>${esc(cap(o))}</option>`).join('')}</select>`}
  if(t[0]==='@'){const[tb,c]=t.slice(1).split('.'),o=D[tb].map(r=>[r.id,lab(tb,r,c)]).sort((a,b)=>String(a[1]).localeCompare(String(b[1]),'es'));
   return o.length>3?cb(k,q?o:[['','Ninguno'],...o],v,x,q):`<select name="${k}" ${q?'required':''} ${x}><option value="">Ninguno</option>${o.map(r=>`<option value="${r[0]}" ${v===r[0]?'selected':''}>${esc(r[1])}</option>`).join('')}</select>`}
  if(t==='date')return dp(k,v,x,q);
@@ -455,7 +457,7 @@ function cell(f,v,r){const[k,,t]=f;
  if(['estado','tipo','revision'].includes(k)&&v)return pill(v);
  if(t==='number')return money(v);
  if(typeof t==='string'&&t[0]==='@'){const[tb,c]=t.slice(1).split('.'),o=D[tb].find(x=>x.id===v);return o?esc(lab(tb,o,c)):'—'}
- return esc(v)||'—';
+ return esc(Array.isArray(t)?cap(v):v)||'—';
 }
 const ed=f=>!['calc','ro','date_ro'].includes(f[2]);
 // Un campo con condición (5.º dato) solo aplica a ciertas filas; por ejemplo, el número de tarjeta solo a crédito o débito
@@ -962,7 +964,7 @@ function cv(f,v){const[k,,t]=f;
  if(v==null||v==='')return PHD[k]?`<span class="ph">${PHD[k]}</span>`:'';
  if(t==='secret')return '••••••';
  if(t==='date')return `<span title="${fdate(v)}">${fd2(v)}</span>`;
- if(k==='revision')return `<span class="dot ${BG[v]||'mu'}"></span>${esc(v)}`;
+ if(k==='revision')return `<span class="dot ${BG[v]||'mu'}"></span>${esc(cap(v))}`;
  return cell(f,v,{})}
 async function na(){if(!canEdit())return toast('Tu rol es de solo lectura: no puedes agregar cuentas.');
  if(!NW.plan_id||!NW.email)return toast('Elige un plan y escribe el correo');
