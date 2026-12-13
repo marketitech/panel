@@ -298,7 +298,7 @@ const M={
  deudas:{t:'Deudas',sheet:[26,12,12,12,12,11,15],auto:'cliente_id',nn:['cliente_id','tipo','abonado'],def:()=>({tipo:'por cobrar',estado:'pendiente'}),uno:'deuda',f:[['cliente_id','Usuario','@clientes.nombre',1],['tipo','Tipo',['por cobrar','por pagar']],['monto','Monto','number',1],['abonado','Abonado','number'],['vencimiento','Vence','date'],['estado','Estado',['pendiente','pagada']]]},
  cuentas_recaudo:{t:'Cuentas de recaudo',hide:1,f:[['nombre','Cuenta','text',1],['detalle','Detalle','text']]},
  medios_pago:{t:'Medios de pago',hide:1,f:[['abreviatura','Abreviatura','text'],['numero','Número de tarjeta','secret',0,r=>r.tipo!=='Otro'],['vence','Vence (MM/AA)','text'],['codigo','Código','secret'],['estado','Estado',['activo','inactivo']],['banco','Banco','text'],['tipo','Tipo',['Crédito','Débito','Otro']],['descripcion','Descripción','text'],['titular','Titular','text'],['nombre','Nombre','text',1],['detalle','Detalle','text']]},
- equipo:{t:'Equipo',hide:1,f:[['email','Correo','email',1],['rol','Rol',['admin','editor','lector']],['estado','Estado','calc',0,r=>r.aceptado?pill('activo'):pill('pendiente')],['invitado_en','Invitado','date_ro']]},
+ equipo:{t:'Equipo',hide:1,f:[['email','Correo','email',1],['rol','Rol',['admin','editor','lector']],['estado','Estado','calc',0,r=>r.aceptado?pill('activo'):r.user_id?pill('por aprobar')+(isAdmin()?` <button class="vd" onclick="eqapr('${r.id}')">Aprobar acceso</button>`:''):pill('sin registrarse')],['invitado_en','Invitado','date_ro']]},
  retiros:{t:'Retiros',f:[['cliente_id','Usuario','@clientes.nombre',1],['monto','Monto','number',1],['fecha','Fecha','date',1],['destino','Destino','text'],['nota','Nota','text']]}
 };
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -369,7 +369,7 @@ function mpop(){const R=mroute();if(R&&(R.k!==cur||R.c!==!!CFG||R.ct!==!!CT)&&!$
 addEventListener('popstate',mpop);addEventListener('hashchange',mpop);
 
 // Tablas
-const BG={revisada:'ok','con problema':'bad','por cancelar':'warn',gratis:'mu',activo:'ok',activa:'ok',pagada:'ok','por cobrar':'ok',pendiente:'warn','por pagar':'warn',inactivo:'mu',inactiva:'mu','no aplica':'mu',pausada:'mu',cancelada:'bad'};
+const BG={revisada:'ok','con problema':'bad','por cancelar':'warn',gratis:'mu',activo:'ok',activa:'ok',pagada:'ok','por cobrar':'ok',pendiente:'warn','por aprobar':'warn','sin registrarse':'mu','por pagar':'warn',inactivo:'mu',inactiva:'mu','no aplica':'mu',pausada:'mu',cancelada:'bad'};
 // Los valores se muestran siempre con mayúscula inicial (en la base se guardan igual que antes)
 const cap=v=>{v=v==null?'':String(v);return v.charAt(0).toLocaleUpperCase('es')+v.slice(1)};
 const pill=v=>`<span class="pill ${BG[v]||'mu'}">${esc(cap(v))}</span>`;
@@ -810,12 +810,13 @@ function hpage(){
 }
 
 // Equipo y permisos
+async function eqapr(id){if(!isAdmin())return;const r=D.equipo.find(x=>x.id===id);if(!r||!confirm(`¿Dar acceso a ${r.email} con rol ${cap(r.rol)}? Podrá ver toda la información.`))return;
+ const{error}=await db.from('equipo').update({aceptado:true}).eq('id',id);if(error)return toast('No se pudo aprobar: '+emsg(error));await rl('equipo');view();toast('Acceso aprobado para '+r.email)}
 function eqpage(){
  if(!isAdmin())return `<h2>Equipo</h2><p class="mu" style="margin:4px 0">Solo un administrador puede gestionar el equipo. Tu rol actual es <b>${esc(ROL)}</b>.</p>`;
- const n=D.equipo.filter(x=>!x.aceptado).length;
  return `<h2>Equipo y permisos</h2>
  <p class="mu" style="margin:4px 0 6px">Agrega el correo de la persona y elige su rol. <b>Admin</b> puede todo, incluido gestionar el equipo. <b>Editor</b> puede ver y modificar los datos. <b>Lector</b> solo puede ver.</p>
- ${n?`<p class="mu" style="margin:0 0 16px">La persona debe crear su cuenta en la pantalla de inicio con <b>este mismo correo</b>; al hacerlo queda conectada automáticamente a tus datos, con el rol que le asignaste.</p>`:''}
+ <p class="mu" style="margin:0 0 16px">Las invitaciones no se aceptan solas. La persona crea su cuenta en la pantalla de inicio con <b>este mismo correo</b>; luego aparece como <b>Por aprobar</b> y tú decides si le das acceso con el botón <b>Aprobar acceso</b>. Mientras no la apruebes, no ve ningún dato tuyo.</p>
  ${tbl('equipo')}`;
 }
 

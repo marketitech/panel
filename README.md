@@ -116,3 +116,10 @@ Ejecuta una vez `supabase/11_revision_texto_libre.sql` (después del 10). La col
 ## Actualización: gastos que se cruzan, con alerta
 
 Los gastos de una misma cuenta cuyos periodos se cruzan (por ejemplo, cuando hubo un reembolso y la cuenta se volvió a pagar) **ya se pueden registrar**, pero la app avisa: muestra un mensaje al registrarlos o importarlos, y en la tabla de Gastos aparece ⚠ junto al N.º de cada gasto que se cruza con otro.
+
+## Actualización: invitaciones con aprobación
+
+Ejecuta `supabase/12_invitaciones_con_aprobacion.sql` en el editor SQL de Supabase.
+Las invitaciones ya no se aceptan solas: la persona se registra con el correo invitado,
+aparece como "Por aprobar" en Configuración → Equipo y el administrador pulsa "Aprobar acceso".
+Una vez aprobada, la persona ve toda la información según su rol.
