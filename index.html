@@ -1165,8 +1165,8 @@ function imp(k='clientes'){
 
 // Resumen
 const S=(k,f,w=()=>1)=>D[k].filter(w).reduce((a,r)=>a+Number(r[f]||0),0);
-// Columnas de las tablas: cada persona puede cambiar el ancho (arrastrando el borde derecho del título)
-// y el orden (arrastrando el título). Los cambios quedan como borrador en este navegador; "Guardar vista" los guarda
+// Columnas de las tablas: cada persona puede cambiar el orden, el ancho y la letra con el botón "Editar vista".
+// Los cambios se guardan para la persona con "Guardar vista" (tabla vistas).
 // en la base de datos para esta persona (tabla vistas), así se ven igual en cualquier equipo. "Restablecer columnas" vuelve al diseño original.
 const COLK='cols:';let UID='',VS={};
 // Vistas guardadas de la persona: VS[clave] = {o,w}. El borrador del navegador se guarda por persona (prefijo con su id).
@@ -1206,16 +1206,7 @@ function colay(t){if(!t.tHead||t.closest('.hcal')||t.classList.contains('hcal'))
   t.style.tableLayout='fixed';t.style.width=tw+'px';t.style.minWidth='0'}
  // tamaño de la letra
  t.style.fontSize=P.f?P.f+'px':'';
- // controles: borde para el ancho y título arrastrable para el orden
- S.leaf.forEach((th,c)=>{if(th&&!th.querySelector('.crh')){const h=document.createElement('span');h.className='crh';h.title='Arrastra para cambiar el ancho · doble clic para volver al ancho original';h.onmousedown=e=>cores(e,t,c);h.ondblclick=e=>{e.stopPropagation();const P=coget(k);if(P.w){delete P.w[S.nm[c]];if(!Object.keys(P.w).length)delete P.w;coset(k,P)}view()};h.onclick=e=>e.stopPropagation();th.appendChild(h)}});
- S.units.forEach(u=>{const th=u.th;if(!th||th.draggable)return;th.draggable=true;th.classList.add('cdr');th.title=th.title||'Arrastra el título para cambiar el orden de las columnas';
-  th.ondragstart=e=>{if(e.target.closest&&e.target.closest('input,.crh'))return e.preventDefault();e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',u.name);CDRAG={t,name:u.name}};
-  th.ondragover=e=>{if(!CDRAG||CDRAG.t!==t)return;e.preventDefault();const r=th.getBoundingClientRect(),R=e.clientX>r.left+r.width/2;th.classList.toggle('dr',R);th.classList.toggle('dl',!R)};
-  th.ondragleave=()=>th.classList.remove('dl','dr');
-  th.ondrop=e=>{if(!CDRAG||CDRAG.t!==t)return;e.preventDefault();const R=th.classList.contains('dr');th.classList.remove('dl','dr');const src=CDRAG.name;CDRAG=null;if(src===u.name)return;
-   const P=coget(k),cur0=costr(t);let o=(P.o&&P.o.length?P.o:[]).filter(x=>cur0.units.some(v=>v.name===x));cur0.units.forEach((v,i)=>{if(!o.includes(v.name))o.splice(Math.min(i,o.length),0,v.name)});
-   o=o.filter(x=>x!==src);o.splice(o.indexOf(u.name)+(R?1:0),0,src);P.o=o;coset(k,P);colay(t);cobtn(t)};
-  th.ondragend=()=>{CDRAG=null;t.querySelectorAll('th.dl,th.dr').forEach(x=>x.classList.remove('dl','dr'))}});
+ // El orden y el ancho solo se cambian desde el botón "Editar vista" (no arrastrando en la tabla)
  cobtn(t)}
 let CDRAG=null;
 // Encima de la tabla: "Editar vista" siempre y "Guardar vista" si hay cambios sin guardar (se ven sin desplazarse).
