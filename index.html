@@ -131,6 +131,7 @@ td.a button{padding:4px 10px;font-size:13px}.pill{padding:1px 10px;font-size:12p
 .sheet tr.pr td{background:#fafbfc}.pr .perf{display:flex;flex-wrap:wrap;gap:4px 22px;margin:4px 0 0}.pr .perf li{display:block;border:0;padding:0}
 @media(max-width:1100px){.sheetw{overflow-x:auto}.sheet{min-width:1000px}}
 .sheet tr.ad td{text-align:center;padding:6px;background:#fafbfc}
+.gcz{color:#b45309;margin-left:4px;cursor:help;font-weight:700}
 /* Columnas: ancho (arrastrar el borde derecho del título) y orden (arrastrar el título) */
 #main thead th{position:relative}#main th .crh{position:absolute;top:0;right:0;width:6px;height:100%;cursor:col-resize;z-index:2;user-select:none}
 #main th .crh:hover,#main th .crh.on{background:var(--ac)}#main th.cdr{cursor:grab}#main th.cdr:active{cursor:grabbing}
@@ -665,17 +666,18 @@ async function gauto(){const G=GN;if(!G||!G.v.cuenta_id)return;
 // Otro gasto registrado de la misma cuenta cuyo periodo se cruza con este (el día final de uno puede ser el inicial del siguiente)
 const gcruce=(v,id)=>{if(!v.cuenta_id||!v.inicio||!(Number(v.duracion)>0))return null;const a=v.inicio,b=fin(v.inicio,v.duracion,v.unidad||'días');
  return GR().find(g=>{if(g.id===id||g.cuenta_id!==v.cuenta_id||!g.inicio)return false;const f=gf2(g);return !!f&&g.inicio<b&&a<f})||null};
-const gcmsg=g=>`No se puede registrar: el periodo se cruza con el gasto N.º ${g.num??''} de la misma cuenta (${fdate(g.inicio)} a ${fdate(gf2(g))}).`;
+// Se permite registrar gastos que se cruzan (por ejemplo, cuando hubo un reembolso y la cuenta se volvió a pagar), pero se avisa
+const gcmsg=g=>`⚠ Atención: este periodo se cruza con el gasto N.º ${g.num??''} de la misma cuenta (${fdate(g.inicio)} a ${fdate(gf2(g))}). Revisa si hubo un reembolso.`;
 async function gchk(el){const G=GN;if(!G)return;const fa=gfalta(G.v);
  if(fa.length){el.checked=false;return toast(`Para registrarlo falta ${fa.join(', ')}.`)}
- const cz=gcruce(G.v,G.id);if(cz){el.checked=false;return toast(gcmsg(cz))}
+ const cz=gcruce(G.v,G.id);if(cz)toast(gcmsg(cz));
  el.disabled=true;while(G.busy)await new Promise(r=>setTimeout(r,60));G.busy=1;
  const o={...gdat(G.v),registrado:true},r=await gput(()=>G.id?db.from('gastos').update(o).eq('id',G.id).select().single():db.from('gastos').insert(o).select().single(),gauto);
  G.busy=0;if(r.error){el.checked=false;el.disabled=false;return}
- gkeep(r.data);if(GN===G)GN=null;view();toast(`Gasto ${r.data.num??''} registrado`);const b=$('#gaddb');b&&b.focus()}
+ gkeep(r.data);if(GN===G)GN=null;view();if(!cz)toast(`Gasto ${r.data.num??''} registrado`);const b=$('#gaddb');b&&b.focus()}
 // Casilla de una fila de la tabla: registra (si está completo) o lo deja pendiente
 async function greg(id,on){const g=D.gastos.find(x=>x.id===id);if(!g||!canEdit())return view();
- if(on){const fa=gfalta(g);if(fa.length){toast(`Para registrarlo falta ${fa.join(', ')}.`);return view()}const cz=gcruce(g,id);if(cz){toast(gcmsg(cz));return view()}}
+ if(on){const fa=gfalta(g);if(fa.length){toast(`Para registrarlo falta ${fa.join(', ')}.`);return view()}const cz=gcruce(g,id);if(cz)toast(gcmsg(cz))}
  const r=await gput(()=>db.from('gastos').update({registrado:on}).eq('id',id).select().single(),()=>greg(id,on));
  if(r.error)return view();
  gkeep(r.data);view();toast(on?`Gasto ${r.data.num??''} registrado`:`Gasto ${r.data.num??''} quedó pendiente de registrar`)}
@@ -739,7 +741,7 @@ const gcnt=L=>{const p=L.filter(g=>g.registrado===false).length;return `· ${L.l
 const gcn2=L=>gcnt(L).replace(/^· (\d+)/,(x,n)=>`${n} ${n==='1'?'gasto':'gastos'}`);
 function grows(L){const we=canEdit(),R=L.filter(g=>!GN||g.id!==GN.id);
  return R.map(g=>{const a=D.cuentas.find(x=>x.id===g.cuenta_id),md=D.medios_pago.find(x=>x.id===g.medio_pago_id),f=gf2(g),reg=g.registrado!==false,s=gst(g),E=k=>we?`data-e="gastos|${g.id}|${k}"`:'';
-  return `<tr class="${reg?'':'pd'}"><td class="mu">${g.num??''}</td><td ${E('cuenta_id')}>${a?chip(a):'—'}${g.concepto?`<div class="mu sm">${esc(g.concepto)}${g.categoria?' · '+esc(g.categoria):''}</div>`:''}</td><td class="gpl">${a?ptag(a):'—'}</td>
+  const cz=reg&&gcruce(g,g.id);return `<tr class="${reg?'':'pd'}"><td class="mu">${g.num??''}${cz?`<span class="gcz" title="Se cruza con el gasto N.º ${cz.num??''} de la misma cuenta (${fdate(cz.inicio)} a ${fdate(gf2(cz))}). Puede ser un reembolso.">⚠</span>`:''}</td><td ${E('cuenta_id')}>${a?chip(a):'—'}${g.concepto?`<div class="mu sm">${esc(g.concepto)}${g.categoria?' · '+esc(g.categoria):''}</div>`:''}</td><td class="gpl">${a?ptag(a):'—'}</td>
   <td class="r" ${E('monto')}>${g.monto==null?'—':`<b>${money(g.monto)}</b>`}</td><td ${E('fecha')}>${g.fecha?fdate(g.fecha):'—'}</td><td ${E('inicio')}>${g.inicio?fdate(g.inicio):'—'}</td>
   <td ${E('duracion')}>${esc(gdia(g))}</td><td>${f?fdate(f):'—'}</td><td>${reg?`<span class="pill ${GLB[s][1]}">${GLB[s][0]}</span>`:'<span class="pill mu">Borrador</span>'}</td>
   <td ${E('medio_pago_id')} title="${esc(md?md.nombre:'')}">${md?esc(md.abreviatura||md.nombre):'—'}</td>
@@ -888,7 +890,7 @@ function edit(id,tk=cur){
 }
 $('#frm').onsubmit=async e=>{
  e.preventDefault();const o=Object.fromEntries(new FormData(e.target));for(const k in o)if(o[k]==='')o[k]=null;
- if(ek==='gastos'){const g=eid?D.gastos.find(x=>x.id===eid):null,cz=(!g||g.registrado!==false)&&gcruce({...(g||{}),...o},eid);if(cz)return toast(gcmsg(cz))}
+ if(ek==='gastos'){const g=eid?D.gastos.find(x=>x.id===eid):null,cz=(!g||g.registrado!==false)&&gcruce({...(g||{}),...o},eid);if(cz)toast(gcmsg(cz))}
  const{error}=await(eid?db.from(ek).update(o).eq('id',eid):db.from(ek).insert(o));
  if(error)return toast(emsg(error));
  $('#dlg').close();await rl(ek);view();
@@ -905,7 +907,7 @@ async function del(id,tk=cur){
 async function sv(el,k){if(!canEdit())return;const id=el.dataset.id,f=el.name,v=el.value===''?null:el.value,o={[f]:v};
  if(k==='cuentas'&&f==='plan_id'&&v){const pl=D.planes.find(x=>x.id===v);if(pl)o.plataforma_id=pl.plataforma_id}
  const run=()=>db.from(k).update(o).eq('id',id);
- if(k==='gastos'){const g=D.gastos.find(x=>x.id===id),cz=g&&g.registrado!==false&&gcruce({...g,[f]:v},id);if(cz){toast(gcmsg(cz));return view()}}
+ if(k==='gastos'){const g=D.gastos.find(x=>x.id===id),cz=g&&g.registrado!==false&&gcruce({...g,[f]:v},id);if(cz)toast(gcmsg(cz))}
  const{error}=k==='gastos'?await gput(run,async()=>{if(!(await gput(run)).error){await rl(k);view()}}):await run();
  if(error){toast(k==='gastos'&&gred(error)?'Sin conexión: el cambio no se guardó.':emsg(error));if(!gred(error))await rl(k);return view()}
  Object.assign(D[k].find(x=>x.id===id),o);if(k==='cuentas'&&['plan_id','plataforma_id'].includes(f))view()}
@@ -1098,7 +1100,7 @@ function mt(t){const ok=[],N=x=>String(x||'').replace(/\s+/g,' ').trim(),V=x=>N(
  return{ok,dup}}
 // Gastos. Columnas: ID de cuenta, Monto, Fecha de pago, Cubre desde, Días y Medio de pago (abreviatura o nombre)
 const GFH=['ID de cuenta','Monto','Fecha de pago','Cubre desde','Días','Medio de pago'];
-function gimp(t){const ok=[],bad=[],N=x=>String(x||'').replace(/\s+/g,' ').trim(),byc=new Map(D.cuentas.map(a=>[LL(cid(a)),a])),
+function gimp(t){const ok=[],bad=[],cru=[],N=x=>String(x||'').replace(/\s+/g,' ').trim(),byc=new Map(D.cuentas.map(a=>[LL(cid(a)),a])),
   med=x=>{const k=LL(x);return D.medios_pago.find(m=>LL(m.abreviatura)===k||LL(m.nombre)===k)},
   num=x=>{x=N(x).replace(/[^\d.,]/g,'');return Number(/^\d+\.\d{1,2}$/.test(x)?x:x.replace(/\./g,'').replace(',','.'))};let sinm=0;
  rows(t).forEach((c,i)=>{const id=N(c[0]),f=i+1;if(!id&&!N(c[1]))return;if(/cuenta|^id$/i.test(id)&&!(num(c[1])>0))return;   // encabezado
@@ -1110,15 +1112,14 @@ function gimp(t){const ok=[],bad=[],N=x=>String(x||'').replace(/\s+/g,' ').trim(
   if(!(dur>0))return bad.push(`fila ${f}: días inválidos`);
   const o={cuenta_id:a.id,monto,fecha:fe,inicio:ini,duracion:dur,unidad:'días',medio_pago_id:m?m.id:null,registrado:true},b=fin(ini,dur,'días');
   const cz=gcruce(o,null),cf=ok.find(x=>x.cuenta_id===o.cuenta_id&&x.inicio<b&&ini<fin(x.inicio,x.duracion,'días'));
-  if(cz)return bad.push(`fila ${f}: se cruza con el gasto N.º ${cz.num??''} de ${cid(a)}`);
-  if(cf)return bad.push(`fila ${f}: se cruza con otra fila del archivo para ${cid(a)}`);
+  if(cz)cru.push(`fila ${f}: ${cid(a)} con el gasto N.º ${cz.num??''}`);else if(cf)cru.push(`fila ${f}: ${cid(a)} con otra fila del archivo`);
   if(N(c[5])&&!m)sinm++;ok.push(o)});
- return{ok,bad,sinm}}
+ return{ok,bad,sinm,cru}}
 function gfmt(){const E=['N101','30.000','05/12/2026','05/12/2026','30','Nequi'],a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob(['\ufeff'+[GFH,E].map(r=>r.join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='formato_gastos.csv';a.click()}
 const IM={
- gastos:{t:'gastos',fmt:'gfmt',help:'Columnas, en este orden: ID de cuenta, Monto, Fecha de pago, Cubre desde, Días (30 si se deja vacío) y Medio de pago (abreviatura o nombre; opcional). Fechas como dd/mm/aaaa. Entran como gastos registrados. No entran las filas de cuentas que no existen ni las que se cruzan con otro gasto de la misma cuenta.',parse:gimp,n:P=>P.ok.length,
-  msg:P=>P.ok.length||P.bad.length?`${P.ok.length} ${P.ok.length===1?'gasto listo':'gastos listos'}${P.sinm?`; ${P.sinm} sin medio de pago porque no se reconoció`:''}${P.bad.length?`; ${P.bad.length} ${P.bad.length===1?'fila omitida':'filas omitidas'}: ${P.bad.slice(0,6).join('; ')}${P.bad.length>6?'…':''}`:''}.`:'No se encontraron gastos.',
+ gastos:{t:'gastos',fmt:'gfmt',help:'Columnas, en este orden: ID de cuenta, Monto, Fecha de pago, Cubre desde, Días (30 si se deja vacío) y Medio de pago (abreviatura o nombre; opcional). Fechas como dd/mm/aaaa. Entran como gastos registrados. No entran las filas de cuentas que no existen. Las que se cruzan con otro gasto de la misma cuenta entran con alerta ⚠.',parse:gimp,n:P=>P.ok.length,
+  msg:P=>P.ok.length||P.bad.length?`${P.ok.length} ${P.ok.length===1?'gasto listo':'gastos listos'}${P.sinm?`; ${P.sinm} sin medio de pago porque no se reconoció`:''}${P.cru&&P.cru.length?`; ⚠ ${P.cru.length} se cruzan con otro pago de la misma cuenta y entran con alerta (${P.cru.slice(0,6).join('; ')}${P.cru.length>6?'…':''})`:''}${P.bad.length?`; ${P.bad.length} ${P.bad.length===1?'fila omitida':'filas omitidas'}: ${P.bad.slice(0,6).join('; ')}${P.bad.length>6?'…':''}`:''}.`:'No se encontraron gastos.',
   run:async P=>{for(let i=0;i<P.ok.length;i+=500){const{error}=await db.from('gastos').insert(P.ok.slice(i,i+500));if(error)return error}}},
  clientes:{t:'usuarios',help:'Columnas: Documento, Nombre, WhatsApp, Email principal, Email secundario y Fecha de registro (dd/mm/aaaa). Si el documento ya existe, se actualiza con los datos nuevos.',parse,n:P=>P.con.length+P.sin.length,
   msg:P=>{const n=P.con.length+P.sin.length,ex=P.con.filter(r=>D.clientes.some(c=>c.documento===r.documento)).length;return n?`${n} usuarios listos (${ex} ya existen y se actualizarán).`:'No se encontraron usuarios.'},

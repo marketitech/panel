@@ -112,3 +112,7 @@ Ejecuta una vez `supabase/11_revision_texto_libre.sql` (después del 10). La col
 - **Orden de columnas**: arrastra el título de una columna y suéltalo sobre otra. Los títulos que agrupan varias columnas (En mora, Usuarios) se mueven juntos.
 - Se guarda en el navegador de cada persona, por tabla. El botón **Restablecer columnas** (aparece encima de la tabla cuando hay cambios) vuelve al diseño original.
 - **Cuentas**: el triángulo para ver los perfiles se reemplazó por un botón **Ver detalles** al final de cada fila.
+
+## Actualización: gastos que se cruzan, con alerta
+
+Los gastos de una misma cuenta cuyos periodos se cruzan (por ejemplo, cuando hubo un reembolso y la cuenta se volvió a pagar) **ya se pueden registrar**, pero la app avisa: muestra un mensaje al registrarlos o importarlos, y en la tabla de Gastos aparece ⚠ junto al N.º de cada gasto que se cruza con otro.
