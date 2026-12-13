@@ -138,6 +138,7 @@ td.a button{padding:4px 10px;font-size:13px}.pill{padding:1px 10px;font-size:12p
 #main th .crh:hover,#main th .crh.on{background:var(--ac)}#main th.cdr{cursor:grab}#main th.cdr:active{cursor:grabbing}
 #main th.dl{box-shadow:inset 3px 0 var(--ac)}#main th.dr{box-shadow:inset -3px 0 var(--ac)}body.crs,body.crs *{cursor:col-resize!important;user-select:none}
 .vdlg{max-width:560px;width:92vw}.vdlg h3{margin:0 0 6px}.vdlg .vf{display:flex;gap:8px;align-items:center;margin:10px 0}.vdlg .vl{list-style:none;padding:0;margin:8px 0;max-height:55vh;overflow:auto}.vdlg .vl li{display:flex;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--ln,#e5e7eb)}.vdlg .vn{flex:1}.vdlg .vw input{width:80px;margin-left:4px}.vdlg .vl button{padding:2px 8px}.vdlg .va{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.cvt{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:0 0 6px}.cvt button{padding:4px 10px;font-size:12px}.cvt .mu{font-size:12px}
 .crb{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:6px 0 0}.crb .mu{font-size:12px}.crb button{padding:4px 10px;font-size:12px}
 .sheet td.x .vd{padding:2px 8px;font-size:12px;font-weight:600;margin-right:4px;white-space:nowrap}.sheet td.x .vd.on{background:var(--soft)}
 .plus{background:none;color:var(--tx);border:1px dashed #aab3c0;border-radius:8px;width:100%;padding:4px;font-size:20px;line-height:1.2}.plus:hover{background:var(--soft)}
@@ -1211,12 +1212,13 @@ function colay(t){if(!t.tHead||t.closest('.hcal')||t.classList.contains('hcal'))
   th.ondragend=()=>{CDRAG=null;t.querySelectorAll('th.dl,th.dr').forEach(x=>x.classList.remove('dl','dr'))}});
  cobtn(t)}
 let CDRAG=null;
-// Botones debajo de la tabla: "Editar vista" siempre; "Guardar vista" si hay cambios sin guardar; "Restablecer columnas" si la tabla no está en su diseño original
-function cobtn(t){const w=t.closest('.sheetw,.tw')||t,k=cokey(t),P=coget(k),has=cohas(P),dr=coraw(k),pend=!!dr&&JSON.stringify(dr)!==JSON.stringify(VS[k]||{}),
- b=w.nextElementSibling&&w.nextElementSibling.classList.contains('crb')?w.nextElementSibling:null;
- const d=b||document.createElement('div');d.className='crb';
- const h=(pend?'<span class="mu">Cambios sin guardar</span><button type="button" data-a="s" title="Guarda el orden, el ancho y la letra de esta tabla para tu usuario">Guardar vista</button>':'')+'<button type="button" class="g" data-a="e" title="Cambia el orden y el ancho de las columnas y el tamaño de la letra">Editar vista</button>'+(has||VS[k]?'<button type="button" class="g" data-a="r" title="Vuelve al orden, ancho y letra originales de esta tabla">Restablecer columnas</button>':'');if(d.innerHTML!==h)d.innerHTML=h;
- d.onclick=e=>{const a=e.target.dataset&&e.target.dataset.a;if(a==='s')cosave(k);else if(a==='r')cozero(k);else if(a==='e')coedit(t)};if(!b)w.after(d)}
+// Encima de la tabla: "Editar vista" siempre y "Guardar vista" si hay cambios sin guardar (se ven sin desplazarse).
+// Debajo de la tabla: "Restablecer columnas" si la tabla no está en su diseño original.
+function cobtn(t){const w=t.closest('.sheetw,.tw')||t,k=cokey(t),P=coget(k),has=cohas(P),dr=coraw(k),pend=!!dr&&JSON.stringify(dr)!==JSON.stringify(VS[k]||{});
+ const bar=(sib,cls,h)=>{let d=sib&&sib.classList.contains(cls)?sib:null;if(!h){if(d)d.remove();return}if(!d){d=document.createElement('div');d.className=cls;cls==='cvt'?w.before(d):w.after(d)}if(d.innerHTML!==h)d.innerHTML=h;
+  d.onclick=e=>{const a=e.target.dataset&&e.target.dataset.a;if(a==='s')cosave(k);else if(a==='r')cozero(k);else if(a==='e')coedit(t)}};
+ bar(w.previousElementSibling,'cvt',(pend?'<span class="mu">Cambios sin guardar</span><button type="button" data-a="s" title="Guarda el orden, el ancho y la letra de esta tabla para tu usuario">Guardar vista</button>':'')+'<button type="button" class="g" data-a="e" title="Cambia el orden y el ancho de las columnas y el tamaño de la letra">Editar vista</button>');
+ bar(w.nextElementSibling,'crb',has||VS[k]?'<button type="button" class="g" data-a="r" title="Vuelve al orden, ancho y letra originales de esta tabla">Restablecer columnas</button>':'')}
 // Ventana "Editar vista": orden (subir/bajar), ancho en píxeles (vacío = automático) y tamaño de la letra
 function coedit(t){const k=cokey(t),S=costr(t),P=coget(k),by=new Map(S.units.map(u=>[u.name,u]));
  let o=(P.o||[]).map(x=>by.get(x)).filter(Boolean);S.units.forEach((u,i)=>{if(!o.includes(u))o.splice(Math.min(i,o.length),0,u)});
