@@ -105,3 +105,10 @@ Ejecuta una vez `supabase/10_revision_opcional.sql` (después del 09). La column
 ## Actualización: revisión como texto libre
 
 Ejecuta una vez `supabase/11_revision_texto_libre.sql` (después del 10). La columna **Revisión** de Cuentas es ahora un texto libre: se escribe lo que se quiera y al importar se guarda tal cual viene en el archivo.
+
+## Actualización: ancho y orden de columnas, botón "Ver detalles"
+
+- **Ancho de columnas**: arrastra el borde derecho del título de una columna. Doble clic en ese borde vuelve al ancho original.
+- **Orden de columnas**: arrastra el título de una columna y suéltalo sobre otra. Los títulos que agrupan varias columnas (En mora, Usuarios) se mueven juntos.
+- Se guarda en el navegador de cada persona, por tabla. El botón **Restablecer columnas** (aparece encima de la tabla cuando hay cambios) vuelve al diseño original.
+- **Cuentas**: el triángulo para ver los perfiles se reemplazó por un botón **Ver detalles** al final de cada fila.
