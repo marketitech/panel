@@ -127,6 +127,7 @@ td.a button{padding:4px 10px;font-size:13px}.pill{padding:1px 10px;font-size:12p
 .sheet .xp{font-weight:600;white-space:nowrap}
 .sheet tr.nr td{background:#fffbeb}.sheet tr.nr td.c:hover{background:#fff3c4}.ph{color:#7b8492;font-style:italic}
 .sheet td.x{text-align:center;padding:4px}.sv{padding:2px 9px;font-size:14px}.rm{background:none;color:#7b8492;padding:2px 6px;font-size:13px}.rm:hover{background:none;color:var(--rd)}
+.pdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;opacity:.85}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#9aa3af}.dot.ok{background:#16a34a}.dot.warn{background:#eab308}.dot.bad{background:var(--rd)}
 .sheet tr.pr td{background:#fafbfc}.pr .perf{display:flex;flex-wrap:wrap;gap:4px 22px;margin:4px 0 0}.pr .perf li{display:block;border:0;padding:0}
 @media(max-width:1100px){.sheetw{overflow-x:auto}.sheet{min-width:1000px}}
@@ -136,7 +137,8 @@ td.a button{padding:4px 10px;font-size:13px}.pill{padding:1px 10px;font-size:12p
 #main thead th{position:relative}#main th .crh{position:absolute;top:0;right:0;width:6px;height:100%;cursor:col-resize;z-index:2;user-select:none}
 #main th .crh:hover,#main th .crh.on{background:var(--ac)}#main th.cdr{cursor:grab}#main th.cdr:active{cursor:grabbing}
 #main th.dl{box-shadow:inset 3px 0 var(--ac)}#main th.dr{box-shadow:inset -3px 0 var(--ac)}body.crs,body.crs *{cursor:col-resize!important;user-select:none}
-.crb{display:flex;justify-content:flex-end;margin:0 0 6px}.crb button{padding:4px 10px;font-size:12px}
+.vdlg{max-width:560px;width:92vw}.vdlg h3{margin:0 0 6px}.vdlg .vf{display:flex;gap:8px;align-items:center;margin:10px 0}.vdlg .vl{list-style:none;padding:0;margin:8px 0;max-height:55vh;overflow:auto}.vdlg .vl li{display:flex;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--ln,#e5e7eb)}.vdlg .vn{flex:1}.vdlg .vw input{width:80px;margin-left:4px}.vdlg .vl button{padding:2px 8px}.vdlg .va{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.crb{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:6px 0 0}.crb .mu{font-size:12px}.crb button{padding:4px 10px;font-size:12px}
 .sheet td.x .vd{padding:2px 8px;font-size:12px;font-weight:600;margin-right:4px;white-space:nowrap}.sheet td.x .vd.on{background:var(--soft)}
 .plus{background:none;color:var(--tx);border:1px dashed #aab3c0;border-radius:8px;width:100%;padding:4px;font-size:20px;line-height:1.2}.plus:hover{background:var(--soft)}
 .gg .lb{margin-bottom:10px;font-size:12px;font-weight:600}
@@ -284,7 +286,7 @@ const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 // Campo: [columna, etiqueta, tipo, obligatorio]. tipo: text|email|number|date | [opciones] | '@tabla.columna' (referencia)
 const M={
  clientes:{t:'Usuarios',f:[['documento','Documento','text'],['nombre','Nombre','text',1],['whatsapp','WhatsApp','text'],['email','Email principal','email'],['email2','Email secundario','email'],['fecha_registro','Fecha de registro','date'],['estado','Estado','calc',0,c=>pill(cest(c))]]},
- plataformas:{t:'Plataformas',hide:1,f:[['nombre','Plataforma','text',1],['prefijo','Letra del ID','text'],['tipo','Tipo',['streaming','correo']],['detalles','Notas','text']]},
+ plataformas:{t:'Plataformas',hide:1,f:[['nombre','Plataforma','text',1],['prefijo','Letra del ID','text'],['tipo','Tipo',['streaming','correo']],['color','Color','color'],['detalles','Notas','text']]},
  planes:{t:'Planes',hide:1,f:[['plataforma_id','Plataforma','@plataformas.nombre',1],['nombre','Tipo de plan','text',1],['perfiles','Perfiles','int',1],['precio','Precio sugerido','number']]},
  cuentas:{t:'Cuentas',f:[['codigo','ID','text'],['estado','Estado',['activa','inactiva','no aplica']],['plataforma_id','Plataforma','@plataformas.nombre',1],['plan_id','Plan','@planes.nombre'],['email','Email','email',1],['clave','Contraseña','secret'],['clave_cambio','Último cambio de contraseña','date'],['detalles','Detalles','text'],['revision','Revisión','text'],['fecha_creacion','Fecha de creación','date'],
   ['dm','Días en mora','calc',0,r=>SC(r).reduce((a,x)=>a+dias(x),0)],
@@ -317,7 +319,7 @@ async function boot(){
  if(SUPABASE_URL.includes('TU-PROYECTO'))toast('Falta configurar SUPABASE_URL y SUPABASE_KEY en index.html');
  const{data:{session}}=await db.auth.getSession();
  $('#auth').hidden=!!session;$('#app').hidden=!session;
- if(session){const{data:r}=await db.rpc('mi_rol');ROL=r||'admin';await loadAll();vivo();const R0=mroute();if(R0){cur=R0.k;CFG=R0.c;CT=R0.ct}nav();view();const n=tareas().length;if(n)toast(`Hay ${n} ${n===1?'tarea pendiente':'tareas pendientes'} para el equipo.`)}
+ if(session){UID=session.user.id;const{data:r}=await db.rpc('mi_rol');ROL=r||'admin';await Promise.all([loadAll(),vload()]);vivo();const R0=mroute();if(R0){cur=R0.k;CFG=R0.c;CT=R0.ct}nav();view();const n=tareas().length;if(n)toast(`Hay ${n} ${n===1?'tarea pendiente':'tareas pendientes'} para el equipo.`)}
 }
 async function todas(k,ord){let L=[];for(let i=0;;i+=1000){let q=db.from(k).select('*');if(ord)q=q.order(ord,{ascending:false});const{data,error}=await q.order('id').range(i,i+999);if(error)return{error};L=L.concat(data);if(data.length<1000)return{data:L}}}
 const TBS=()=>[...Object.keys(M),'empleados','horas_trabajadas'],ORD=k=>k==='horas_trabajadas'?null:k==='equipo'?'invitado_en':'created_at';
@@ -458,6 +460,7 @@ const ctl=([k,l,t,q],v,x='')=>{
  return `<input name="${k}" type="${{int:'number',secret:'text'}[t]||t}" ${t==='number'?'step="any" min="0"':t==='int'?'step="1" min="1"':''} ${q?'required':''} value="${esc(v)}" ${x}>`};
 function cell(f,v,r){const[k,,t]=f;
  if(t==='calc')return f[4](r);
+ if(t==='color')return v?`<span class="pdot" style="background:${esc(v)}"></span>${esc(v)}`:'—';
  if(t==='secret')return v?`<span class="sec" data-v="${esc(v)}" onclick="this.textContent=this.dataset.v">••••••</span>`:'—';
  if(t==='date_ro')return v?fdate(String(v).slice(0,10)):'—';
  if(t==='date'&&v)return fdate(v);
@@ -561,10 +564,10 @@ const pf=fm=>{const p=fm.querySelector('.fin');if(!p)return;const f=new FormData
 // Gastos: búsqueda con filtros avanzados, tabla con consecutivo (se añade en la primera fila y se guarda solo), historial y gráficos
 const gmed=m=>(D.medios_pago.find(x=>x.id===m)||{}).nombre;
 const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'], PAL=['#f59e0b','#3b82f6','#16a34a','#e5484d','#8b5cf6','#06b6d4','#ec4899'];
-// Color de cada plataforma como ayuda visual (se reconoce por el nombre; las demás toman un color de la paleta)
-const PBR=[['netflix','#E50914'],['disney','#113CCF'],['prime','#00A8E1'],['amazon','#00A8E1'],['hbo','#5822B4'],['max','#5822B4'],['spotify','#1DB954'],['youtube','#FF0000'],['crunchy','#F47521'],['vix','#FF5900'],['google','#4285F4'],['universal','#7B2CBF'],
+// Color de cada plataforma como ayuda visual: el elegido en Cuentas → Configuración; si no hay, se reconoce por el nombre; las demás toman un color de la paleta
+const PBR=[['netflix','#E50914'],['disney','#113CCF'],['prime','#00A8E1'],['amazon','#00A8E1'],['hbo','#5822B4'],['max','#5822B4'],['spotify','#1DB954'],['youtube','#FF0000'],['crunchy','#F47521'],['vix','#FF5900'],['gmail','#EA4335'],['google','#4285F4'],['universal','#7B2CBF'],
  ['paramount','#0064FF'],['apple','#555555'],['star','#C724B1'],['deezer','#A238FF'],['canva','#00C4CC'],['chatgpt','#10A37F'],['openai','#10A37F'],['microsoft','#0078D4'],['office','#D83B01'],['duolingo','#58CC02'],['tidal','#111111'],['mubi','#001489'],['plex','#E5A00D']];
-const pcol=id=>{const i=D.plataformas.findIndex(p=>p.id===id),n=i<0?'':nrm(D.plataformas[i].nombre),b=PBR.find(([k])=>n.split(/[^a-z0-9]+/).some(w=>w.startsWith(k)));return b?b[1]:PAL[Math.max(0,i)%PAL.length]};
+const pcol=id=>{const i=D.plataformas.findIndex(p=>p.id===id);if(i>=0&&/^#[0-9a-f]{6}$/i.test(D.plataformas[i].color||'')&&D.plataformas[i].color!=='#000000')return D.plataformas[i].color;const n=i<0?'':nrm(D.plataformas[i].nombre),b=PBR.find(([k])=>n.split(/[^a-z0-9]+/).some(w=>w.startsWith(k)));return b?b[1]:PAL[Math.max(0,i)%PAL.length]};
 const ptx=c=>{const[r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b>.26?'#111':'#fff'};
 const ptag=a=>{const id=pa(a),p=D.plataformas.find(x=>x.id===id);if(!p)return '<span class="mu">—</span>';const c=pcol(id);return `<span class="ptag" style="background:${c};color:${ptx(c)}">${esc(p.nombre)}</span>`};
 const pa=a=>a.plataforma_id||(D.planes.find(x=>x.id===a.plan_id)||{}).plataforma_id;
@@ -1000,7 +1003,8 @@ function cuentas(){
   H2=Object.keys(SUB).map(k=>`<th class="sub" title="${TT[k]}">${tfh('cuentas',k,SUB[k])}</th>`).join(''),
   H3=m.f.map(f=>`<th>${CC[f[0]]?tfi('cuentas',f[0],TT[f[0]]||ST[f[0]]||SH[f[0]]||f[1],1):''}</th>`).join('')+`<th>${tfb('cuentas')}</th>`,
   td=(r,f)=>{const k=f[0],t=f[2];
-   if(k==='codigo')return `<td class="idc${we?' c':''}" ${we?`data-e="cuentas|${r.id}|codigo"`:''}><b>${esc(cid(r))}</b></td>`;
+   if(k==='codigo'){const c=pa(r)?pcol(pa(r)):'';return `<td class="idc${we?' c':''}" ${c?`style="box-shadow:inset 3px 0 0 ${c}"`:''} ${we?`data-e="cuentas|${r.id}|codigo"`:''}><b>${esc(cid(r))}</b></td>`}
+   if(k==='plataforma_id'&&pa(r)){const c=pcol(pa(r)),o=D.plataformas.find(x=>x.id===pa(r));return `<td class="${we?'c':''}" ${we?`data-e="cuentas|${r.id}|${k}"`:''}>${c?`<span class="pdot" style="background:${c}"></span>`:''}${r[k]?cv(f,r[k]):`<span class="mu">${esc(o?o.nombre:'')}</span>`}</td>`}
    if(t==='bool')return `<td class="ck"><input type="checkbox" ${r[k]?'checked':''} ${we?'':'disabled'} onchange="cnr('${r.id}',this.checked)" title="${ST[k]}" aria-label="No renovar"></td>`;
    if(t==='calc'){const v=f[4](r),c=['dm','cm'].includes(k)?(v>0?' bad':' zero'):k==='ud'?(v<0?' bad':v>0?' ok':' zero'):(v?'':' zero');return `<td class="n${c}">${v}</td>`}
    return `<td class="${we?'c':''}" ${we?`data-e="cuentas|${r.id}|${k}"`:''}>${cv(f,r[k])}</td>`},
@@ -1155,10 +1159,19 @@ function imp(k='clientes'){
 // Resumen
 const S=(k,f,w=()=>1)=>D[k].filter(w).reduce((a,r)=>a+Number(r[f]||0),0);
 // Columnas de las tablas: cada persona puede cambiar el ancho (arrastrando el borde derecho del título)
-// y el orden (arrastrando el título). Se guarda en este navegador, por tabla. "Restablecer columnas" vuelve al diseño original.
-const COLK='cols:';
+// y el orden (arrastrando el título). Los cambios quedan como borrador en este navegador; "Guardar vista" los guarda
+// en la base de datos para esta persona (tabla vistas), así se ven igual en cualquier equipo. "Restablecer columnas" vuelve al diseño original.
+const COLK='cols:';let UID='',VS={};
+// Vistas guardadas de la persona: VS[clave] = {o,w}. El borrador del navegador se guarda por persona (prefijo con su id).
+async function vload(){Object.keys(localStorage).filter(x=>x.startsWith(COLK)).forEach(x=>{if(localStorage.getItem(colk(x))==null)localStorage.setItem(colk(x),localStorage.getItem(x));localStorage.removeItem(x)});VS={};const{data,error}=await db.from('vistas').select('clave,cfg');if(!error)(data||[]).forEach(v=>VS[v.clave]=v.cfg||{})}
+const colk=k=>'u:'+UID+':'+k;
 const cokey=t=>{const b=t.querySelector('tbody[id]');return COLK+cur+(CFG?'/cfg':'')+(CT?'/ct':'')+'|'+(b?b.id:[...t.classList].join('.')+'#'+[...document.querySelectorAll('#main table')].filter(x=>x.className===t.className).indexOf(t))};
-const coget=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch{return{}}},coset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const coraw=k=>{try{return JSON.parse(localStorage.getItem(colk(k)))}catch{return null}};
+const coget=k=>{const d=coraw(k);return d||JSON.parse(JSON.stringify(VS[k]||{}))},coset=(k,v)=>{try{localStorage.setItem(colk(k),JSON.stringify(v))}catch{}};
+const cohas=P=>!!((P.o&&P.o.length)||(P.w&&Object.keys(P.w).length)||P.f);
+async function cosave(k){const P=coget(k),{error}=await db.from('vistas').upsert({user_id:UID,clave:k,cfg:P,actualizado:new Date().toISOString()},{onConflict:'user_id,clave'});
+ if(error)return toast('No se pudo guardar la vista: '+emsg(error));VS[k]=P;localStorage.removeItem(colk(k));toast('Vista guardada. La verás así en cualquier equipo donde entres con tu usuario.');view()}
+async function cozero(k){localStorage.removeItem(colk(k));if(VS[k]){const{error}=await db.from('vistas').delete().eq('user_id',UID).eq('clave',k);if(error)return toast('No se pudo restablecer: '+emsg(error));delete VS[k]}view()}
 // Estructura de la tabla: columnas, nombre de cada una y grupos que se mueven juntos (títulos que abarcan varias columnas)
 function costr(t){const H=[...t.tHead.rows],G=[];
  H.forEach((tr,ri)=>{G[ri]=G[ri]||[];let c=0;[...tr.cells].forEach(td=>{while(G[ri][c])c++;if(td.dataset.oc==null)td.dataset.oc=c;else c=+td.dataset.oc;const cs=td.colSpan||1,rs=td.rowSpan||1;
@@ -1184,6 +1197,8 @@ function colay(t){if(!t.tHead||t.closest('.hcal')||t.classList.contains('hcal'))
    [...cg.children].sort((a,b)=>pos[+a.dataset.oc]-pos[+b.dataset.oc]).forEach(x=>cg.appendChild(x))}
   let tw=0;[...cg.children].forEach(c=>{const w=P.w[S.nm[+c.dataset.oc]]||Math.round((S.leaf[+c.dataset.oc]||{}).offsetWidth||100);c.style.width=w+'px';tw+=w});
   t.style.tableLayout='fixed';t.style.width=tw+'px';t.style.minWidth='0'}
+ // tamaño de la letra
+ t.style.fontSize=P.f?P.f+'px':'';
  // controles: borde para el ancho y título arrastrable para el orden
  S.leaf.forEach((th,c)=>{if(th&&!th.querySelector('.crh')){const h=document.createElement('span');h.className='crh';h.title='Arrastra para cambiar el ancho · doble clic para volver al ancho original';h.onmousedown=e=>cores(e,t,c);h.ondblclick=e=>{e.stopPropagation();const P=coget(k);if(P.w){delete P.w[S.nm[c]];if(!Object.keys(P.w).length)delete P.w;coset(k,P)}view()};h.onclick=e=>e.stopPropagation();th.appendChild(h)}});
  S.units.forEach(u=>{const th=u.th;if(!th||th.draggable)return;th.draggable=true;th.classList.add('cdr');th.title=th.title||'Arrastra el título para cambiar el orden de las columnas';
@@ -1196,10 +1211,27 @@ function colay(t){if(!t.tHead||t.closest('.hcal')||t.classList.contains('hcal'))
   th.ondragend=()=>{CDRAG=null;t.querySelectorAll('th.dl,th.dr').forEach(x=>x.classList.remove('dl','dr'))}});
  cobtn(t)}
 let CDRAG=null;
-// Botón "Restablecer columnas" encima de la tabla, solo si se cambió algo
-function cobtn(t){const w=t.closest('.sheetw,.tw')||t,k=cokey(t),P=coget(k),has=(P.o&&P.o.length)||(P.w&&Object.keys(P.w).length),b=w.previousElementSibling&&w.previousElementSibling.classList.contains('crb')?w.previousElementSibling:null;
- if(!has){if(b)b.remove();return}if(b)return;const d=document.createElement('div');d.className='crb';d.innerHTML='<button type="button" class="g" title="Vuelve al orden y ancho originales de las columnas de esta tabla">Restablecer columnas</button>';
- d.firstChild.onclick=()=>{localStorage.removeItem(k);view()};w.before(d)}
+// Botones debajo de la tabla: "Editar vista" siempre; "Guardar vista" si hay cambios sin guardar; "Restablecer columnas" si la tabla no está en su diseño original
+function cobtn(t){const w=t.closest('.sheetw,.tw')||t,k=cokey(t),P=coget(k),has=cohas(P),dr=coraw(k),pend=!!dr&&JSON.stringify(dr)!==JSON.stringify(VS[k]||{}),
+ b=w.nextElementSibling&&w.nextElementSibling.classList.contains('crb')?w.nextElementSibling:null;
+ const d=b||document.createElement('div');d.className='crb';
+ const h=(pend?'<span class="mu">Cambios sin guardar</span><button type="button" data-a="s" title="Guarda el orden, el ancho y la letra de esta tabla para tu usuario">Guardar vista</button>':'')+'<button type="button" class="g" data-a="e" title="Cambia el orden y el ancho de las columnas y el tamaño de la letra">Editar vista</button>'+(has||VS[k]?'<button type="button" class="g" data-a="r" title="Vuelve al orden, ancho y letra originales de esta tabla">Restablecer columnas</button>':'');if(d.innerHTML!==h)d.innerHTML=h;
+ d.onclick=e=>{const a=e.target.dataset&&e.target.dataset.a;if(a==='s')cosave(k);else if(a==='r')cozero(k);else if(a==='e')coedit(t)};if(!b)w.after(d)}
+// Ventana "Editar vista": orden (subir/bajar), ancho en píxeles (vacío = automático) y tamaño de la letra
+function coedit(t){const k=cokey(t),S=costr(t),P=coget(k),by=new Map(S.units.map(u=>[u.name,u]));
+ let o=(P.o||[]).map(x=>by.get(x)).filter(Boolean);S.units.forEach((u,i)=>{if(!o.includes(u))o.splice(Math.min(i,o.length),0,u)});
+ const vis=x=>!/^col\d+$/.test(x),nom=x=>vis(x)?x.replace(/·+$/,''):'(Acciones)';
+ let g=$('#vdlg');if(!g){g=document.createElement('dialog');g.id='vdlg';g.className='vdlg';document.body.appendChild(g)}
+ const draw=()=>{g.innerHTML=`<form method="dialog"><h3>Editar vista</h3><p class="mu">Cambia el orden con las flechas y escribe el ancho de cada columna en píxeles (vacío = automático). Al guardar, la vista queda guardada para tu usuario.</p>
+  <label class="vf">Tamaño de la letra <select name="f"><option value="">Normal</option>${[11,12,13,14,15,16,18].map(n=>`<option value="${n}" ${+P.f===n?'selected':''}>${n} px</option>`).join('')}</select></label>
+  <ol class="vl">${o.map((u,i)=>`<li><span class="vn">${esc(u.cols.map(c=>nom(S.nm[c])).join(' + '))}</span><span class="vw">${u.cols.map(c=>`<input type="number" min="40" max="900" step="10" data-c="${esc(S.nm[c])}" value="${P.w&&P.w[S.nm[c]]||''}" placeholder="${Math.round((S.leaf[c]||{}).offsetWidth||0)||'auto'}" aria-label="Ancho de ${esc(nom(S.nm[c]))}" title="Ancho de ${esc(nom(S.nm[c]))}">`).join('')}</span><button type="button" class="g" data-m="${i}|-1" ${i?'':'disabled'} title="Subir">↑</button><button type="button" class="g" data-m="${i}|1" ${i<o.length-1?'':'disabled'} title="Bajar">↓</button></li>`).join('')}</ol>
+  <div class="va"><button type="button" class="g" data-x="c">Cancelar</button><button type="button" data-x="s">Guardar vista</button></div></form>`};
+ const read=()=>{P.f=+g.querySelector('[name=f]').value||undefined;if(!P.f)delete P.f;const W={};g.querySelectorAll('input[data-c]').forEach(i=>{const v=Math.round(+i.value);if(v>=40)W[i.dataset.c]=v});if(Object.keys(W).length)P.w=W;else delete P.w};
+ g.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.m){read();const[i,d]=b.dataset.m.split('|').map(Number);[o[i],o[i+d]]=[o[i+d],o[i]];draw();g.querySelector(`[data-m="${i+d}|${d}"]`)?.focus();return}
+  if(b.dataset.x==='c')return g.close();
+  if(b.dataset.x==='s'){read();P.o=o.map(u=>u.name);coset(k,P);g.close();await cosave(k)}};
+ draw();g.showModal()}
 function cores(e,t,c){e.preventDefault();e.stopPropagation();const k=cokey(t),S=costr(t),P=coget(k);P.w=P.w||{};
  // al empezar, fija el ancho actual de todas las columnas en píxeles
  S.leaf.forEach((th,i)=>{if(P.w[S.nm[i]]==null)P.w[S.nm[i]]=Math.round(th?th.offsetWidth:100)});coset(k,P);colay(t);
