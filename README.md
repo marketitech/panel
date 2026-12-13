@@ -94,5 +94,6 @@ Ejecuta una vez `supabase/09_plataforma_en_cuentas_y_correos.sql` (después del 
 - **Importar cuentas**:
   - Si la Plataforma está vacía, se toma de la letra del ID (o del Plan, si el plan es el nombre de una plataforma).
   - Estado: "0" y "-" se importan como No aplica; vacío queda Activa.
-  - Si un ID se repite en el archivo, la segunda vez entra con sufijo `-2` (la tercera `-3`…). Volver a importar el mismo archivo no duplica cuentas.
+  - Si un ID se repite en el archivo, la segunda vez entra con sufijo `-2` (la tercera `-3`…).
+  - Si el ID ya existe en la app, la cuenta se **actualiza** con los datos del archivo. Volver a importar el mismo archivo no duplica cuentas.
   - Si la columna Revisión tiene un texto que no es Pendiente, Revisada o Con problema, ese texto se guarda en Detalles.
