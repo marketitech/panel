@@ -277,9 +277,9 @@ const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 // Campo: [columna, etiqueta, tipo, obligatorio]. tipo: text|email|number|date | [opciones] | '@tabla.columna' (referencia)
 const M={
  clientes:{t:'Usuarios',f:[['documento','Documento','text'],['nombre','Nombre','text',1],['whatsapp','WhatsApp','text'],['email','Email principal','email'],['email2','Email secundario','email'],['fecha_registro','Fecha de registro','date'],['estado','Estado','calc',0,c=>pill(cest(c))]]},
- plataformas:{t:'Plataformas',hide:1,f:[['nombre','Plataforma','text',1],['detalles','Notas','text']]},
+ plataformas:{t:'Plataformas',hide:1,f:[['nombre','Plataforma','text',1],['prefijo','Letra del ID','text'],['tipo','Tipo',['streaming','correo']],['detalles','Notas','text']]},
  planes:{t:'Planes',hide:1,f:[['plataforma_id','Plataforma','@plataformas.nombre',1],['nombre','Tipo de plan','text',1],['perfiles','Perfiles','int',1],['precio','Precio sugerido','number']]},
- cuentas:{t:'Cuentas',f:[['codigo','ID','text'],['estado','Estado',['activa','inactiva']],['plan_id','Plan','@planes.nombre',1],['email','Email','email',1],['clave','Contraseña','secret'],['clave_cambio','Último cambio de contraseña','date'],['detalles','Detalles','text'],['revision','Revisión',['pendiente','revisada','con problema']],['fecha_creacion','Fecha de creación','date'],
+ cuentas:{t:'Cuentas',f:[['codigo','ID','text'],['estado','Estado',['activa','inactiva','no aplica']],['plataforma_id','Plataforma','@plataformas.nombre',1],['plan_id','Plan','@planes.nombre'],['email','Email','email',1],['clave','Contraseña','secret'],['clave_cambio','Último cambio de contraseña','date'],['detalles','Detalles','text'],['revision','Revisión',['pendiente','revisada','con problema']],['fecha_creacion','Fecha de creación','date'],
   ['dm','Días en mora','calc',0,r=>SC(r).reduce((a,x)=>a+dias(x),0)],
   ['cm','Clientes en mora','calc',0,r=>new Set(SC(r).filter(x=>dias(x)>0).map(x=>x.cliente_id)).size],
   ['ua','Usuarios activos','calc',0,r=>nEst(r,'activa')],['uc','Usuarios a cancelar','calc',0,r=>nEst(r,'por cancelar')],['ug','Usuarios gratis','calc',0,r=>nEst(r,'gratis')],
@@ -310,7 +310,7 @@ async function boot(){
  if(SUPABASE_URL.includes('TU-PROYECTO'))toast('Falta configurar SUPABASE_URL y SUPABASE_KEY en index.html');
  const{data:{session}}=await db.auth.getSession();
  $('#auth').hidden=!!session;$('#app').hidden=!session;
- if(session){const{data:r}=await db.rpc('mi_rol');ROL=r||'admin';await loadAll();vivo();const R0=mroute();if(R0){cur=R0.k;CFG=R0.c}nav();view();const n=tareas().length;if(n)toast(`Hay ${n} ${n===1?'tarea pendiente':'tareas pendientes'} para el equipo.`)}
+ if(session){const{data:r}=await db.rpc('mi_rol');ROL=r||'admin';await loadAll();vivo();const R0=mroute();if(R0){cur=R0.k;CFG=R0.c;CT=R0.ct}nav();view();const n=tareas().length;if(n)toast(`Hay ${n} ${n===1?'tarea pendiente':'tareas pendientes'} para el equipo.`)}
 }
 async function todas(k,ord){let L=[];for(let i=0;;i+=1000){let q=db.from(k).select('*');if(ord)q=q.order(ord,{ascending:false});const{data,error}=await q.order('id').range(i,i+999);if(error)return{error};L=L.concat(data);if(data.length<1000)return{data:L}}}
 const TBS=()=>[...Object.keys(M),'empleados','horas_trabajadas'],ORD=k=>k==='horas_trabajadas'?null:k==='equipo'?'invitado_en':'created_at';
@@ -352,17 +352,17 @@ const IC={resumen:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y
 const ico=k=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]||''}</svg>`;
 function nav(){msync();$('#nav').innerHTML='<div class="logo brand">Aplicación</div>'+Object.entries(tabs).map(([k,t])=>`<button class="${k===cur?'on':''}" onclick="go('${k}')">${ico(k)}<span>${t}</span></button>`).join('')+`<button class="g" onclick="salir()">${ico('salir')}<span>Cerrar sesión</span></button>`}
 const FOC={clientes:"#main input.tfi[aria-label='Filtrar Documento']",cuentas:"#main table.cta input.tfi[aria-label='Filtrar ID']",gastos:"#main table.gsh input.tfi[aria-label='Filtrar Cuenta']"};
-function go(k,c=false){cur=k;CFG=c;nav();view();const i=FOC[k]&&$(FOC[k]);if(i)i.focus({preventScroll:true})}
+function go(k,c=false,ct=false){cur=k;CFG=c;CT=ct;nav();view();const i=FOC[k]&&$(FOC[k]);if(i)i.focus({preventScroll:true})}
 // Enlace de cada módulo: la dirección termina en #/nombre-del-módulo (por ejemplo #/cuentas), así se puede recargar, guardar o compartir
 const MSLUG={clientes:'usuarios',pagos:'ingresos',horas:'horas-trabajadas',config:'configuracion'},mslug=k=>MSLUG[k]||k,
- mroute=()=>{const[h,c]=decodeURIComponent(location.hash.replace(/^#\/?/,'')).toLowerCase().split('/'),k=Object.keys(tabs).find(k=>mslug(k)===h);return k?{k,c:c==='configuracion'&&!!MCFG[k]}:null},
+ mroute=()=>{const[h,c]=decodeURIComponent(location.hash.replace(/^#\/?/,'')).toLowerCase().split('/'),k=Object.keys(tabs).find(k=>mslug(k)===h);return k?{k,c:c==='configuracion'&&!!MCFG[k],ct:k==='cuentas'&&c==='correos'}:null},
  mhash=()=>(mroute()||{}).k||null;
-function msync(){if(CFG&&!MCFG[cur])CFG=0;const h='#/'+mslug(cur)+(CFG?'/configuracion':'');if(location.hash!==h)history[mhash()?'pushState':'replaceState'](null,'',h);document.title=(tabs[cur]||'Gestión')+(CFG?' · Configuración':'')+' · Marketitech'}
-function mpop(){const R=mroute();if(R&&(R.k!==cur||R.c!==!!CFG)&&!$('#app').hidden)go(R.k,R.c)}
+function msync(){if(CFG&&!MCFG[cur])CFG=0;if(cur!=='cuentas'||CFG)CT=false;const h='#/'+mslug(cur)+(CFG?'/configuracion':CT?'/correos':'');if(location.hash!==h)history[mhash()?'pushState':'replaceState'](null,'',h);document.title=(tabs[cur]||'Gestión')+(CFG?' · Configuración':CT?' · Correos':'')+' · Marketitech'}
+function mpop(){const R=mroute();if(R&&(R.k!==cur||R.c!==!!CFG||R.ct!==!!CT)&&!$('#app').hidden)go(R.k,R.c,R.ct)}
 addEventListener('popstate',mpop);addEventListener('hashchange',mpop);
 
 // Tablas
-const BG={revisada:'ok','con problema':'bad','por cancelar':'warn',gratis:'mu',activo:'ok',activa:'ok',pagada:'ok','por cobrar':'ok',pendiente:'warn','por pagar':'warn',inactivo:'mu',inactiva:'mu',pausada:'mu',cancelada:'bad'};
+const BG={revisada:'ok','con problema':'bad','por cancelar':'warn',gratis:'mu',activo:'ok',activa:'ok',pagada:'ok','por cobrar':'ok',pendiente:'warn','por pagar':'warn',inactivo:'mu',inactiva:'mu','no aplica':'mu',pausada:'mu',cancelada:'bad'};
 // Los valores se muestran siempre con mayúscula inicial (en la base se guardan igual que antes)
 const cap=v=>{v=v==null?'':String(v);return v.charAt(0).toLocaleUpperCase('es')+v.slice(1)};
 const pill=v=>`<span class="pill ${BG[v]||'mu'}">${esc(cap(v))}</span>`;
@@ -371,7 +371,7 @@ const RL={planes:o=>{const p=pn(o.plataforma_id);return nrm(p)===nrm(o.nombre)?o
  cuentas:o=>{const p=D.planes.find(x=>x.id===o.plan_id);return `${cid(o)} · ${o.email}`+(p?` (${p.nombre})`:'')},
  suscripciones:o=>{const a=D.cuentas.find(c=>c.id===o.cuenta_id);return `${cn(o.cliente_id)} · ${a?cid(a):'—'}`}};
 const lab=(tb,o,c)=>RL[tb]?RL[tb](o):o[c];
-const cid=r=>{if(r.codigo)return r.codigo;const p=D.planes.find(x=>x.id===r.plan_id),l=p&&D.plataformas.find(x=>x.id===p.plataforma_id),m=String(r.email||'').split('@')[0].match(/\d+/);return(l?l.nombre[0].toUpperCase():'?')+(m?m[0]:r.num)};
+const cid=r=>{if(r.codigo)return r.codigo;const l=D.plataformas.find(x=>x.id===pa(r)),m=String(r.email||'').split('@')[0].match(/\d+/);return(l?l.nombre[0].toUpperCase():'?')+(m?m[0]:r.num)};
 const fdate=s=>s.split('-').reverse().join('/');
 const nrm=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // Fin de un periodo = inicio + duración (si el día no existe en el mes final, usa el último día del mes)
@@ -560,7 +560,9 @@ const PBR=[['netflix','#E50914'],['disney','#113CCF'],['prime','#00A8E1'],['amaz
 const pcol=id=>{const i=D.plataformas.findIndex(p=>p.id===id),n=i<0?'':nrm(D.plataformas[i].nombre),b=PBR.find(([k])=>n.split(/[^a-z0-9]+/).some(w=>w.startsWith(k)));return b?b[1]:PAL[Math.max(0,i)%PAL.length]};
 const ptx=c=>{const[r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b>.26?'#111':'#fff'};
 const ptag=a=>{const id=pa(a),p=D.plataformas.find(x=>x.id===id);if(!p)return '<span class="mu">—</span>';const c=pcol(id);return `<span class="ptag" style="background:${c};color:${ptx(c)}">${esc(p.nombre)}</span>`};
-const pa=a=>(D.planes.find(x=>x.id===a.plan_id)||{}).plataforma_id;
+const pa=a=>a.plataforma_id||(D.planes.find(x=>x.id===a.plan_id)||{}).plataforma_id;
+// Cuentas de correo (plataformas de tipo Correo, como Gmail): se ven en la pestaña Correos de Cuentas
+const escorreo=a=>(D.plataformas.find(p=>p.id===pa(a))||{}).tipo==='correo';
 const gf2=g=>fin(g.inicio,g.duracion,g.unidad);
 const GR=()=>D.gastos.filter(g=>g.registrado!==false);   // registrados; los borradores (casilla sin marcar) no cuentan
 const dd=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);
@@ -844,17 +846,17 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#tpan').hidden)tpanel(0)
 // Pestañas de la barra superior (Usuarios)
 const UTABS=[['lista','Usuarios'],['informe','Informe de clientes'],['activos','Clientes activos'],['plat','Clientes por plataforma'],['antig','Antigüedad promedio']];
 // Ajustes de cada módulo: los catálogos que usa cada uno se configuran dentro del mismo módulo (pestaña Configuración, enlace #/módulo/configuracion)
-let CFG=false;
+let CFG=false,CT=false;
 const MCFG={
- cuentas:{d:'Plataformas y planes. Cada cuenta toma de su plan la cantidad de perfiles.',h:()=>tbl('plataformas')+`<div style="margin-top:36px">${tbl('planes')}</div>`},
+ cuentas:{d:'Plataformas y planes. Cada cuenta toma de su plan la cantidad de perfiles. La letra del ID indica la plataforma al importar (por ejemplo N para Netflix), y las plataformas de tipo Correo (como Gmail) se ven en la pestaña Correos.',h:()=>tbl('plataformas')+`<div style="margin-top:36px">${tbl('planes')}</div>`},
  pagos:{d:'Cuentas de recaudo: donde pagan los clientes. Se eligen al registrar un ingreso.',h:()=>tbl('cuentas_recaudo')},
  gastos:{d:'Medios de pago: las tarjetas y cuentas con las que se pagan los gastos.',h:()=>tbl('medios_pago')}};
 const tbar=()=>{$('#tabs').innerHTML=cur==='clientes'&&!CFG?UTABS.map(([k,t])=>`<button class="${k===UT?'on':''}" onclick="UT='${k}';view()">${t}</button>`).join(''):
- MCFG[cur]?`<button class="${CFG?'':'on'}" onclick="go('${cur}')">${tabs[cur]}</button><button class="${CFG?'on':''}" onclick="go('${cur}',true)">${ico('config')} Configuración</button>`:''};
+ MCFG[cur]?`<button class="${CFG||CT?'':'on'}" onclick="go('${cur}')">${tabs[cur]}</button>${cur==='cuentas'?`<button class="${CT?'on':''}" onclick="go('cuentas',false,true)">Correos</button>`:''}<button class="${CFG?'on':''}" onclick="go('${cur}',true)">${ico('config')} Configuración</button>`:''};
 // Estado de un usuario: activo si tiene alguna suscripción activa o por cancelar; si no, inactivo
 let ACT=new Set();const cest=c=>ACT.has(c.id)?'activo':'inactivo';
 let VK='';
-function view(){const q='#main .sheetw,#main .tw',k=cur+'|'+(cur==='gastos'?GT:cur==='clientes'?UT:''),S=k===VK?[...document.querySelectorAll(q)].map(e=>[e.scrollTop,e.scrollLeft]):[];const fa=document.activeElement,fid=fa&&fa.closest&&fa.closest('#main')&&fa.id;VK=k+(CFG?'|cfg':'');view0();
+function view(){const q='#main .sheetw,#main .tw',k=cur+'|'+(cur==='gastos'?GT:cur==='clientes'?UT:''),S=k===VK?[...document.querySelectorAll(q)].map(e=>[e.scrollTop,e.scrollLeft]):[];const fa=document.activeElement,fid=fa&&fa.closest&&fa.closest('#main')&&fa.id;VK=k+(CFG?'|cfg':'')+(CT?'|ct':'');view0();
  if(fid){const e=document.getElementById(fid);if(e&&e!==document.activeElement)e.focus({preventScroll:true})}
  if(S.length)document.querySelectorAll(q).forEach((e,i)=>{if(S[i]){e.scrollTop=S[i][0];e.scrollLeft=S[i][1]}})}
 const sup=()=>document.querySelectorAll('#main .sheetw').forEach(e=>e.scrollTop=0);   // sube la tabla para ver la fila nueva
@@ -894,11 +896,13 @@ async function del(id,tk=cur){
  if(error)return toast(error.code==='23503'?'No se puede eliminar: tiene registros asociados.':error.message);await loadAll();view();
 }
 // Edición directa: guarda un solo campo
-async function sv(el,k){if(!canEdit())return;const id=el.dataset.id,f=el.name,v=el.value===''?null:el.value,run=()=>db.from(k).update({[f]:v}).eq('id',id);
+async function sv(el,k){if(!canEdit())return;const id=el.dataset.id,f=el.name,v=el.value===''?null:el.value,o={[f]:v};
+ if(k==='cuentas'&&f==='plan_id'&&v){const pl=D.planes.find(x=>x.id===v);if(pl)o.plataforma_id=pl.plataforma_id}
+ const run=()=>db.from(k).update(o).eq('id',id);
  if(k==='gastos'){const g=D.gastos.find(x=>x.id===id),cz=g&&g.registrado!==false&&gcruce({...g,[f]:v},id);if(cz){toast(gcmsg(cz));return view()}}
  const{error}=k==='gastos'?await gput(run,async()=>{if(!(await gput(run)).error){await rl(k);view()}}):await run();
  if(error){toast(k==='gastos'&&gred(error)?'Sin conexión: el cambio no se guardó.':emsg(error));if(!gred(error))await rl(k);return view()}
- D[k].find(x=>x.id===id)[f]=v;if(k==='cuentas'&&f==='plan_id')view()}
+ Object.assign(D[k].find(x=>x.id===id),o);if(k==='cuentas'&&['plan_id','plataforma_id'].includes(f))view()}
 // Tablas: doble clic sobre un dato copia su texto; triple clic lo convierte en campo editable
 function tcp(td){const f=td.dataset.e?td.dataset.e.split('|'):null,s=td.querySelector('.sec'),sec=s||(f&&(M[f[0]].f.find(x=>x[0]===f[2])||[])[2]==='secret');let t;
  if(s)t=s.dataset.v;else if(sec)t=(D[f[0]].find(x=>x.id===f[1])||{})[f[2]];
@@ -959,7 +963,7 @@ const xa=()=>{X.size?X.clear():D.cuentas.forEach(c=>X.add(c.id));view()};
 // Cuentas: hoja tipo Excel. Doble clic copia la celda; triple clic la edita (Enter o clic fuera guarda, Esc cancela)
 let NW={},NO=0;
 const fd2=s=>{const[y,m,d]=s.split('-');return `${d}/${m}/${y.slice(2)}`};
-const PHD={codigo:'ID nuevo',plan_id:'Elegir plan',email:'correo@…'};
+const PHD={codigo:'ID nuevo',plataforma_id:'Elegir plataforma',plan_id:'Plan (opcional)',email:'correo@…'};
 function cv(f,v){const[k,,t]=f;
  if(v==null||v==='')return PHD[k]?`<span class="ph">${PHD[k]}</span>`:'';
  if(t==='secret')return '••••••';
@@ -967,8 +971,8 @@ function cv(f,v){const[k,,t]=f;
  if(k==='revision')return `<span class="dot ${BG[v]||'mu'}"></span>${esc(cap(v))}`;
  return cell(f,v,{})}
 async function na(){if(!canEdit())return toast('Tu rol es de solo lectura: no puedes agregar cuentas.');
- if(!NW.plan_id||!NW.email)return toast('Elige un plan y escribe el correo');
- const o={...NW};if(!o.fecha_creacion)o.fecha_creacion=today();
+ if(!(NW.plataforma_id||NW.plan_id)||!NW.email)return toast('Elige la plataforma (o un plan) y escribe el correo');
+ const o={...NW};if(!o.plataforma_id)o.plataforma_id=(D.planes.find(x=>x.id===o.plan_id)||{}).plataforma_id;if(!o.fecha_creacion)o.fecha_creacion=today();
  const{error}=await db.from('cuentas').insert(o);if(error)return toast(emsg(error));NW={};NO=0;await rl('cuentas');view()}
 // Cuenta activa: tiene algún cliente con suscripción activa o por cancelar. Solo esas se pagan, salvo las marcadas "No renovar"
 const cact=a=>SC(a).some(s=>['activa','por cancelar'].includes(s.estado)),cpagar=a=>a.estado!=='inactiva'&&cact(a)&&!a.no_renovar;
@@ -977,10 +981,10 @@ async function cnr(id,on){if(!canEdit())return view();const{error}=await db.from
 function cuentas(){
  const m=M.cuentas,we=canEdit(),w=Q.toLowerCase().split(/\s+/).filter(Boolean),
   CC=(()=>{const C=tcols('cuentas');C.codigo={t:r=>cid(r)};m.f.forEach(f=>{if(f[2]==='calc')C[f[0]]={t:r=>String(f[4](r)),n:r=>Number(f[4](r))}});return C})(),
-  L=tfa('cuentas',D.cuentas.filter(r=>{const h=[r.num,RL.cuentas(r),r.detalles,r.forma_pago,r.instr,r.revision,...SC(r).map(s=>cn(s.cliente_id))].join(' ').toLowerCase();return w.every(x=>h.includes(x))}),CC),
-  SH={codigo:'ID',estado:'Estado',plan_id:'Plan',email:'Email',clave:'Clave',clave_cambio:'Cambio de clave',detalles:'Detalles',revision:'Revisión',fecha_creacion:'Creada',renovacion:'Renueva',instr:'Instr. de pago',forma_pago:'Forma de pago',no_renovar:'No renovar'},
+  B=D.cuentas.filter(r=>escorreo(r)===!!CT),L=tfa('cuentas',B.filter(r=>{const h=[r.num,RL.cuentas(r),r.detalles,r.forma_pago,r.instr,r.revision,...SC(r).map(s=>cn(s.cliente_id))].join(' ').toLowerCase();return w.every(x=>h.includes(x))}),CC),
+  SH={codigo:'ID',estado:'Estado',plataforma_id:'Plataforma',plan_id:'Plan',email:'Email',clave:'Clave',clave_cambio:'Cambio de clave',detalles:'Detalles',revision:'Revisión',fecha_creacion:'Creada',renovacion:'Renueva',instr:'Instr. de pago',forma_pago:'Forma de pago',no_renovar:'No renovar'},
   ST={estado:'Activa o inactiva. Las cuentas inactivas no aparecen en las cuentas por pagar ni generan tareas',instr:'Instrucción de pago',clave:'Contraseña',clave_cambio:'Último cambio de contraseña',fecha_creacion:'Fecha de creación',renovacion:'Fecha de renovación',no_renovar:'Márcala si esta cuenta no se va a renovar: deja de aparecer en las cuentas por pagar'},
-  W={codigo:5.7,estado:5,plan_id:8.3,email:10.8,clave:4.3,clave_cambio:5.5,detalles:4.2,revision:7.5,fecha_creacion:5.5,dm:3,cm:4.2,ua:3,uc:3.5,ug:3.3,ud:3.3,renovacion:5.5,instr:4.1,forma_pago:4.7,no_renovar:5.3},
+  W={codigo:5.7,estado:5,plataforma_id:6,plan_id:6.3,email:8.8,clave:4.3,clave_cambio:5.5,detalles:4.2,revision:5.5,fecha_creacion:5.5,dm:3,cm:4.2,ua:3,uc:3.5,ug:3.3,ud:3.3,renovacion:5.5,instr:4.1,forma_pago:4.7,no_renovar:5.3},
   SUB={dm:'Días',cm:'Clientes',ua:'Act.',uc:'Canc.',ug:'Grat.',ud:'Disp.'},
   TT={dm:'Días en mora',cm:'Clientes en mora',ua:'Usuarios activos',uc:'Usuarios a cancelar',ug:'Usuarios gratis',ud:'Usuarios disponibles'},
   H1=m.f.map(f=>{const k=f[0];return k==='dm'?'<th colspan="2" class="gc">En mora</th>':k==='ua'?'<th colspan="4" class="gc">Usuarios</th>':['cm','uc','ug','ud'].includes(k)?'':`<th rowspan="2"${ST[k]?` title="${ST[k]}"`:''}${k==='no_renovar'?' class="ck"':''}>${CC[k]?tfh('cuentas',k,SH[k]):SH[k]}</th>`}).join('')+'<th rowspan="2"></th>',
@@ -991,16 +995,16 @@ function cuentas(){
    if(t==='bool')return `<td class="ck"><input type="checkbox" ${r[k]?'checked':''} ${we?'':'disabled'} onchange="cnr('${r.id}',this.checked)" title="${ST[k]}" aria-label="No renovar"></td>`;
    if(t==='calc'){const v=f[4](r),c=['dm','cm'].includes(k)?(v>0?' bad':' zero'):k==='ud'?(v<0?' bad':v>0?' ok':' zero'):(v?'':' zero');return `<td class="n${c}">${v}</td>`}
    return `<td class="${we?'c':''}" ${we?`data-e="cuentas|${r.id}|${k}"`:''}>${cv(f,r[k])}</td>`},
-  NR=!we?'':!NO?`<tr class="ad"><td colspan="20"><button class="plus" onclick="NO=1;view()" title="Agregar cuenta">+</button></td></tr>`:`<tr class="nr">${m.f.map(f=>f[2]==='ro'?'<td><span class="xp">＋ Nueva</span></td>':['calc','bool'].includes(f[2])?'<td></td>':`<td class="c" onclick="ce(this,'cuentas','new','${f[0]}')">${cv(f,NW[f[0]])}</td>`).join('')}<td class="x"><button class="sv" onclick="na()" title="Guardar cuenta nueva">✓</button><button class="rm" onclick="NO=0;NW={};view()" title="Cancelar">✕</button></td></tr>`,
+  NR=!we?'':!NO?`<tr class="ad"><td colspan="21"><button class="plus" onclick="NO=1;view()" title="Agregar cuenta">+</button></td></tr>`:`<tr class="nr">${m.f.map(f=>f[2]==='ro'?'<td><span class="xp">＋ Nueva</span></td>':['calc','bool'].includes(f[2])?'<td></td>':`<td class="c" onclick="ce(this,'cuentas','new','${f[0]}')">${cv(f,NW[f[0]])}</td>`).join('')}<td class="x"><button class="sv" onclick="na()" title="Guardar cuenta nueva">✓</button><button class="rm" onclick="NO=0;NW={};view()" title="Cancelar">✕</button></td></tr>`,
   R=L.map(r=>`<tr>${m.f.map(f=>td(r,f)).join('')}<td class="x">${we?`<button class="rm" onclick="del('${r.id}','cuentas')" title="Eliminar cuenta">✕</button>`:''}</td></tr>${X.has(r.id)?`<tr class="pr"><td></td><td colspan="${m.f.length}"><b>Perfiles · ${NP(r)} según el plan</b><ul class="perf">${perf(r)}</ul></td></tr>`:''}`).join('');
- return `<div class="top"><h2>Cuentas<span class="mu" id="tc_cuentas">${L.length<D.cuentas.length?` · ${L.length} de ${D.cuentas.length}`:''}</span>${inf((we?'Doble clic en una celda copia su texto; triple clic la edita · Enter guarda, Esc cancela · ▸ muestra los perfiles. El botón + al final de la tabla crea una cuenta nueva: completa plan y correo, y pulsa ✓.':'Doble clic en una celda copia su texto · ▸ muestra los perfiles de cada cuenta. Tu rol es de solo lectura.')+' Clic en el título de una columna para ordenar; escribe bajo el título para filtrar (en las columnas de números también >, < o =, por ejemplo >0 en Días en mora). ⟲ quita filtros y orden.')}</h2><div><button class="g" onclick="xa()">${X.size?'Ocultar perfiles':'Mostrar perfiles'}</button><button class="g" onclick="fmt()">Descargar formato</button>${we?'<button class="g" onclick="imp(\'cuentas\')">Importar</button>':''}</div></div>
+ return `<div class="top"><h2>${CT?'Correos':'Cuentas'}<span class="mu" id="tc_cuentas">${L.length<B.length?` · ${L.length} de ${B.length}`:''}</span>${inf((we?'Doble clic en una celda copia su texto; triple clic la edita · Enter guarda, Esc cancela · ▸ muestra los perfiles. El botón + al final de la tabla crea una cuenta nueva: completa plan y correo, y pulsa ✓.':'Doble clic en una celda copia su texto · ▸ muestra los perfiles de cada cuenta. Tu rol es de solo lectura.')+' Clic en el título de una columna para ordenar; escribe bajo el título para filtrar (en las columnas de números también >, < o =, por ejemplo >0 en Días en mora). ⟲ quita filtros y orden.')}</h2><div><button class="g" onclick="xa()">${X.size?'Ocultar perfiles':'Mostrar perfiles'}</button><button class="g" onclick="fmt()">Descargar formato</button>${we?'<button class="g" onclick="imp(\'cuentas\')">Importar</button>':''}</div></div>
  <div class="sheetw"><table class="sheet cta"><colgroup>${m.f.map(f=>`<col style="width:${W[f[0]]}%">`).join('')}<col style="width:3%"></colgroup><thead><tr>${H1}</tr><tr>${H2}</tr><tr class="fr">${H3}</tr></thead>
- <tbody id="tb_cuentas">${R||`<tr><td colspan="20" class="mu">${D.cuentas.length?'Ninguna cuenta coincide con la búsqueda o los filtros.':'Aún no hay cuentas. Crea primero una plataforma y un plan en la pestaña Configuración de este módulo.'}</td></tr>`}</tbody><tbody>${NR}</tbody></table></div>`;
+ <tbody id="tb_cuentas">${R||`<tr><td colspan="21" class="mu">${B.length?'Ninguna cuenta coincide con la búsqueda o los filtros.':CT?'Aún no hay correos. Son las cuentas de plataformas de tipo Correo (por ejemplo Gmail).':'Aún no hay cuentas. Crea primero una plataforma y un plan en la pestaña Configuración de este módulo.'}</td></tr>`}</tbody><tbody>${NR}</tbody></table></div>`;
 }
 
 // Informes de usuarios
 const AS=c=>D.suscripciones.filter(s=>s.cliente_id===c.id&&['activa','por cancelar'].includes(s.estado));
-const plof=s=>{const a=D.cuentas.find(x=>x.id===s.cuenta_id),p=a&&D.planes.find(x=>x.id===a.plan_id);return p?pn(p.plataforma_id):'—'};
+const plof=s=>{const a=D.cuentas.find(x=>x.id===s.cuenta_id),q=a&&pa(a);return q?pn(q):'—'};
 const uniq=a=>[...new Set(a)], sum=(a,f)=>a.reduce((t,x)=>t+Number(f(x)||0),0);
 const edad=c=>Math.max(0,Math.floor((Date.now()-new Date((c.fecha_registro||String(c.created_at).slice(0,10))+'T00:00:00'))/864e5));
 const age=d=>d<31?`${d} días`:d<365?`${Math.floor(d/30)} meses`:`${Math.floor(d/365)} años ${Math.floor(d%365/30)} meses`;
@@ -1041,28 +1045,41 @@ function parse(t){const seen=new Map(),sin=[];
  return{con:[...seen.values()],sin}}
 const fst=(a,f)=>{const s=new Set();return a.filter(x=>{const k=f(x);return!s.has(k)&&s.add(k)})},LL=x=>nrm(x).trim();
 // Cuentas. Formato completo: ID, Plataforma, Plan, Email, Contraseña… · anterior: Plataforma, Plan, Email… · corto: ID, Plan, Email, Contraseña
-function ct(t){const ok=[],bad=[],L=LL;let dup=0;
+function ct(t){const ok=[],bad=[],L=LL,seen=new Map();let dup=0,suf=0,f=0;
  const pk=p=>L(pn(p.plataforma_id))+'|'+L(p.nombre),ids=new Set(D.cuentas.map(a=>L(a.codigo)).filter(Boolean)),
-  ep=new Set(D.cuentas.map(a=>{const p=D.planes.find(x=>x.id===a.plan_id);return L(a.email)+'|'+(p?pk(p):'')}));
- for(let c of rows(t)){
+  ep=new Set(D.cuentas.map(a=>{const p=D.planes.find(x=>x.id===a.plan_id);return L(a.email)+'|'+L(pn(pa(a)))+'|'+(p?L(p.nombre):'')})),
+  byName=n=>n&&D.plataformas.find(p=>L(p.nombre)===L(n)),
+  byPre=id=>{const u=String(id).toUpperCase();return D.plataformas.filter(p=>p.prefijo&&u.startsWith(String(p.prefijo).trim().toUpperCase())).sort((a,b)=>b.prefijo.trim().length-a.prefijo.trim().length)[0]};
+ for(let c of rows(t)){f++;
   if(/@/.test(c[2]||'')){if(D.plataformas.some(p=>L(p.nombre)===L(c[0])))c=['',...c];
-   else{const P=D.planes.filter(p=>L(p.nombre)===L(c[1]));if(P.length!==1){bad.push(c[1]);continue}c=[c[0],pn(P[0].plataforma_id),...c.slice(1)]}}
-  if(!c[3]||!c[1]||!c[2])continue;
-  const id=(c[0]||'').trim(),k=L(c[3])+'|'+L(c[1])+'|'+L(c[2]);
+   else{const P=D.planes.filter(p=>L(p.nombre)===L(c[1]));if(P.length!==1){bad.push(`fila ${f}: no se encontró el plan "${c[1]}"`);continue}c=[c[0],pn(P[0].plataforma_id),...c.slice(1)]}}
+  let id=(c[0]||'').trim(),pl=(c[1]||'').trim(),pp=(c[2]||'').trim();
+  if(!id&&!pl&&!pp&&!c[3])continue;
+  // Plataforma vacía: se toma de la letra del ID; si no hay letra conocida, del Plan cuando es el nombre de una plataforma
+  if(!pl){const z=id&&byPre(id),q=byName(pp);pl=z?z.nombre:q?q.nombre:''}
+  if(pl&&L(pp)===L(pl))pp='';
+  if(!pl){bad.push(`${id||'fila '+f}: no se sabe la plataforma (revisa la letra del ID)`);continue}
+  if(!(c[3]||'').trim()){bad.push(`${id||'fila '+f}: falta el correo`);continue}
+  // ID repetido dentro del archivo: la segunda vez queda con sufijo -2, la tercera -3…
+  if(id){const n=(seen.get(L(id))||0)+1;seen.set(L(id),n);if(n>1){id=`${id}-${n}`;suf++}}
+  const k=L(c[3])+'|'+L(pl)+'|'+L(pp);
   if(id?ids.has(L(id)):ep.has(k)){dup++;continue}
   if(id)ids.add(L(id));ep.add(k);
-  ok.push({codigo:id||null,_pl:c[1],_pn:c[2],email:c[3],clave:c[4]||null,clave_cambio:iso(c[5]),detalles:c[6]||null,revision:['pendiente','revisada','con problema'].includes(L(c[7]))?L(c[7]):'pendiente',fecha_creacion:iso(c[8]),renovacion:iso(c[9]),instr:c[10]||null,forma_pago:c[11]||null,estado:L(c[12])==='inactiva'?'inactiva':'activa'})}
- const np=fst(ok,r=>L(r._pl)).filter(r=>!D.plataformas.some(p=>L(p.nombre)===L(r._pl))).map(r=>r._pl),
-  nn=fst(ok,r=>L(r._pl)+'|'+L(r._pn)).filter(r=>!D.planes.some(p=>pk(p)===L(r._pl)+'|'+L(r._pn))).map(r=>`${r._pl} · ${r._pn}`);
- return{ok,bad,dup,np,nn}}
-// Crea primero las plataformas y los planes que falten y luego las cuentas
+  const rv=L(c[7]),rok=['pendiente','revisada','con problema'].includes(rv),es=L(c[12]);
+  ok.push({codigo:id||null,_pl:pl,_pn:pp,email:c[3].trim(),clave:c[4]||null,clave_cambio:iso(c[5]),detalles:[c[6],!rok&&c[7]?`Revisión: ${c[7]}`:''].filter(Boolean).join(' · ')||null,
+   revision:rok?rv:'pendiente',fecha_creacion:iso(c[8]),renovacion:iso(c[9]),instr:c[10]||null,forma_pago:c[11]||null,
+   estado:es==='inactiva'?'inactiva':['no aplica','0','-'].includes(es)?'no aplica':'activa'})}
+ const np=fst(ok,r=>L(r._pl)).filter(r=>!byName(r._pl)).map(r=>r._pl),
+  nn=fst(ok.filter(r=>r._pn),r=>L(r._pl)+'|'+L(r._pn)).filter(r=>!D.planes.some(p=>pk(p)===L(r._pl)+'|'+L(r._pn))).map(r=>`${r._pl} · ${r._pn}`);
+ return{ok,bad,dup,suf,np,nn}}
+// Crea primero las plataformas y los planes que falten y luego las cuentas (el plan puede quedar vacío)
 async function ctrun(P){const L=LL;
  const pls=fst(P.ok,r=>L(r._pl)).filter(r=>!D.plataformas.some(p=>L(p.nombre)===L(r._pl))).map(r=>({nombre:r._pl}));
  if(pls.length){const{error}=await db.from('plataformas').insert(pls);if(error)return error;await loadAll()}
- const pid=n=>(D.plataformas.find(p=>L(p.nombre)===L(n))||{}).id,pl=r=>D.planes.find(p=>p.plataforma_id===pid(r._pl)&&L(p.nombre)===L(r._pn));
- const pns=fst(P.ok,r=>L(r._pl)+'|'+L(r._pn)).filter(r=>!pl(r)).map(r=>({plataforma_id:pid(r._pl),nombre:r._pn,perfiles:1}));
+ const pid=n=>(D.plataformas.find(p=>L(p.nombre)===L(n))||{}).id,pl=r=>r._pn?D.planes.find(p=>p.plataforma_id===pid(r._pl)&&L(p.nombre)===L(r._pn)):null;
+ const pns=fst(P.ok.filter(r=>r._pn),r=>L(r._pl)+'|'+L(r._pn)).filter(r=>!pl(r)).map(r=>({plataforma_id:pid(r._pl),nombre:r._pn,perfiles:1}));
  if(pns.length){const{error}=await db.from('planes').insert(pns);if(error)return error;await loadAll()}
- const R=P.ok.map(({_pl,_pn,...r})=>({...r,plan_id:pl({_pl,_pn}).id}));
+ const R=P.ok.map(({_pl,_pn,...r})=>({...r,plataforma_id:pid(_pl),plan_id:(pl({_pl,_pn})||{}).id||null}));
  for(let i=0;i<R.length;i+=500){const{error}=await db.from('cuentas').insert(R.slice(i,i+500));if(error)return error}}
 // Medios de pago. Columnas: Abreviatura, Fecha, Código, Estado, Banco, Tipo, Descripción, Titular, Nombre y Número de tarjeta
 function mt(t){const ok=[],N=x=>String(x||'').replace(/\s+/g,' ').trim(),V=x=>N(x).replace(/^-$/,'')||null,seen=new Set(D.medios_pago.map(m=>LL(m.nombre)));let dup=0;
@@ -1098,8 +1115,8 @@ const IM={
   msg:P=>{const n=P.con.length+P.sin.length,ex=P.con.filter(r=>D.clientes.some(c=>c.documento===r.documento)).length;return n?`${n} usuarios listos (${ex} ya existen y se actualizarán).`:'No se encontraron usuarios.'},
   run:async(P,add)=>{let err;for(let i=0;i<P.con.length&&!err;i+=500)err=(await db.from('clientes').upsert(P.con.slice(i,i+500).map(add),{onConflict:'user_id,documento'})).error;
    if(!err&&P.sin.length)err=(await db.from('clientes').insert(P.sin.map(add))).error;return err}},
- cuentas:{t:'cuentas',fmt:'fmt',help:'Usa el formato descargable: ID, Plataforma, Plan, Email, Contraseña y los demás datos. La última columna, Estado, es Activa o Inactiva (si se deja vacía, queda Activa). Si una plataforma o un plan no existen todavía, se crean al importar.',parse:ct,n:P=>P.ok.length,
-  msg:P=>P.ok.length||P.bad.length||P.dup?`${P.ok.length} cuentas listas${P.np.length||P.nn.length?`; se crearán ${P.np.length} plataformas y ${P.nn.length} planes nuevos${P.nn.length&&P.nn.length<=8?` (${P.nn.join(', ')})`:''}`:''}${P.dup?`; ${P.dup} ya existían o están repetidas`:''}${P.bad.length?`; ${P.bad.length} omitidas por plan no encontrado (${uniq(P.bad).join(', ')})`:''}.`:'No se encontraron cuentas.',
+ cuentas:{t:'cuentas',fmt:'fmt',help:'Usa el formato descargable: ID, Plataforma, Plan, Email, Contraseña y los demás datos. Si la Plataforma está vacía se toma de la letra del ID, según Cuentas → Configuración (o del Plan, si el plan es el nombre de una plataforma). El Plan puede quedar vacío. La última columna, Estado, es Activa, Inactiva o No aplica (0 y - también son No aplica; vacía queda Activa). Si un ID se repite en el archivo, la segunda vez entra con sufijo -2. Si una plataforma o un plan no existen todavía, se crean al importar.',parse:ct,n:P=>P.ok.length,
+  msg:P=>P.ok.length||P.bad.length||P.dup?`${P.ok.length} cuentas listas${P.suf?`; ${P.suf} con ID repetido en el archivo entran con sufijo (por ejemplo -2)`:''}${P.np.length||P.nn.length?`; se crearán ${P.np.length} plataformas y ${P.nn.length} planes nuevos${P.nn.length&&P.nn.length<=8?` (${P.nn.join(', ')})`:''}`:''}${P.dup?`; ${P.dup} ya existían o están repetidas`:''}${P.bad.length?`; ${P.bad.length} omitidas: ${P.bad.slice(0,6).join('; ')}${P.bad.length>6?'…':''}`:''}.`:'No se encontraron cuentas.',
   run:P=>ctrun(P)},
  medios_pago:{t:'medios de pago',help:'Columnas: Abreviatura, Fecha, Código, Estado, Banco, Tipo, Descripción, Titular, Nombre y Número de tarjeta. Los que ya existen con el mismo nombre no se repiten.',parse:mt,n:P=>P.ok.length,
   msg:P=>P.ok.length||P.dup?`${P.ok.length} medios de pago listos${P.dup?`; ${P.dup} ya existían o están repetidos`:''}.`:'No se encontraron medios de pago.',
@@ -1138,6 +1155,6 @@ function resumen(){
  <p class="leg"><span><i style="background:var(--rd)"></i>Gastos</span><span><i style="background:#8b8f98"></i>Retiros</span><span><i style="background:var(--ac)"></i>Lo que queda</span></p></section>
  <dl class="st">${st.map(([l,v])=>`<div><dt>${l}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
 }
-$('#q').oninput=e=>{Q=e.target.value;if(cur!=='cuentas'||CFG){cur='cuentas';CFG=false;nav()}view()};
+$('#q').oninput=e=>{Q=e.target.value;if(cur!=='cuentas'||CFG){cur='cuentas';CFG=false;CT=false;nav()}view()};
 boot();
 </script></body></html>

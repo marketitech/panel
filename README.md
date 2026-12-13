@@ -82,3 +82,17 @@ Los ajustes de cada módulo ahora están dentro del mismo módulo, en una pesta�
 - **Ingresos → Configuración** (`#/ingresos/configuracion`): cuentas de recaudo.
 - **Gastos → Configuración** (`#/gastos/configuracion`): medios de pago.
 - El módulo **Configuración** queda como configuración general: equipo y permisos, con enlaces a los ajustes de cada módulo.
+
+## Actualización: importación de cuentas, correos y estado "No aplica"
+
+Ejecuta una vez `supabase/09_plataforma_en_cuentas_y_correos.sql` (después del 08).
+
+- **Plataforma en cada cuenta**: nueva columna Plataforma en Cuentas. El **plan es opcional**.
+- **Cuentas → Configuración → Plataformas**: cada plataforma tiene su **letra del ID** (A Paramount, C Crunchyroll, D Disney+, G Gmail, H Max, N Netflix, P Prime Video, S Spotify, U Universal, V Vix, Y YouTube) y un **tipo** (streaming o correo).
+- **Cuentas → Correos**: pestaña aparte con las cuentas de plataformas de tipo correo (Gmail). Enlace `#/cuentas/correos`.
+- **Estado**: Activa, Inactiva o **No aplica**.
+- **Importar cuentas**:
+  - Si la Plataforma está vacía, se toma de la letra del ID (o del Plan, si el plan es el nombre de una plataforma).
+  - Estado: "0" y "-" se importan como No aplica; vacío queda Activa.
+  - Si un ID se repite en el archivo, la segunda vez entra con sufijo `-2` (la tercera `-3`…). Volver a importar el mismo archivo no duplica cuentas.
+  - Si la columna Revisión tiene un texto que no es Pendiente, Revisada o Con problema, ese texto se guarda en Detalles.
