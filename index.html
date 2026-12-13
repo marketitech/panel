@@ -814,8 +814,8 @@ function hpage(){
  ${e?`<div class="hhead"><div class="hmn"><button class="g" onclick="hshift(-1)">‹</button><h3>${hlbl(HM)}</h3><button class="g" onclick="hshift(1)">›</button></div>
  <label class="hv2">Valor por hora${we?`<input type="number" min="0" step="100" value="${e.valor_hora}" onchange="hval(this,'${e.id}')">`:` <b>${money(e.valor_hora)}</b>`}</label></div>
  ${hcal(e.id,we)}
- <div class="hq2"><div class="hqc"><span>Quincena 1 <small>1 – ${mid}</small></span><b>${money(q1.pago)}</b><small>${q1.horas} h · ${q1.dias} días reportados</small></div>
- <div class="hqc"><span>Quincena 2 <small>${mid+1} – ${dn}</small></span><b>${money(q2.pago)}</b><small>${q2.horas} h · ${q2.dias} días reportados</small></div>
+ <div class="hq2"><div class="hqc"><span>Primera quincena <small>del 1 al ${mid} de ${MESL[+HM.slice(5,7)-1]}</small></span><b>${money(q1.pago)}</b><small>${q1.horas} h · ${q1.dias} días reportados</small></div>
+ <div class="hqc"><span>Segunda quincena <small>del ${mid+1} al ${dn} de ${MESL[+HM.slice(5,7)-1]}</small></span><b>${money(q2.pago)}</b><small>${q2.horas} h · ${q2.dias} días reportados</small></div>
  <div class="hqc tot"><span>Total del mes</span><b>${money(q1.pago+q2.pago)}</b><small>${q1.horas+q2.horas} h</small></div></div>`:''}`;
 }
 
