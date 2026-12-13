@@ -97,3 +97,7 @@ Ejecuta una vez `supabase/09_plataforma_en_cuentas_y_correos.sql` (después del 
   - Si un ID se repite en el archivo, la segunda vez entra con sufijo `-2` (la tercera `-3`…).
   - Si el ID ya existe en la app, la cuenta se **actualiza** con los datos del archivo. Volver a importar el mismo archivo no duplica cuentas.
   - Si la columna Revisión tiene un texto que no es Pendiente, Revisada o Con problema, ese texto se guarda en Detalles.
+
+## Actualización: revisión opcional
+
+Ejecuta una vez `supabase/10_revision_opcional.sql` (después del 09). La columna **Revisión** de Cuentas ya no se llena sola con "Pendiente": queda vacía hasta que alguien elija una opción, también al importar.
