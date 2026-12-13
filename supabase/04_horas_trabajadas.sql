@@ -23,7 +23,4 @@ do $$ declare t text; begin
   end loop;
 end $$;
 
--- Dos empleados de ejemplo, ligados a tu propia cuenta (auth.uid() al ejecutar este script).
-insert into empleados (user_id, nombre, valor_hora) values
-  (auth.uid(), 'Empleado 1', 8400),
-  (auth.uid(), 'Empleado 2', 8400);
+-- Los empleados se agregan desde la app (Horas trabajadas).
