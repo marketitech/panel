@@ -152,6 +152,10 @@ td.a button{padding:4px 10px;font-size:13px}.pill{padding:1px 10px;font-size:12p
 .tlb{display:flex;gap:3px;height:10px;margin-top:6px}.tlb i{display:block;border-radius:5px}
 .tll{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:12px;margin-top:6px;color:#374151}.tll s{display:inline-block;width:8px;height:8px;border-radius:50%;background:#cfd5de;margin-right:5px}.tll s.n{background:var(--ac)}
 .gfoot{display:flex;justify-content:flex-end;margin-top:6px}.gfoot button{padding:9px 22px}
+.rtop{align-items:center}.rnav{display:flex;align-items:center;gap:8px}.rnav b{min-width:90px;text-align:center;font-weight:600;text-transform:capitalize}.rnav button{padding:6px 12px}
+.ral{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.ral button{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--bd);background:var(--sf)}.ral .bad{color:var(--rd);border-color:#f3c1c3;background:#fef2f2}.ral .warn{color:#92400e;border-color:#fde68a;background:#fffbeb}
+.rvs{display:block;font-size:12px;color:var(--mu);margin-top:4px}.rvs.ok{color:#15803d}.rvs.bad{color:var(--rd)}
+.gp3.rgp{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:20px}@media(max-width:760px){.gp3.rgp{grid-template-columns:1fr}}.rmb{gap:3px}.rmb i{max-width:16px!important}.rmb .ri{background:var(--ac)!important}.rmb .rg{background:var(--rd)!important;opacity:.8}.rcur{font-weight:700;color:var(--tx)}.rleg{color:var(--mu);margin:10px 0 0;font-size:12px}.rmore{margin-top:8px;font-size:12px;padding:4px 10px}
 .gp3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0 0 28px}
 .pn3{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:16px 18px}.pn3 h4{margin:0 0 12px;font-size:13px;color:var(--mu);font-weight:600}
 .chip{display:inline-flex;align-items:center;gap:6px;font-weight:600}.chip i{width:9px;height:9px;border-radius:50%;background:var(--c)}
@@ -1245,17 +1249,40 @@ function cores(e,t,c){e.preventDefault();e.stopPropagation();const k=cokey(t),S=
 // Se aplica cada vez que cambia el contenido de la página
 let COBS=false;const coall=()=>{if(COBS)return;COBS=true;try{document.querySelectorAll('#main table').forEach(colay)}catch(e){console.error(e)}finally{COBO.takeRecords();COBS=false}};
 const COBO=new MutationObserver(()=>{if(!COBS)queueMicrotask(coall)});COBO.observe($('#main'),{childList:true,subtree:true});
+// Resumen: mes elegido (RMES = 'aaaa-mm'), comparación con el mes anterior, 6 meses de ingresos y gastos, mora, cobros próximos, cupos libres y alertas
+let RMES='';
+const rmk=(y,m)=>{const d=new Date(y,m,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+function rmov(n){const[y,m]=(RMES||today().slice(0,7)).split('-').map(Number);RMES=n===0?'':rmk(y,m-1+n);if(RMES===today().slice(0,7))RMES='';view()}
 function resumen(){
- const ing=S('pagos','monto'),gas=S('gastos','monto',g=>g.registrado!==false),ret=S('retiros','monto'),bal=ing-gas-ret;
- const deuda=t=>{const w=d=>d.estado!=='pagada'&&d.tipo===t;return S('deudas','monto',w)-S('deudas','abonado',w)};
- const fx={mensual:1,trimestral:1/3,anual:1/12},act=D.suscripciones.filter(s=>s.estado==='activa');
- const mrr=act.reduce((a,s)=>a+Number(s.monto)*(fx[s.periodicidad]||1),0);
- const p=n=>ing>0?Math.min(100,n/ing*100):0;
- const st=[['Ingresos',money(ing)],['Gastos',money(gas)],['Retiros',money(ret)],['Por cobrar',money(deuda('por cobrar'))],['Por pagar',money(deuda('por pagar'))],['Ingreso mensual de suscripciones',money(mrr)],['Suscripciones activas',act.length],['Usuarios activos',D.clientes.filter(c=>cest(c)==='activo').length]];
- return `<section class="hero"><p>Balance: ingresos menos gastos y retiros</p><div class="big">${money(bal)}</div>
- <div class="bar"><i style="width:${p(gas)}%;background:var(--rd)"></i><i style="width:${p(ret)}%;background:#8b8f98"></i><i style="flex:1;background:var(--ac)"></i></div>
- <p class="leg"><span><i style="background:var(--rd)"></i>Gastos</span><span><i style="background:#8b8f98"></i>Retiros</span><span><i style="background:var(--ac)"></i>Lo que queda</span></p></section>
- <dl class="st">${st.map(([l,v])=>`<div><dt>${l}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+ const MK=RMES||today().slice(0,7),[Y,Mo]=MK.split('-').map(Number),PK=rmk(Y,Mo-2),act0=MK===today().slice(0,7),
+  inM=(k,f,mk,w=()=>1)=>D[k].filter(r=>String(r[f]||'').slice(0,7)===mk&&w(r)).reduce((a,r)=>a+Number(r.monto||0),0),
+  ing=k=>inM('pagos','fecha',k),gas=k=>inM('gastos','fecha',k,g=>g.registrado!==false),ret=k=>inM('retiros','fecha',k),
+  I=ing(MK),G=gas(MK),R=ret(MK),B=I-G-R,IP=ing(PK),GP=gas(PK),
+  hist=S('pagos','monto')-S('gastos','monto',g=>g.registrado!==false)-S('retiros','monto'),
+  vs=(a,b,inv)=>{if(!b)return '';const d=Math.round((a-b)/b*100);if(!d)return '<small class="rvs">igual que el mes anterior</small>';const good=inv?d<0:d>0;return `<small class="rvs ${good?'ok':'bad'}">${d>0?'▲':'▼'} ${Math.abs(d)}% vs. ${MES[new Date(Y,Mo-2,1).getMonth()]}</small>`},
+  deuda=t=>{const w=d=>d.estado!=='pagada'&&d.tipo===t&&d.registrado!==false;return S('deudas','monto',w)-S('deudas','abonado',w)},
+  fx={mensual:1,trimestral:1/3,anual:1/12},act=D.suscripciones.filter(s=>s.estado==='activa'),mrr=act.reduce((a,s)=>a+Number(s.monto)*(fx[s.periodicidad]||1),0),
+  pc=n=>I>0?Math.min(100,n/I*100):0,nom=MES[Mo-1]+' '+Y,
+  M6=[...Array(6).keys()].reverse().map(i=>{const k=rmk(Y,Mo-1-i);return[k,MES[new Date(Y,Mo-1-i,1).getMonth()],ing(k),gas(k)]}),mx=Math.max(1,...M6.map(x=>Math.max(x[2],x[3]))),
+  t=today(),mora=D.suscripciones.filter(x=>dias(x)>0).sort((a,b)=>dias(b)-dias(a)),
+  prox=D.suscripciones.filter(x=>['activa','por cancelar'].includes(x.estado)&&x.proximo_cobro&&x.proximo_cobro>=t&&dd(t,x.proximo_cobro)<=7).sort((a,b)=>a.proximo_cobro<b.proximo_cobro?-1:1),
+  cup=new Map();D.cuentas.filter(a=>a.estado==='activa'&&!escorreo(a)).forEach(a=>{const l=NP(a)-OC(a).length;if(l>0){const p=pa(a);cup.set(p,(cup.get(p)||0)+l)}}),ctot=[...cup.values()].reduce((a,b)=>a+b,0),cmx=Math.max(1,...cup.values()),
+  TA=tareas(),tv=TA.filter(x=>x.d<0).length,th=TA.filter(x=>x.d===0).length,gz=GR().filter(g=>gcruce(g,g.id)).length,ip=isAdmin()?D.equipo.filter(x=>!x.aceptado&&x.user_id).length:0,
+  sus=s=>{const a=D.cuentas.find(x=>x.id===s.cuenta_id);return a?pn(pa(a)):''},
+  AL=[[tv,`${tv} ${tv===1?'cuenta por pagar vencida':'cuentas por pagar vencidas'}`,'bad',"tpanel(1)"],[th,`${th} ${th===1?'cuenta vence':'cuentas vencen'} hoy`,'warn',"tpanel(1)"],[mora.length,`${mora.length} ${mora.length===1?'suscripción en mora':'suscripciones en mora'}`,'bad',"go('suscripciones')"],[gz,`${gz} ${gz===1?'gasto se cruza':'gastos se cruzan'} con otro (revisa reembolsos)`,'warn',"go('gastos')"],[ip,`${ip} ${ip===1?'persona espera':'personas esperan'} aprobación en el equipo`,'warn',"go('config')"]].filter(x=>x[0]),
+  st=[['Ingresos del mes',money(I),vs(I,IP)],['Gastos del mes',money(G),vs(G,GP,1)],['Retiros del mes',money(R),''],['Por cobrar',money(deuda('por cobrar')),''],['Por pagar',money(deuda('por pagar')),''],['Ingreso mensual de suscripciones',money(mrr),'<small class="rvs">lo que dejan al mes las suscripciones activas</small>'],['Suscripciones activas',act.length,''],['Usuarios activos',D.clientes.filter(c=>cest(c)==='activo').length,'']];
+ return `<div class="top rtop"><h2>Resumen</h2><div class="rnav"><button class="g" onclick="rmov(-1)" aria-label="Mes anterior">‹</button><b>${nom}</b><button class="g" onclick="rmov(1)" aria-label="Mes siguiente" ${act0?'disabled':''}>›</button>${act0?'':'<button class="g" onclick="rmov(0)">Este mes</button>'}</div></div>
+ ${AL.length&&act0?`<div class="ral">${AL.map(([,txt,c,on])=>`<button class="${c}" onclick="${on}">${txt} ›</button>`).join('')}</div>`:''}
+ <section class="hero"><p>Lo que quedó en ${nom}: ingresos menos gastos y retiros</p><div class="big">${money(B)}</div>
+ <div class="bar"><i style="width:${pc(G)}%;background:var(--rd)"></i><i style="width:${pc(R)}%;background:#8b8f98"></i><i style="flex:1;background:var(--ac)"></i></div>
+ <p class="leg"><span><i style="background:var(--rd)"></i>Gastos</span><span><i style="background:#8b8f98"></i>Retiros</span><span><i style="background:var(--ac)"></i>Lo que queda</span><span style="margin-left:auto;opacity:.75">Balance desde el inicio: ${money(hist)}</span></p></section>
+ <dl class="st">${st.map(([l,v,x])=>`<div><dt>${l}</dt><dd>${v}</dd>${x}</div>`).join('')}</dl>
+ <div class="gp3 rgp">
+ <div class="pn3"><h4>Ingresos y gastos · 6 meses</h4><div class="mbs">${M6.map(([k,l,i,g])=>`<div class="mb" title="${l}: ingresos ${money(i)} · gastos ${money(g)}"><span class="mv">${i||g?short(i-g):''}</span><div class="mbi rmb"><i class="ri" style="height:${i?Math.max(i/mx*100,3):0}%"></i><i class="rg" style="height:${g?Math.max(g/mx*100,3):0}%"></i></div><span class="${k===MK?'rcur':''}">${l}</span></div>`).join('')}</div><p class="leg rleg"><span><i style="background:var(--ac)"></i>Ingresos</span><span><i style="background:var(--rd)"></i>Gastos</span><span class="mu">Arriba: lo que quedó</span></p></div>
+ <div class="pn3"><h4>Usuarios en mora · ${mora.length}</h4>${mora.length?`<ul class="rn">${mora.slice(0,7).map(s=>`<li><span>${esc(cn(s.cliente_id))}<span class="mu"> · ${esc(sus(s))}</span></span><b class="bad">${dias(s)} d</b></li>`).join('')}</ul>${mora.length>7?`<button class="g rmore" onclick="go('suscripciones')">Ver todas</button>`:''}`:'<p class="mu" style="margin:0">Nadie está en mora. 🎉</p>'}</div>
+ <div class="pn3"><h4>Cobros de los próximos 7 días · ${prox.length}</h4>${prox.length?`<ul class="rn">${prox.slice(0,7).map(s=>{const d=dd(t,s.proximo_cobro);return `<li><span>${esc(cn(s.cliente_id))}<span class="mu"> · ${esc(sus(s))}</span></span><b class="${d===0?'warn':''}">${d===0?'hoy':d===1?'mañana':fdate(s.proximo_cobro)} · ${short(Number(s.monto))}</b></li>`}).join('')}</ul>${prox.length>7?`<button class="g rmore" onclick="go('suscripciones')">Ver todos</button>`:''}`:'<p class="mu" style="margin:0">No hay cobros en los próximos 7 días.</p>'}</div>
+ <div class="pn3"><h4>Cupos libres para vender · ${ctot}</h4>${cup.size?[...cup].sort((a,b)=>b[1]-a[1]).map(([p,v])=>`<div class="pb"><span class="pn"><i style="background:${pcol(p)}"></i>${esc(pn(p))}</span><div class="pbar"><b style="width:${v/cmx*100}%;background:${pcol(p)}"></b></div><span class="pv">${v}</span></div>`).join(''):'<p class="mu" style="margin:0">No hay cupos libres en las cuentas activas (o falta el plan con el número de perfiles).</p>'}</div>
+ </div>`;
 }
 $('#q').oninput=e=>{Q=e.target.value;if(cur!=='cuentas'||CFG){cur='cuentas';CFG=false;CT=false;nav()}view()};
 boot();
