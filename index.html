@@ -285,7 +285,7 @@ const M={
   ['ua','Usuarios activos','calc',0,r=>nEst(r,'activa')],['uc','Usuarios a cancelar','calc',0,r=>nEst(r,'por cancelar')],['ug','Usuarios gratis','calc',0,r=>nEst(r,'gratis')],
   ['ud','Usuarios disponibles','calc',0,r=>NP(r)-OC(r).length],
   ['renovacion','Fecha de renovación','date'],['instr','Instrucción de pago','text'],['forma_pago','Forma de pago','text'],['no_renovar','No renovar','bool']]},
- suscripciones:{t:'Suscripciones',sub:'plataformas',f:[['cliente_id','Usuario','@clientes.nombre',1],['cuenta_id','Cuenta','@cuentas.email',1],['monto','Monto','number',1],['periodicidad','Periodicidad',['mensual','trimestral','anual']],['proximo_cobro','Próximo cobro','date'],['estado','Estado',['activa','por cancelar','gratis','pausada','cancelada']]]},
+ suscripciones:{t:'Suscripciones',f:[['cliente_id','Usuario','@clientes.nombre',1],['cuenta_id','Cuenta','@cuentas.email',1],['monto','Monto','number',1],['periodicidad','Periodicidad',['mensual','trimestral','anual']],['proximo_cobro','Próximo cobro','date'],['estado','Estado',['activa','por cancelar','gratis','pausada','cancelada']]]},
  pagos:{t:'Ingresos',sheet:[20,19,9,9,12,10,11,10],f:[['cliente_id','Usuario','@clientes.nombre'],['suscripcion_id','Suscripción','@suscripciones.id'],['monto','Monto','number',1],['fecha','Fecha','date',1],['cuenta_recaudo_id','Cuenta de recaudo','@cuentas_recaudo.nombre'],['metodo','Método',['transferencia','efectivo','tarjeta','otro']],['nota','Nota','text']]},
  gastos:{t:'Gastos',noadd:1,f:[['cuenta_id','Cuenta','@cuentas.email',1],['fecha','Fecha','date',1],['concepto','Concepto','text'],['categoria','Categoría','text'],['monto','Monto','number',1],['medio_pago_id','Medio de pago','@medios_pago.nombre'],['inicio','Inicio','date',1],['duracion','Duración','int',1],['unidad','Unidad',['meses','días','semanas','años']],['fin','Finaliza','calc',0,r=>{const e=fin(r.inicio,r.duracion,r.unidad);return e?fdate(e):'—'}]]},
  deudas:{t:'Deudas',sheet:[26,12,12,12,12,11,15],auto:'cliente_id',nn:['cliente_id','tipo','abonado'],def:()=>({tipo:'por cobrar',estado:'pendiente'}),uno:'deuda',f:[['cliente_id','Usuario','@clientes.nombre',1],['tipo','Tipo',['por cobrar','por pagar']],['monto','Monto','number',1],['abonado','Abonado','number'],['vencimiento','Vence','date'],['estado','Estado',['pendiente','pagada']]]},
@@ -310,7 +310,7 @@ async function boot(){
  if(SUPABASE_URL.includes('TU-PROYECTO'))toast('Falta configurar SUPABASE_URL y SUPABASE_KEY en index.html');
  const{data:{session}}=await db.auth.getSession();
  $('#auth').hidden=!!session;$('#app').hidden=!session;
- if(session){const{data:r}=await db.rpc('mi_rol');ROL=r||'admin';await loadAll();vivo();cur=mhash()||cur;nav();view();const n=tareas().length;if(n)toast(`Hay ${n} ${n===1?'tarea pendiente':'tareas pendientes'} para el equipo.`)}
+ if(session){const{data:r}=await db.rpc('mi_rol');ROL=r||'admin';await loadAll();vivo();const R0=mroute();if(R0){cur=R0.k;CFG=R0.c}nav();view();const n=tareas().length;if(n)toast(`Hay ${n} ${n===1?'tarea pendiente':'tareas pendientes'} para el equipo.`)}
 }
 async function todas(k,ord){let L=[];for(let i=0;;i+=1000){let q=db.from(k).select('*');if(ord)q=q.order(ord,{ascending:false});const{data,error}=await q.order('id').range(i,i+999);if(error)return{error};L=L.concat(data);if(data.length<1000)return{data:L}}}
 const TBS=()=>[...Object.keys(M),'empleados','horas_trabajadas'],ORD=k=>k==='horas_trabajadas'?null:k==='equipo'?'invitado_en':'created_at';
@@ -352,13 +352,14 @@ const IC={resumen:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y
 const ico=k=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]||''}</svg>`;
 function nav(){msync();$('#nav').innerHTML='<div class="logo brand">Aplicación</div>'+Object.entries(tabs).map(([k,t])=>`<button class="${k===cur?'on':''}" onclick="go('${k}')">${ico(k)}<span>${t}</span></button>`).join('')+`<button class="g" onclick="salir()">${ico('salir')}<span>Cerrar sesión</span></button>`}
 const FOC={clientes:"#main input.tfi[aria-label='Filtrar Documento']",cuentas:"#main table.cta input.tfi[aria-label='Filtrar ID']",gastos:"#main table.gsh input.tfi[aria-label='Filtrar Cuenta']"};
-function go(k){cur=k;nav();view();const i=FOC[k]&&$(FOC[k]);if(i)i.focus({preventScroll:true})}
+function go(k,c=false){cur=k;CFG=c;nav();view();const i=FOC[k]&&$(FOC[k]);if(i)i.focus({preventScroll:true})}
 // Enlace de cada módulo: la dirección termina en #/nombre-del-módulo (por ejemplo #/cuentas), así se puede recargar, guardar o compartir
 const MSLUG={clientes:'usuarios',pagos:'ingresos',horas:'horas-trabajadas',config:'configuracion'},mslug=k=>MSLUG[k]||k,
- mhash=()=>{const h=decodeURIComponent(location.hash.replace(/^#\/?/,'')).toLowerCase();return Object.keys(tabs).find(k=>mslug(k)===h)||null};
-function msync(){const h='#/'+mslug(cur);if(location.hash!==h)history[mhash()?'pushState':'replaceState'](null,'',h);document.title=(tabs[cur]||'Gestión')+' · Marketitech'}
-addEventListener('popstate',()=>{const k=mhash();if(k&&k!==cur&&!$('#app').hidden)go(k)});
-addEventListener('hashchange',()=>{const k=mhash();if(k&&k!==cur&&!$('#app').hidden)go(k)});
+ mroute=()=>{const[h,c]=decodeURIComponent(location.hash.replace(/^#\/?/,'')).toLowerCase().split('/'),k=Object.keys(tabs).find(k=>mslug(k)===h);return k?{k,c:c==='configuracion'&&!!MCFG[k]}:null},
+ mhash=()=>(mroute()||{}).k||null;
+function msync(){if(CFG&&!MCFG[cur])CFG=0;const h='#/'+mslug(cur)+(CFG?'/configuracion':'');if(location.hash!==h)history[mhash()?'pushState':'replaceState'](null,'',h);document.title=(tabs[cur]||'Gestión')+(CFG?' · Configuración':'')+' · Marketitech'}
+function mpop(){const R=mroute();if(R&&(R.k!==cur||R.c!==!!CFG)&&!$('#app').hidden)go(R.k,R.c)}
+addEventListener('popstate',mpop);addEventListener('hashchange',mpop);
 
 // Tablas
 const BG={revisada:'ok','con problema':'bad','por cancelar':'warn',gratis:'mu',activo:'ok',activa:'ok',pagada:'ok','por cobrar':'ok',pendiente:'warn','por pagar':'warn',inactivo:'mu',inactiva:'mu',pausada:'mu',cancelada:'bad'};
@@ -835,23 +836,31 @@ function tpanel(o){const p=$('#tpan'),s=o===undefined?p.hidden:!!o;p.hidden=$('#
 function tpay(id){tpanel(0);
  if(GN&&!GN.id&&GN.v.cuenta_id&&GN.v.cuenta_id!==id)toast('Primero completa o descarta el gasto que está en la primera fila.');
  else GN={id:null,num:null,m:0,v:{fecha:today(),duracion:30,unidad:'días',cuenta_id:id}};
- cur='gastos';GT='lista';nav();view();sup();const i=$('#gnw .mon');i&&i.focus()}
+ cur='gastos';CFG=false;GT='lista';nav();view();sup();const i=$('#gnw .mon');i&&i.focus()}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#tpan').hidden)tpanel(0)});
 
 // Pestañas de la barra superior (Usuarios)
 const UTABS=[['lista','Usuarios'],['informe','Informe de clientes'],['activos','Clientes activos'],['plat','Clientes por plataforma'],['antig','Antigüedad promedio']];
-const tbar=()=>{$('#tabs').innerHTML=cur==='clientes'?UTABS.map(([k,t])=>`<button class="${k===UT?'on':''}" onclick="UT='${k}';view()">${t}</button>`).join(''):''};
+// Ajustes de cada módulo: los catálogos que usa cada uno se configuran dentro del mismo módulo (pestaña Configuración, enlace #/módulo/configuracion)
+let CFG=false;
+const MCFG={
+ cuentas:{d:'Plataformas y planes. Cada cuenta toma de su plan la cantidad de perfiles.',h:()=>tbl('plataformas')+`<div style="margin-top:36px">${tbl('planes')}</div>`},
+ pagos:{d:'Cuentas de recaudo: donde pagan los clientes. Se eligen al registrar un ingreso.',h:()=>tbl('cuentas_recaudo')},
+ gastos:{d:'Medios de pago: las tarjetas y cuentas con las que se pagan los gastos.',h:()=>tbl('medios_pago')}};
+const tbar=()=>{$('#tabs').innerHTML=cur==='clientes'&&!CFG?UTABS.map(([k,t])=>`<button class="${k===UT?'on':''}" onclick="UT='${k}';view()">${t}</button>`).join(''):
+ MCFG[cur]?`<button class="${CFG?'':'on'}" onclick="go('${cur}')">${tabs[cur]}</button><button class="${CFG?'on':''}" onclick="go('${cur}',true)">${ico('config')} Configuración</button>`:''};
 // Estado de un usuario: activo si tiene alguna suscripción activa o por cancelar; si no, inactivo
 let ACT=new Set();const cest=c=>ACT.has(c.id)?'activo':'inactivo';
 let VK='';
-function view(){const q='#main .sheetw,#main .tw',k=cur+'|'+(cur==='gastos'?GT:cur==='clientes'?UT:''),S=k===VK?[...document.querySelectorAll(q)].map(e=>[e.scrollTop,e.scrollLeft]):[];const fa=document.activeElement,fid=fa&&fa.closest&&fa.closest('#main')&&fa.id;VK=k;view0();
+function view(){const q='#main .sheetw,#main .tw',k=cur+'|'+(cur==='gastos'?GT:cur==='clientes'?UT:''),S=k===VK?[...document.querySelectorAll(q)].map(e=>[e.scrollTop,e.scrollLeft]):[];const fa=document.activeElement,fid=fa&&fa.closest&&fa.closest('#main')&&fa.id;VK=k+(CFG?'|cfg':'');view0();
  if(fid){const e=document.getElementById(fid);if(e&&e!==document.activeElement)e.focus({preventScroll:true})}
  if(S.length)document.querySelectorAll(q).forEach((e,i)=>{if(S[i]){e.scrollTop=S[i][0];e.scrollLeft=S[i][1]}})}
 const sup=()=>document.querySelectorAll('#main .sheetw').forEach(e=>e.scrollTop=0);   // sube la tabla para ver la fila nueva
 function view0(){
- ACT=new Set(D.suscripciones.filter(s=>['activa','por cancelar'].includes(s.estado)).map(s=>s.cliente_id));CBO.length=0;tbar();tbadge();$('#main').className=['cuentas','config','gastos'].includes(cur)?'wide':'';
+ ACT=new Set(D.suscripciones.filter(s=>['activa','por cancelar'].includes(s.estado)).map(s=>s.cliente_id));CBO.length=0;tbar();tbadge();$('#main').className=!CFG&&['cuentas','config','gastos'].includes(cur)?'wide':'';
+ if(CFG&&MCFG[cur])return $('#main').innerHTML=`<h2>Configuración de ${tabs[cur].toLowerCase()}</h2><p class="mu" style="margin:4px 0 24px">${MCFG[cur].d}</p>`+MCFG[cur].h();
  if(cur==='resumen')return $('#main').innerHTML=resumen();
- if(cur==='config')return $('#main').innerHTML=`<h2>Configuración</h2><p class="mu" style="margin:4px 0 24px">Catálogo de planes por plataforma (cada cuenta toma de aquí su cantidad de perfiles), cuentas de recaudo (donde pagan los clientes), medios de pago (con los que se pagan los gastos) y equipo.</p>`+tbl('planes')+`<div style="margin-top:36px">${tbl('cuentas_recaudo')}</div><div style="margin-top:36px">${tbl('medios_pago')}</div><div style="margin-top:36px">${eqpage()}</div>`;
+ if(cur==='config')return $('#main').innerHTML=`<h2>Configuración general</h2><p class="mu" style="margin:4px 0 24px">Aquí está el equipo. Los ajustes de cada módulo están dentro del módulo, en su pestaña Configuración: ${Object.keys(MCFG).map(k=>`<a href="#/${mslug(k)}/configuracion">${tabs[k]}</a>`).join(', ')}.</p>`+eqpage();
  if(cur==='clientes'&&UT!=='lista')return $('#main').innerHTML=informe(UT);
  if(cur==='horas')return $('#main').innerHTML=hpage();
  const m=M[cur];
@@ -984,7 +993,7 @@ function cuentas(){
   R=L.map(r=>`<tr>${m.f.map(f=>td(r,f)).join('')}<td class="x">${we?`<button class="rm" onclick="del('${r.id}','cuentas')" title="Eliminar cuenta">✕</button>`:''}</td></tr>${X.has(r.id)?`<tr class="pr"><td></td><td colspan="${m.f.length}"><b>Perfiles · ${NP(r)} según el plan</b><ul class="perf">${perf(r)}</ul></td></tr>`:''}`).join('');
  return `<div class="top"><h2>Cuentas<span class="mu" id="tc_cuentas">${L.length<D.cuentas.length?` · ${L.length} de ${D.cuentas.length}`:''}</span>${inf((we?'Doble clic en una celda copia su texto; triple clic la edita · Enter guarda, Esc cancela · ▸ muestra los perfiles. El botón + al final de la tabla crea una cuenta nueva: completa plan y correo, y pulsa ✓.':'Doble clic en una celda copia su texto · ▸ muestra los perfiles de cada cuenta. Tu rol es de solo lectura.')+' Clic en el título de una columna para ordenar; escribe bajo el título para filtrar (en las columnas de números también >, < o =, por ejemplo >0 en Días en mora). ⟲ quita filtros y orden.')}</h2><div><button class="g" onclick="xa()">${X.size?'Ocultar perfiles':'Mostrar perfiles'}</button><button class="g" onclick="fmt()">Descargar formato</button>${we?'<button class="g" onclick="imp(\'cuentas\')">Importar</button>':''}</div></div>
  <div class="sheetw"><table class="sheet cta"><colgroup>${m.f.map(f=>`<col style="width:${W[f[0]]}%">`).join('')}<col style="width:3%"></colgroup><thead><tr>${H1}</tr><tr>${H2}</tr><tr class="fr">${H3}</tr></thead>
- <tbody id="tb_cuentas">${R||`<tr><td colspan="20" class="mu">${D.cuentas.length?'Ninguna cuenta coincide con la búsqueda o los filtros.':'Aún no hay cuentas. Crea primero una plataforma y un plan en Configuración.'}</td></tr>`}</tbody><tbody>${NR}</tbody></table></div>`;
+ <tbody id="tb_cuentas">${R||`<tr><td colspan="20" class="mu">${D.cuentas.length?'Ninguna cuenta coincide con la búsqueda o los filtros.':'Aún no hay cuentas. Crea primero una plataforma y un plan en la pestaña Configuración de este módulo.'}</td></tr>`}</tbody><tbody>${NR}</tbody></table></div>`;
 }
 
 // Informes de usuarios
@@ -1127,6 +1136,6 @@ function resumen(){
  <p class="leg"><span><i style="background:var(--rd)"></i>Gastos</span><span><i style="background:#8b8f98"></i>Retiros</span><span><i style="background:var(--ac)"></i>Lo que queda</span></p></section>
  <dl class="st">${st.map(([l,v])=>`<div><dt>${l}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
 }
-$('#q').oninput=e=>{Q=e.target.value;if(cur!=='cuentas'){cur='cuentas';nav()}view()};
+$('#q').oninput=e=>{Q=e.target.value;if(cur!=='cuentas'||CFG){cur='cuentas';CFG=false;nav()}view()};
 boot();
 </script></body></html>
