@@ -279,7 +279,7 @@ const M={
  clientes:{t:'Usuarios',f:[['documento','Documento','text'],['nombre','Nombre','text',1],['whatsapp','WhatsApp','text'],['email','Email principal','email'],['email2','Email secundario','email'],['fecha_registro','Fecha de registro','date'],['estado','Estado','calc',0,c=>pill(cest(c))]]},
  plataformas:{t:'Plataformas',hide:1,f:[['nombre','Plataforma','text',1],['prefijo','Letra del ID','text'],['tipo','Tipo',['streaming','correo']],['detalles','Notas','text']]},
  planes:{t:'Planes',hide:1,f:[['plataforma_id','Plataforma','@plataformas.nombre',1],['nombre','Tipo de plan','text',1],['perfiles','Perfiles','int',1],['precio','Precio sugerido','number']]},
- cuentas:{t:'Cuentas',f:[['codigo','ID','text'],['estado','Estado',['activa','inactiva','no aplica']],['plataforma_id','Plataforma','@plataformas.nombre',1],['plan_id','Plan','@planes.nombre'],['email','Email','email',1],['clave','Contraseña','secret'],['clave_cambio','Último cambio de contraseña','date'],['detalles','Detalles','text'],['revision','Revisión',['','pendiente','revisada','con problema']],['fecha_creacion','Fecha de creación','date'],
+ cuentas:{t:'Cuentas',f:[['codigo','ID','text'],['estado','Estado',['activa','inactiva','no aplica']],['plataforma_id','Plataforma','@plataformas.nombre',1],['plan_id','Plan','@planes.nombre'],['email','Email','email',1],['clave','Contraseña','secret'],['clave_cambio','Último cambio de contraseña','date'],['detalles','Detalles','text'],['revision','Revisión','text'],['fecha_creacion','Fecha de creación','date'],
   ['dm','Días en mora','calc',0,r=>SC(r).reduce((a,x)=>a+dias(x),0)],
   ['cm','Clientes en mora','calc',0,r=>new Set(SC(r).filter(x=>dias(x)>0).map(x=>x.cliente_id)).size],
   ['ua','Usuarios activos','calc',0,r=>nEst(r,'activa')],['uc','Usuarios a cancelar','calc',0,r=>nEst(r,'por cancelar')],['ug','Usuarios gratis','calc',0,r=>nEst(r,'gratis')],
@@ -968,7 +968,7 @@ function cv(f,v){const[k,,t]=f;
  if(v==null||v==='')return PHD[k]?`<span class="ph">${PHD[k]}</span>`:'';
  if(t==='secret')return '••••••';
  if(t==='date')return `<span title="${fdate(v)}">${fd2(v)}</span>`;
- if(k==='revision')return `<span class="dot ${BG[v]||'mu'}"></span>${esc(cap(v))}`;
+ if(k==='revision')return BG[v]?`<span class="dot ${BG[v]}"></span>${esc(cap(v))}`:esc(v);
  return cell(f,v,{})}
 async function na(){if(!canEdit())return toast('Tu rol es de solo lectura: no puedes agregar cuentas.');
  if(!(NW.plataforma_id||NW.plan_id)||!NW.email)return toast('Elige la plataforma (o un plan) y escribe el correo');
@@ -1066,9 +1066,9 @@ function ct(t){const ok=[],bad=[],L=LL,seen=new Map(),ids=new Set();let dup=0,su
   // Si el ID ya existe en la app, la cuenta se actualiza con los datos del archivo
   if(id?ids.has(L(id)):ep.has(k)){dup++;continue}
   if(id)ids.add(L(id));ep.add(k);const ex=!!id&&dbids.has(L(id));if(ex)upd++;
-  const rv=L(c[7]),rok=['pendiente','revisada','con problema'].includes(rv),es=L(c[12]);
-  ok.push({codigo:id||null,_pl:pl,_pn:pp,email:c[3].trim(),clave:c[4]||null,clave_cambio:iso(c[5]),detalles:[c[6],!rok&&c[7]?`Revisión: ${c[7]}`:''].filter(Boolean).join(' · ')||null,
-   revision:rok?rv:null,fecha_creacion:iso(c[8]),renovacion:iso(c[9]),instr:c[10]||null,forma_pago:c[11]||null,
+  const es=L(c[12]);
+  ok.push({codigo:id||null,_pl:pl,_pn:pp,email:c[3].trim(),clave:c[4]||null,clave_cambio:iso(c[5]),detalles:c[6]||null,
+   revision:c[7]||null,fecha_creacion:iso(c[8]),renovacion:iso(c[9]),instr:c[10]||null,forma_pago:c[11]||null,
    estado:es==='inactiva'?'inactiva':['no aplica','0','-'].includes(es)?'no aplica':'activa',_ex:ex})}
  const np=fst(ok,r=>L(r._pl)).filter(r=>!byName(r._pl)).map(r=>r._pl),
   nn=fst(ok.filter(r=>r._pn),r=>L(r._pl)+'|'+L(r._pn)).filter(r=>!D.planes.some(p=>pk(p)===L(r._pl)+'|'+L(r._pn))).map(r=>`${r._pl} · ${r._pn}`);
