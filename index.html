@@ -1045,8 +1045,8 @@ function parse(t){const seen=new Map(),sin=[];
  return{con:[...seen.values()],sin}}
 const fst=(a,f)=>{const s=new Set();return a.filter(x=>{const k=f(x);return!s.has(k)&&s.add(k)})},LL=x=>nrm(x).trim();
 // Cuentas. Formato completo: ID, Plataforma, Plan, Email, Contraseña… · anterior: Plataforma, Plan, Email… · corto: ID, Plan, Email, Contraseña
-function ct(t){const ok=[],bad=[],L=LL,seen=new Map();let dup=0,suf=0,f=0;
- const pk=p=>L(pn(p.plataforma_id))+'|'+L(p.nombre),ids=new Set(D.cuentas.map(a=>L(a.codigo)).filter(Boolean)),
+function ct(t){const ok=[],bad=[],L=LL,seen=new Map(),ids=new Set();let dup=0,suf=0,upd=0,f=0;
+ const pk=p=>L(pn(p.plataforma_id))+'|'+L(p.nombre),dbids=new Set(D.cuentas.map(a=>L(a.codigo)).filter(Boolean)),
   ep=new Set(D.cuentas.map(a=>{const p=D.planes.find(x=>x.id===a.plan_id);return L(a.email)+'|'+L(pn(pa(a)))+'|'+(p?L(p.nombre):'')})),
   byName=n=>n&&D.plataformas.find(p=>L(p.nombre)===L(n)),
   byPre=id=>{const u=String(id).toUpperCase();return D.plataformas.filter(p=>p.prefijo&&u.startsWith(String(p.prefijo).trim().toUpperCase())).sort((a,b)=>b.prefijo.trim().length-a.prefijo.trim().length)[0]};
@@ -1063,15 +1063,16 @@ function ct(t){const ok=[],bad=[],L=LL,seen=new Map();let dup=0,suf=0,f=0;
   // ID repetido dentro del archivo: la segunda vez queda con sufijo -2, la tercera -3…
   if(id){const n=(seen.get(L(id))||0)+1;seen.set(L(id),n);if(n>1){id=`${id}-${n}`;suf++}}
   const k=L(c[3])+'|'+L(pl)+'|'+L(pp);
+  // Si el ID ya existe en la app, la cuenta se actualiza con los datos del archivo
   if(id?ids.has(L(id)):ep.has(k)){dup++;continue}
-  if(id)ids.add(L(id));ep.add(k);
+  if(id)ids.add(L(id));ep.add(k);const ex=!!id&&dbids.has(L(id));if(ex)upd++;
   const rv=L(c[7]),rok=['pendiente','revisada','con problema'].includes(rv),es=L(c[12]);
   ok.push({codigo:id||null,_pl:pl,_pn:pp,email:c[3].trim(),clave:c[4]||null,clave_cambio:iso(c[5]),detalles:[c[6],!rok&&c[7]?`Revisión: ${c[7]}`:''].filter(Boolean).join(' · ')||null,
    revision:rok?rv:'pendiente',fecha_creacion:iso(c[8]),renovacion:iso(c[9]),instr:c[10]||null,forma_pago:c[11]||null,
-   estado:es==='inactiva'?'inactiva':['no aplica','0','-'].includes(es)?'no aplica':'activa'})}
+   estado:es==='inactiva'?'inactiva':['no aplica','0','-'].includes(es)?'no aplica':'activa',_ex:ex})}
  const np=fst(ok,r=>L(r._pl)).filter(r=>!byName(r._pl)).map(r=>r._pl),
   nn=fst(ok.filter(r=>r._pn),r=>L(r._pl)+'|'+L(r._pn)).filter(r=>!D.planes.some(p=>pk(p)===L(r._pl)+'|'+L(r._pn))).map(r=>`${r._pl} · ${r._pn}`);
- return{ok,bad,dup,suf,np,nn}}
+ return{ok,bad,dup,suf,upd,np,nn}}
 // Crea primero las plataformas y los planes que falten y luego las cuentas (el plan puede quedar vacío)
 async function ctrun(P){const L=LL;
  const pls=fst(P.ok,r=>L(r._pl)).filter(r=>!D.plataformas.some(p=>L(p.nombre)===L(r._pl))).map(r=>({nombre:r._pl}));
@@ -1079,8 +1080,10 @@ async function ctrun(P){const L=LL;
  const pid=n=>(D.plataformas.find(p=>L(p.nombre)===L(n))||{}).id,pl=r=>r._pn?D.planes.find(p=>p.plataforma_id===pid(r._pl)&&L(p.nombre)===L(r._pn)):null;
  const pns=fst(P.ok.filter(r=>r._pn),r=>L(r._pl)+'|'+L(r._pn)).filter(r=>!pl(r)).map(r=>({plataforma_id:pid(r._pl),nombre:r._pn,perfiles:1}));
  if(pns.length){const{error}=await db.from('planes').insert(pns);if(error)return error;await loadAll()}
- const R=P.ok.map(({_pl,_pn,...r})=>({...r,plataforma_id:pid(_pl),plan_id:(pl({_pl,_pn})||{}).id||null}));
- for(let i=0;i<R.length;i+=500){const{error}=await db.from('cuentas').insert(R.slice(i,i+500));if(error)return error}}
+ const R=P.ok.map(({_pl,_pn,_ex,...r})=>({...r,plataforma_id:pid(_pl),plan_id:(pl({_pl,_pn})||{}).id||null})),
+  U=R.filter(r=>r.codigo),N=R.filter(r=>!r.codigo);   // con ID: crea o actualiza según el ID; sin ID: solo crea
+ for(let i=0;i<U.length;i+=500){const{error}=await db.from('cuentas').upsert(U.slice(i,i+500),{onConflict:'user_id,codigo'});if(error)return error}
+ for(let i=0;i<N.length;i+=500){const{error}=await db.from('cuentas').insert(N.slice(i,i+500));if(error)return error}}
 // Medios de pago. Columnas: Abreviatura, Fecha, Código, Estado, Banco, Tipo, Descripción, Titular, Nombre y Número de tarjeta
 function mt(t){const ok=[],N=x=>String(x||'').replace(/\s+/g,' ').trim(),V=x=>N(x).replace(/^-$/,'')||null,seen=new Set(D.medios_pago.map(m=>LL(m.nombre)));let dup=0;
  for(const c of rows(t)){const nom=N(c[8]).replace(/^-\s*/,'')||N(c[0]),tp=LL(c[5]),tipo=tp.startsWith('cr')?'Crédito':tp.startsWith('d')?'Débito':'Otro';if(!nom)continue;
@@ -1115,8 +1118,8 @@ const IM={
   msg:P=>{const n=P.con.length+P.sin.length,ex=P.con.filter(r=>D.clientes.some(c=>c.documento===r.documento)).length;return n?`${n} usuarios listos (${ex} ya existen y se actualizarán).`:'No se encontraron usuarios.'},
   run:async(P,add)=>{let err;for(let i=0;i<P.con.length&&!err;i+=500)err=(await db.from('clientes').upsert(P.con.slice(i,i+500).map(add),{onConflict:'user_id,documento'})).error;
    if(!err&&P.sin.length)err=(await db.from('clientes').insert(P.sin.map(add))).error;return err}},
- cuentas:{t:'cuentas',fmt:'fmt',help:'Usa el formato descargable: ID, Plataforma, Plan, Email, Contraseña y los demás datos. Si la Plataforma está vacía se toma de la letra del ID, según Cuentas → Configuración (o del Plan, si el plan es el nombre de una plataforma). El Plan puede quedar vacío. La última columna, Estado, es Activa, Inactiva o No aplica (0 y - también son No aplica; vacía queda Activa). Si un ID se repite en el archivo, la segunda vez entra con sufijo -2. Si una plataforma o un plan no existen todavía, se crean al importar.',parse:ct,n:P=>P.ok.length,
-  msg:P=>P.ok.length||P.bad.length||P.dup?`${P.ok.length} cuentas listas${P.suf?`; ${P.suf} con ID repetido en el archivo entran con sufijo (por ejemplo -2)`:''}${P.np.length||P.nn.length?`; se crearán ${P.np.length} plataformas y ${P.nn.length} planes nuevos${P.nn.length&&P.nn.length<=8?` (${P.nn.join(', ')})`:''}`:''}${P.dup?`; ${P.dup} ya existían o están repetidas`:''}${P.bad.length?`; ${P.bad.length} omitidas: ${P.bad.slice(0,6).join('; ')}${P.bad.length>6?'…':''}`:''}.`:'No se encontraron cuentas.',
+ cuentas:{t:'cuentas',fmt:'fmt',help:'Usa el formato descargable: ID, Plataforma, Plan, Email, Contraseña y los demás datos. Si la Plataforma está vacía se toma de la letra del ID, según Cuentas → Configuración (o del Plan, si el plan es el nombre de una plataforma). El Plan puede quedar vacío. La última columna, Estado, es Activa, Inactiva o No aplica (0 y - también son No aplica; vacía queda Activa). Si un ID se repite en el archivo, la segunda vez entra con sufijo -2. Si el ID ya existe en la app, la cuenta se actualiza con los datos del archivo. Si una plataforma o un plan no existen todavía, se crean al importar.',parse:ct,n:P=>P.ok.length,
+  msg:P=>P.ok.length||P.bad.length||P.dup?`${P.ok.length-P.upd} cuentas nuevas${P.upd?` y ${P.upd} que ya existen y se actualizarán con los datos del archivo`:''}${P.suf?`; ${P.suf} con ID repetido en el archivo entran con sufijo (por ejemplo -2)`:''}${P.np.length||P.nn.length?`; se crearán ${P.np.length} plataformas y ${P.nn.length} planes nuevos${P.nn.length&&P.nn.length<=8?` (${P.nn.join(', ')})`:''}`:''}${P.dup?`; ${P.dup} repetidas que no entran`:''}${P.bad.length?`; ${P.bad.length} omitidas: ${P.bad.slice(0,6).join('; ')}${P.bad.length>6?'…':''}`:''}.`:'No se encontraron cuentas.',
   run:P=>ctrun(P)},
  medios_pago:{t:'medios de pago',help:'Columnas: Abreviatura, Fecha, Código, Estado, Banco, Tipo, Descripción, Titular, Nombre y Número de tarjeta. Los que ya existen con el mismo nombre no se repiten.',parse:mt,n:P=>P.ok.length,
   msg:P=>P.ok.length||P.dup?`${P.ok.length} medios de pago listos${P.dup?`; ${P.dup} ya existían o están repetidos`:''}.`:'No se encontraron medios de pago.',
