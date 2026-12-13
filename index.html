@@ -97,7 +97,8 @@ nav .logo{width:140px;margin:0 8px 22px}
 nav button{display:flex;align-items:center;gap:10px;background:none;color:#2b3340;font-size:14px;font-weight:500;padding:8px 12px;border-radius:8px}
 nav button svg{flex:none;opacity:.85}
 nav button:hover{background:#eef0f3;color:var(--tx)}
-nav button.on{background:var(--soft);color:var(--tx);font-weight:600;box-shadow:none}nav button.on svg{opacity:1}
+nav button.on{background:var(--soft);color:var(--tx);font-weight:600;box-shadow:none}
+.nvr{display:flex;align-items:center;gap:2px}.nvr>button:first-child{flex:1;min-width:0}nav .ncfg{padding:6px;opacity:.45;flex:none}nav .nvr:hover .ncfg,nav .nvr.cur .ncfg,nav .ncfg.on{opacity:1}nav .ncfg.on{background:var(--soft)}nav .ncfg svg{width:16px;height:16px}nav button.on svg{opacity:1}
 nav button.g{border:0;background:none;color:#4b5563}nav button.g:hover{background:#eef0f3}
 @media(min-width:761px){.app{grid-template-columns:220px 1fr}}
 button{padding:8px 16px}
@@ -364,7 +365,8 @@ const IC={resumen:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y
  tareas:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
  salir:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'};
 const ico=k=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]||''}</svg>`;
-function nav(){msync();$('#nav').innerHTML='<div class="logo brand">Aplicación</div>'+Object.entries(tabs).map(([k,t])=>`<button class="${k===cur?'on':''}" onclick="go('${k}')">${ico(k)}<span>${t}</span></button>`).join('')+`<button class="g" onclick="salir()">${ico('salir')}<span>Cerrar sesión</span></button>`}
+function nav(){msync();$('#nav').innerHTML='<div class="logo brand">Aplicación</div>'+Object.entries(tabs).map(([k,t])=>{const b=`<button class="${k===cur&&!CFG?'on':''}" onclick="go('${k}')">${ico(k)}<span>${t}</span></button>`;
+  return MCFG[k]?`<div class="nvr${k===cur?' cur':''}">${b}<button class="ncfg${k===cur&&CFG?' on':''}" onclick="go('${k}',true)" title="Configuración de ${t.toLowerCase()}" aria-label="Configuración de ${t.toLowerCase()}">${ico('config')}</button></div>`:b}).join('')+`<button class="g" onclick="salir()">${ico('salir')}<span>Cerrar sesión</span></button>`}
 const FOC={clientes:"#main input.tfi[aria-label='Filtrar Documento']",cuentas:"#main table.cta input.tfi[aria-label='Filtrar ID']",gastos:"#main table.gsh input.tfi[aria-label='Filtrar Cuenta']"};
 function go(k,c=false,ct=false){cur=k;CFG=c;CT=ct;nav();view();const i=FOC[k]&&$(FOC[k]);if(i)i.focus({preventScroll:true})}
 // Enlace de cada módulo: la dirección termina en #/nombre-del-módulo (por ejemplo #/cuentas), así se puede recargar, guardar o compartir
@@ -869,7 +871,7 @@ const MCFG={
  pagos:{d:'Cuentas de recaudo: donde pagan los clientes. Se eligen al registrar un ingreso.',h:()=>tbl('cuentas_recaudo')},
  gastos:{d:'Medios de pago: las tarjetas y cuentas con las que se pagan los gastos.',h:()=>tbl('medios_pago')}};
 const tbar=()=>{$('#tabs').innerHTML=cur==='clientes'&&!CFG?UTABS.map(([k,t])=>`<button class="${k===UT?'on':''}" onclick="UT='${k}';view()">${t}</button>`).join(''):
- MCFG[cur]?`<button class="${CFG||CT?'':'on'}" onclick="go('${cur}')">${tabs[cur]}</button>${cur==='cuentas'?`<button class="${CT?'on':''}" onclick="go('cuentas',false,true)">Correos</button>`:''}<button class="${CFG?'on':''}" onclick="go('${cur}',true)">${ico('config')} Configuración</button>`:''};
+ cur==='cuentas'&&!CFG?`<button class="${CT?'':'on'}" onclick="go('cuentas')">Cuentas</button><button class="${CT?'on':''}" onclick="go('cuentas',false,true)">Correos</button>`:''};
 // Estado de un usuario: activo si tiene alguna suscripción activa o por cancelar; si no, inactivo
 let ACT=new Set();const cest=c=>ACT.has(c.id)?'activo':'inactivo';
 let VK='';
@@ -881,7 +883,7 @@ function view0(){
  ACT=new Set(D.suscripciones.filter(s=>['activa','por cancelar'].includes(s.estado)).map(s=>s.cliente_id));CBO.length=0;tbar();tbadge();$('#main').className=!CFG&&['cuentas','config','gastos','clientes'].includes(cur)?'wide':'';
  if(CFG&&MCFG[cur])return $('#main').innerHTML=`<h2>Configuración de ${tabs[cur].toLowerCase()}</h2><p class="mu" style="margin:4px 0 24px">${MCFG[cur].d}</p>`+MCFG[cur].h();
  if(cur==='resumen')return $('#main').innerHTML=resumen();
- if(cur==='config')return $('#main').innerHTML=`<h2>Configuración general</h2><p class="mu" style="margin:4px 0 24px">Aquí está el equipo. Los ajustes de cada módulo están dentro del módulo, en su pestaña Configuración: ${Object.keys(MCFG).map(k=>`<a href="#/${mslug(k)}/configuracion">${tabs[k]}</a>`).join(', ')}.</p>`+eqpage();
+ if(cur==='config')return $('#main').innerHTML=`<h2>Configuración general</h2><p class="mu" style="margin:4px 0 24px">Aquí está el equipo. Los ajustes de cada módulo se abren con el engranaje que aparece junto al módulo en el menú de la izquierda: ${Object.keys(MCFG).map(k=>`<a href="#/${mslug(k)}/configuracion">${tabs[k]}</a>`).join(', ')}.</p>`+eqpage();
  if(cur==='clientes'&&UT!=='lista')return $('#main').innerHTML=informe(UT);
  if(cur==='horas')return $('#main').innerHTML=hpage();
  const m=M[cur];
