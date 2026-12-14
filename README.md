@@ -145,3 +145,7 @@ En Configuración → Suscripciones se pueden importar suscripciones desde un CS
 ## Actualización: Configuración → Planes
 
 Los planes tienen ahora su propia pestaña en Configuración, con Plataforma, Plan, Versión, Perfiles, Tarifa por perfil y Tarifa por plan (ambas son precios de venta). Cada versión de un plan (por ejemplo Fantasía1) va en su propia fila. Columnas: Plataforma, Plan, Versión, Perfiles por cuenta, PVP Mes, PVP Día, Precio por perfil y Precio por perfil por día. Se añadieron las columnas `version`, `tarifa_plan`, `precio_dia` y `precio_perfil_dia` a `planes` (ya aplicado).
+
+## Actualización: plan propio en cada suscripción
+
+`suscripciones.plan_id` (ya aplicado): cada suscripción puede tener su propia versión de plan, siempre de la misma plataforma de la cuenta. Si no tiene, se muestra el plan de la cuenta. La importación de suscripciones acepta una 7.ª columna "Plan (versión)".
