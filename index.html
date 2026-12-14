@@ -609,7 +609,7 @@ const gok=g=>{const a=D.cuentas.find(x=>x.id===g.cuenta_id)||{},h=nrm([g.num,cid
 const gpass=g=>gok(g)&&(GFT==='todos'||(GFT==='pend'?g.registrado===false:g.registrado!==false&&(GFT==='cur'?['cur','ren']:[GFT]).includes(gst(g))));
 const gchips=()=>[['todos','Todos'],['pend','Pendientes de registrar'],['cur','En curso'],['ren','Por renovar'],['fin','Finalizados']].map(([k,l])=>`<button type="button" class="ch${k===GFT?' on':''}" onclick="GFT='${k}';gres()">${l}</button>`).join('');
 function gbar(){const meds=D.medios_pago.map(m=>[m.id,m.nombre]),pls=D.plataformas.map(p=>[p.id,p.nombre]);
- return `<div class="gsr"><div class="gq"><input id="gq" type="search" value="${esc(GQ)}" placeholder="Buscar por consecutivo, ID de cuenta o medio de pago" oninput="GQ=this.value;gres()" autocomplete="off"></div><button class="g${GA?' on':''}" onclick="gadv(this)">Filtros avanzados</button></div>
+ return `<div class="gsr">${canEdit()&&GT==='lista'?'<button id="gaddb" onclick="gadd()" title="Abre una fila nueva al inicio de la tabla, justo debajo">+ Añadir gasto</button>':''}<div class="gq"><input id="gq" type="search" value="${esc(GQ)}" placeholder="Buscar por consecutivo, ID de cuenta o medio de pago" oninput="GQ=this.value;gres()" autocomplete="off"></div><button class="g${GA?' on':''}" onclick="gadv(this)">Filtros avanzados</button></div>
  <div id="gadv" class="gadv" ${GA?'':'hidden'} oninput="gfs(event)" onchange="gfs(event)">
   <div><span class="lb2">Estado</span><div class="fc" id="gchips">${gchips()}</div></div>
   <label>Pagado desde${dp('desde',GFL.desde||'')}</label>
@@ -776,7 +776,7 @@ let GT='lista';
 function gtabs(){const n=tareas().filter(x=>x.d<=0).length;
  return [['lista','Todos los gastos'],['pagar','Cuentas por pagar ahora'+(n?` <span class="tn bad">${n}</span>`:'')],['ind','Indicadores']].map(([k,l])=>`<button type="button" role="tab" aria-selected="${GT===k}" class="${GT===k?'on':''}" onclick="gtset('${k}')">${l}</button>`).join('')}
 function gtset(k){if(GT===k)return;GT=k;view()}
-const gpage=()=>`<div class="top gtop"><h2>Gastos</h2><div class="tabs gtb" id="gtbs" role="tablist">${gtabs()}</div><div class="gtr">${canEdit()?gsvh()+(GT==='lista'?'<button id="gaddb" onclick="gadd()">Añadir gasto</button>':''):''}</div></div>${GT==='pagar'?'':gbar()}<div id="gres">${GT==='pagar'?`<div id="gpg">${gpagar()}</div>`:GT==='ind'?`<div id="gult">${gult()}</div><div id="gpan">${gpan()}</div>`:gtab()}</div>`;
+const gpage=()=>`<div class="top gtop"><h2>Gastos</h2><div class="tabs gtb" id="gtbs" role="tablist">${gtabs()}</div><div class="gtr">${canEdit()?gsvh():''}</div></div>${GT==='pagar'?'':gbar()}<div id="gres">${GT==='pagar'?`<div id="gpg">${gpagar()}</div>`:GT==='ind'?`<div id="gult">${gult()}</div><div id="gpan">${gpan()}</div>`:gtab()}</div>`;
 
 // Horas trabajadas: calendario mensual por empleado y pago por quincena
 let HE=null,HM=today().slice(0,7);
