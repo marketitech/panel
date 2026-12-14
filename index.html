@@ -256,7 +256,7 @@ button.tfx{padding:2px 7px;font-size:14px;line-height:1.2}
 h2 [id^=tc_]{font-size:15px;font-weight:600}
 .gsh button.grb{width:100%;padding:7px 4px;font-size:12.5px;font-weight:700;border-radius:8px;white-space:nowrap;background:var(--ac);color:var(--tx);box-shadow:0 1px 0 rgba(0,0,0,.12)}
 .gsh button.grb:hover{background:var(--acd)}.gsh button.grb:focus-visible{outline:3px solid var(--tx);outline-offset:1px}.gsh button.grb:disabled{opacity:.6}
-.ptag{display:inline-block;max-width:100%;padding:.1em .65em;border-radius:999px;font-size:inherit;font-weight:600;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.ptag{display:inline-block;max-width:100%;border:1px solid transparent;padding:.1em .65em;border-radius:999px;font-size:inherit;font-weight:600;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
 .gsh td.gpl{overflow:hidden}#gnw tr.gn:first-child td:first-child{box-shadow:inset 7px 0 0 var(--pc,transparent)}#gnw tr.gi td{box-shadow:inset 7px 0 0 var(--pc,transparent);border-bottom-color:var(--pc,var(--ac))}
 .gua{display:inline-block;min-width:24px;text-align:center;padding:1px 9px;border-radius:999px;background:#d9f2e3;color:#0b5a37;font-weight:700}.gua.z{background:#eef0f2;color:#4b5563}
 .gtr{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
@@ -587,7 +587,14 @@ const PBR=[['netflix','#E50914'],['disney','#113CCF'],['prime','#00A8E1'],['amaz
  ['paramount','#0064FF'],['apple','#555555'],['star','#C724B1'],['deezer','#A238FF'],['canva','#00C4CC'],['chatgpt','#10A37F'],['openai','#10A37F'],['microsoft','#0078D4'],['office','#D83B01'],['duolingo','#58CC02'],['tidal','#111111'],['mubi','#001489'],['plex','#E5A00D']];
 const pcol=id=>{const i=D.plataformas.findIndex(p=>p.id===id);if(i>=0&&/^#[0-9a-f]{6}$/i.test(D.plataformas[i].color||'')&&D.plataformas[i].color!=='#000000')return D.plataformas[i].color;const n=i<0?'':nrm(D.plataformas[i].nombre),b=PBR.find(([k])=>n.split(/[^a-z0-9]+/).some(w=>w.startsWith(k)));return b?b[1]:PAL[Math.max(0,i)%PAL.length]};
 const ptx=c=>{const[r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b>.26?'#111':'#fff'};
-const ptag=a=>{const id=pa(a),p=D.plataformas.find(x=>x.id===id);if(!p)return '<span class="mu">—</span>';const c=pcol(id);return `<span class="ptag" style="background:${c};color:${ptx(c)}">${esc(p.nombre)}</span>`};
+const ptag=a=>{const id=pa(a),p=D.plataformas.find(x=>x.id===id);if(!p)return '<span class="mu">—</span>';const c=pcol(id);const[bg,fg,bd]=ptone(c);return `<span class="ptag" style="background:${bg};color:${fg};border-color:${bd}">${esc(p.nombre)}</span>`};
+// Etiqueta clara y legible a partir del color de la plataforma: fondo muy claro (tinte), letra oscura del mismo tono
+// y contraste mínimo de 7:1 (más que el 4.5:1 recomendado), sin importar qué color se elija en Configuración.
+const hrgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),rhex=a=>'#'+a.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join(''),
+ mixc=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),lum=a=>{const[r,g,b]=a.map(v=>v/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b},
+ ctr=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const PTN={};function ptone(c){if(PTN[c])return PTN[c];if(!/^#[0-9a-f]{6}$/i.test(c||''))c='#9aa3af';const k=hrgb(c),W=[255,255,255],B=[0,0,0],bg=mixc(k,W,.86),bd=mixc(k,W,.6);
+ let t=.35,fg=mixc(k,B,t);while(ctr(fg,bg)<7&&t<.95){t+=.05;fg=mixc(k,B,t)}return PTN[c]=[rhex(bg),rhex(fg),rhex(bd)]}
 const pa=a=>a.plataforma_id||(D.planes.find(x=>x.id===a.plan_id)||{}).plataforma_id;
 // Cuentas de correo (plataformas de tipo Correo, como Gmail): se ven en la pestaña Correos de Cuentas
 const escorreo=a=>(D.plataformas.find(p=>p.id===pa(a))||{}).tipo==='correo';
