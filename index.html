@@ -1045,7 +1045,7 @@ const SC2=[
  {k:'perfil',g:'p',h:'Nombre',w:100,t:s=>s.perfil||'',r:s=>esc(s.perfil)||'—',e:s=>['suscripciones',s.id,'perfil']},
  {k:'pid',g:'p',h:'ID',w:90,t:s=>s.perfil_id||'',r:s=>esc(s.perfil_id)||'—',e:s=>['suscripciones',s.id,'perfil_id']},
  {k:'mail',h:'Email de acceso',w:190,t:s=>CA(s).email||'',r:s=>esc(CA(s).email)||'—',e:s=>CA(s).id?['cuentas',CA(s).id,'email']:null},
- {k:'clave',h:'Contraseña de acceso',w:130,t:s=>CA(s).clave||'',r:s=>esc(CA(s).clave)||'—',e:s=>CA(s).id?['cuentas',CA(s).id,'clave']:null},
+ {k:'clave',h:'Contraseña',w:130,t:s=>CA(s).clave||'',r:s=>esc(CA(s).clave)||'—',e:s=>CA(s).id?['cuentas',CA(s).id,'clave']:null},
  {k:'precio',h:'Precio',w:95,cls:'r',t:s=>sprecio(s)==null?'':money(sprecio(s)),n:s=>sprecio(s),r:s=>sprecio(s)==null?'<span class="mu" title="El plan no tiene PVP Mes en Configuración → Planes">—</span>':`<b title="PVP Mes del plan ${esc(planof(s))}, según Configuración → Planes">${money(sprecio(s))}</b>`},
  {k:'inicio',h:'Fecha de inicio',w:95,t:s=>s.inicio?fdate(s.inicio):'',n:s=>s.inicio||null,r:s=>s.inicio?`<span title="Se pone sola con la fecha en que se crea la suscripción">${fdate(s.inicio)}</span>`:'—'},
  {k:'dpago',h:'Día de pago',w:70,cls:'r',t:s=>sdia(s)?String(sdia(s)):'',n:s=>sdia(s),r:s=>sdia(s)?`<span title="${s.proximo_cobro?`Día en que vence lo que cubre su último pago (${fdate(s.proximo_cobro)})`:'Dato importado'}">${sdia(s)}</span>`:'—'},
