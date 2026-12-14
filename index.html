@@ -1230,7 +1230,7 @@ function rcp(b){const t=b.dataset.t,ok=()=>{toast('Copiado: '+(t.length>60?t.sli
 const GRP={u:['Cliente','sur','suh'],p:['Perfil','spr','sph'],c:['Cuenta','scr','sch'],s:['Suscripción','scr','sch'],v:['Renovación','svr','svh'],r:['Regla','sgr','']};
 const SCOL=Object.fromEntries(SC2.map(c=>[c.k,{t:c.t,n:c.n}]));
 let SQ='';
-const slist=()=>{const w=nrm(SQ).split(/\s+/).filter(Boolean);return tfa('suscripciones',D.suscripciones.filter(s=>{if(!w.length)return true;const h=nrm(SC2.map(c=>c.t(s)).join(' '));return w.every(x=>h.includes(x))}),SCOL)};
+const slist=()=>{const w=nrm(SQ).split(/\s+/).filter(Boolean);return tfa('suscripciones',D.suscripciones.filter(s=>{if(!w.length)return true;const h=nrm(SC2.map(c=>c.t(s)).join(' '));return w.every(x=>h.includes(x))}).sort((a,b)=>sidt(a).localeCompare(sidt(b),'es',{numeric:true})),SCOL)};   // por defecto, en orden de ID de suscripción
 function srows(L){const we=canEdit();
  return L.map(s=>`<tr>${SC2.map(c=>{const e=we&&c.e?c.e(s):null;return `<td class="${c.cls||''}${c.g?' '+GRP[c.g][1]:''}${c.tc&&c.tc(s)?' '+c.tc(s):''}" ${e?`data-e="${e.join('|')}"`:''}>${c.r(s)}</td>`}).join('')}
  <td class="a">${we?`<button class="g pen" onclick="edit('${s.id}','suscripciones')" title="Editar" aria-label="Editar">${PEN}</button><button class="g d" onclick="del('${s.id}','suscripciones')">✕</button>`:''}</td></tr>`).join('')
