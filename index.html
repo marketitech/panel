@@ -236,7 +236,7 @@ td.a button{padding:4px 10px;font-size:13px}.pill{padding:1px 10px;font-size:12p
 .ti .tq{font-weight:600}.ti .tq.bad{color:#a12a2f}.ti .tq.warn{color:#7a5200}.ti button{padding:7px 12px;font-size:13px;flex:none}
 .tv{margin:24px 0}.tf{font-size:12.5px;margin-top:18px}
 .sheet th,.sheet td{overflow-wrap:normal;overflow:hidden;text-overflow:ellipsis}.sheet td{white-space:nowrap}
-.sheet tr.pr td,.sheet tr.ad td,.gsh tr.gi td{white-space:normal}.gsh tr.gn td{overflow:visible}
+.sheet tr.pr td,.sheet tr.ad td,.gsh tr.gi td{white-space:normal}.gsh tr.gn td{overflow:visible}.sheet td.a button.ged{background:none;border-color:transparent;box-shadow:none;color:#4b5563;font-weight:500}.sheet td.a button.ged:hover{background:var(--soft);color:var(--tx)}
 .sheetw{overflow:auto;max-height:76vh;border-bottom:1px solid #dfe3e8}.sheetw .sheet thead{top:0}.sheet.cta{min-width:1180px}
 .sheet .pill{padding:1px 7px;font-size:11.5px}.sheet th.r,.sheet td.r{text-align:right}.sheet th.ck,.sheet td.ck{text-align:center}
 .sheet td.a{white-space:nowrap;text-align:right;padding:4px 6px}.sheet td.a button{padding:3px 8px;font-size:12px;margin-left:4px}
@@ -778,8 +778,8 @@ function grows(L){const we=canEdit(),R=L.filter(g=>!GN||g.id!==GN.id);
   <td class="r" ${E('monto')}>${g.monto==null?'—':`<b>${money(g.monto)}</b>`}</td><td ${E('fecha')}>${g.fecha?fdate(g.fecha):'—'}</td><td ${E('inicio')}>${g.inicio?fdate(g.inicio):'—'}</td>
   <td ${E('duracion')}>${esc(gdia(g))}</td><td>${f?fdate(f):'—'}</td><td>${reg?`<span class="pill ${GLB[s][1]}">${GLB[s][0]}</span>`:'—'}</td>
   <td ${E('medio_pago_id')} title="${esc(md?md.nombre:'')}">${md?esc(md.abreviatura||md.nombre):'—'}</td>
-  <td class="ck">${reg?'<span class="pill ok" title="Gasto confirmado: ya no se puede editar ni eliminar">Registrado</span>':'<span class="pill mu" title="Se guardó como borrador: pulsa Continuar para terminarlo y confirmarlo">Borrador</span>'}</td>
-  <td class="a">${we?`${reg?`<span class="mu" title="Un gasto registrado no se puede editar ni eliminar">🔒</span>`:`<button class="g" onclick="gcont('${g.id}')">Continuar</button><button class="g d" onclick="del('${g.id}','gastos')">✕</button>`}`:''}</td></tr>`}).join('')
+  <td class="ck">${reg?'<span class="pill ok" title="Gasto confirmado: ya no se puede editar ni eliminar">Registrado</span>':'<span class="pill mu" title="Se guardó como borrador: pulsa Editar para terminarlo y confirmarlo">Borrador</span>'}</td>
+  <td class="a">${we?`${reg?`<span class="mu" title="Un gasto registrado no se puede editar ni eliminar">🔒</span>`:`<button class="g ged" onclick="gcont('${g.id}')" title="Editar este borrador en la fila de arriba">✎ Editar</button><button class="g d" onclick="del('${g.id}','gastos')">✕</button>`}`:''}</td></tr>`}).join('')
   ||(GN?'':`<tr><td colspan="12" class="mu">${D.gastos.length?'Sin resultados.':'Aún no hay gastos.'+(we?' Usa "Añadir gasto" para registrar el primero.':'')}</td></tr>`)}
 function gtab(){const L=glist(),we=canEdit(),W=[5.5,7,8,8,8.5,8.5,5,8.5,8.5,10,11,11.5],H=['N.º','Cuenta','Plataforma','Monto','Fecha','Cubre desde','Días','Cubre hasta','Vigencia','Medio de pago','Estado',''];
  return ` <div class="sheetw"><table class="sheet gsh"><colgroup>${W.map(w=>`<col style="width:${w}%">`).join('')}</colgroup><thead><tr>${H.map((x,i)=>`<th${i===3?' class="r"':i===10?' class="ck"':''}>${GK[i]?tfh('gastos',GK[i],x):x}</th>`).join('')}</tr><tr class="fr">${H.map((x,i)=>`<th>${GK[i]?tfi('gastos',GK[i],x,i===0||i===6):tfb('gastos')}</th>`).join('')}</tr></thead>
