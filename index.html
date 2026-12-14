@@ -305,6 +305,7 @@ const M={
  pagos:{t:'Ingresos',sheet:[20,19,9,9,12,10,11,10],f:[['cliente_id','Usuario','@clientes.nombre'],['suscripcion_id','Suscripción','@suscripciones.id'],['monto','Monto','number',1],['fecha','Fecha','date',1],['cuenta_recaudo_id','Cuenta de recaudo','@cuentas_recaudo.nombre'],['metodo','Método',['transferencia','efectivo','tarjeta','otro']],['nota','Nota','text']]},
  gastos:{t:'Gastos',noadd:1,f:[['cuenta_id','Cuenta','@cuentas.email',1],['fecha','Fecha','date',1],['concepto','Concepto','text'],['categoria','Categoría','text'],['monto','Monto','number',1],['medio_pago_id','Medio de pago','@medios_pago.nombre'],['inicio','Inicio','date',1],['duracion','Duración','int',1],['unidad','Unidad',['meses','días','semanas','años']],['fin','Finaliza','calc',0,r=>{const e=fin(r.inicio,r.duracion,r.unidad);return e?fdate(e):'—'}]]},
  deudas:{t:'Deudas',sheet:[26,12,12,12,12,11,15],auto:'cliente_id',nn:['cliente_id','tipo','abonado'],def:()=>({tipo:'por cobrar',estado:'pendiente'}),uno:'deuda',f:[['cliente_id','Usuario','@clientes.nombre',1],['tipo','Tipo',['por cobrar','por pagar']],['monto','Monto','number',1],['abonado','Abonado','number'],['vencimiento','Vence','date'],['estado','Estado',['pendiente','pagada']]]},
+ empleados:{t:'Empleados',hide:1,f:[['nombre','Nombre','text',1],['valor_hora','Valor por hora','number',1],['estado','Estado',['activo','inactivo']]]},
  cuentas_recaudo:{t:'Cuentas de recaudo',hide:1,f:[['nombre','Cuenta','text',1],['detalle','Detalle','text']]},
  medios_pago:{t:'Medios de pago',hide:1,f:[['abreviatura','Abreviatura','text'],['numero','Número de tarjeta','secret',0,r=>r.tipo!=='Otro'],['vence','Vence (MM/AA)','text'],['codigo','Código','secret'],['estado','Estado',['activo','inactivo']],['banco','Banco','text'],['tipo','Tipo',['Crédito','Débito','Otro']],['descripcion','Descripción','text'],['titular','Titular','text'],['nombre','Nombre','text',1],['detalle','Detalle','text']]},
  equipo:{t:'Equipo',hide:1,f:[['email','Correo','email',1],['rol','Rol',['admin','editor','lector']],['estado','Estado','calc',0,r=>r.aceptado?pill('activo'):r.user_id?pill('por aprobar')+(isAdmin()?` <button class="vd" onclick="eqapr('${r.id}')">Aprobar acceso</button>`:''):pill('sin registrarse')],['invitado_en','Invitado','date_ro']]},
@@ -329,7 +330,7 @@ async function boot(){
  if(session){UID=session.user.id;const{data:r}=await db.rpc('mi_rol');ROL=r||'admin';await Promise.all([loadAll(),vload()]);vivo();const R0=mroute();if(R0){cur=R0.k;CFG=R0.c;CT=R0.ct}nav();view();const n=tareas().length;if(n)toast(`Hay ${n} ${n===1?'tarea pendiente':'tareas pendientes'} para el equipo.`)}
 }
 async function todas(k,ord){let L=[];for(let i=0;;i+=1000){let q=db.from(k).select('*');if(ord)q=q.order(ord,{ascending:false});const{data,error}=await q.order('id').range(i,i+999);if(error)return{error};L=L.concat(data);if(data.length<1000)return{data:L}}}
-const TBS=()=>[...Object.keys(M),'empleados','horas_trabajadas'],ORD=k=>k==='horas_trabajadas'?null:k==='equipo'?'invitado_en':'created_at';
+const TBS=()=>[...new Set([...Object.keys(M),'empleados','horas_trabajadas'])],ORD=k=>k==='horas_trabajadas'?null:k==='equipo'?'invitado_en':'created_at';
 let SYNC=0;
 async function loadAll(){await Promise.all(TBS().map(async k=>{const{data,error}=await todas(k,ORD(k));if(error){toast(error.message);D[k]=[]}else D[k]=data}));SYNC=Date.now()}
 // Recarga solo las tablas indicadas (no toda la base); devuelve true si algo cambió
@@ -809,11 +810,11 @@ function hpage(){
  const we=canEdit(),emps=D.empleados.filter(e=>e.estado==='activo');if(!HE||!emps.some(e=>e.id===HE))HE=emps[0]?.id;
  const e=D.empleados.find(x=>x.id===HE),dn=e?hdays(HM):0,mid=Math.min(14,dn);
  const q1=e?hquinc(e.id,HM,1,mid):{horas:0,pago:0},q2=e?hquinc(e.id,HM,mid+1,dn):{horas:0,pago:0};
- return `<div class="top"><h2>Horas trabajadas${inf(we?'Haz clic en un día para reportar las horas laboradas. El pago se calcula por quincena: del 1 al 14 y del 15 al último día del mes.':'Tu rol es de solo lectura.')}</h2>${we?'<button class="g" onclick="hnew()">+ Empleado</button>':''}</div>
+ return `<div class="top"><h2>Horas trabajadas${inf(we?'Haz clic en un día para reportar las horas laboradas. El pago se calcula por quincena: del 1 al 14 y del 15 al último día del mes.':'Tu rol es de solo lectura.')}</h2>${isAdmin()||we?`<button class="g" onclick="go('horas',true)">Empleados y valor por hora</button>`:''}</div>
  ${we&&HN?`<form id="hnf" class="hnf" onsubmit="hadd(event)"><label>Nombre del empleado<input name="nombre" required maxlength="80" autocomplete="off"></label><label>Valor por hora<input name="valor_hora" type="number" min="0" step="100" value="8400" required></label><button>Guardar</button><button type="button" class="g" onclick="HN=0;view()">Cancelar</button></form>`:''}
- <div class="fc" style="margin-bottom:16px">${emps.map(x=>`<button class="ch${x.id===HE?' on':''}" onclick="HE='${x.id}';view()">${esc(x.nombre)}</button>`).join('')||'<span class="mu">Aún no hay empleados.</span>'}</div>
+ <div class="fc" style="margin-bottom:16px">${emps.map(x=>`<button class="ch${x.id===HE?' on':''}" onclick="HE='${x.id}';view()">${esc(x.nombre)}</button>`).join('')||`<span class="mu">Aún no hay empleados activos. Agrégalos en <a href="#/horas-trabajadas/configuracion">Empleados y valor por hora</a>.</span>`}</div>
  ${e?`<div class="hhead"><div class="hmn"><button class="g" onclick="hshift(-1)">‹</button><h3>${hlbl(HM)}</h3><button class="g" onclick="hshift(1)">›</button></div>
- <label class="hv2">Valor por hora${we?`<input type="number" min="0" step="100" value="${e.valor_hora}" onchange="hval(this,'${e.id}')">`:` <b>${money(e.valor_hora)}</b>`}</label></div>
+ <span class="hv2">Valor por hora <b>${money(e.valor_hora)}</b></span></div>
  ${hcal(e.id,we)}
  <div class="hq2"><div class="hqc"><span>Primera quincena <small>del 1 al ${mid} de ${MESL[+HM.slice(5,7)-1]}</small></span><b>${money(q1.pago)}</b><small>${q1.horas} h · ${q1.dias} días reportados</small></div>
  <div class="hqc"><span>Segunda quincena <small>del ${mid+1} al ${dn} de ${MESL[+HM.slice(5,7)-1]}</small></span><b>${money(q2.pago)}</b><small>${q2.horas} h · ${q2.dias} días reportados</small></div>
@@ -870,6 +871,7 @@ let CFG=false,CT=false;
 const MCFG={
  cuentas:{d:'Plataformas y planes. Cada cuenta toma de su plan la cantidad de perfiles. La letra del ID indica la plataforma al importar (por ejemplo N para Netflix), y las plataformas de tipo Correo (como Gmail) se ven en la pestaña Correos.',h:()=>tbl('plataformas')+`<div style="margin-top:36px">${tbl('planes')}</div>`},
  pagos:{d:'Cuentas de recaudo: donde pagan los clientes. Se eligen al registrar un ingreso.',h:()=>tbl('cuentas_recaudo')},
+ horas:{d:'Empleados y su valor por hora. Los inactivos no aparecen en Horas trabajadas, pero se conservan sus horas.',h:()=>tbl('empleados')},
  gastos:{d:'Medios de pago: las tarjetas y cuentas con las que se pagan los gastos.',h:()=>tbl('medios_pago')}};
 const tbar=()=>{$('#tabs').innerHTML=cur==='clientes'&&!CFG?UTABS.map(([k,t])=>`<button class="${k===UT?'on':''}" onclick="UT='${k}';view()">${t}</button>`).join(''):
  cur==='cuentas'&&!CFG?`<button class="${CT?'':'on'}" onclick="go('cuentas')">Cuentas</button><button class="${CT?'on':''}" onclick="go('cuentas',false,true)">Correos</button>`:''};
