@@ -396,7 +396,8 @@ const RL={planes:o=>{const p=pn(o.plataforma_id);return nrm(p)===nrm(o.nombre)?o
  suscripciones:o=>{const a=D.cuentas.find(c=>c.id===o.cuenta_id);return `${cn(o.cliente_id)} · ${a?cid(a):'—'}`}};
 const lab=(tb,o,c)=>RL[tb]?RL[tb](o):o[c];
 const cid=r=>{if(r.codigo)return r.codigo;const l=D.plataformas.find(x=>x.id===pa(r)),m=String(r.email||'').split('@')[0].match(/\d+/);return(l?l.nombre[0].toUpperCase():'?')+(m?m[0]:r.num)};
-const fdate=s=>s.split('-').reverse().join('/');
+// Todas las fechas se muestran como dd/mm/aa
+const fdate=s=>{if(!s)return '';const[y,m,d]=String(s).slice(0,10).split('-');return d&&m&&y?`${d}/${m}/${y.slice(-2)}`:String(s)};
 const nrm=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // Fin de un periodo = inicio + duración (si el día no existe en el mes final, usa el último día del mes)
 const fin=(i,n,u)=>{if(!i||!n)return null;const[y,m,d]=i.split('-').map(Number);n=+n;
@@ -415,7 +416,7 @@ function pdate(s){s=nrm(s).trim();if(!s)return '';const t=today(),Y=+t.slice(0,4
   d=+a;m=isNaN(b)?MESN[b.slice(0,3)]:+b;y=p[2]==null?Y:+p[2]}
  if(y<100)y+=2000;if(!(d>=1&&m>=1&&m<=12&&y>=1900&&y<=2100))return null;
  const D=new Date(Date.UTC(y,m-1,d));return D.getUTCMonth()===m-1?D.toISOString().slice(0,10):null}
-function dp(k,v,x='',q=0,mx=''){v=v||'';return `<span class="dp"><input type="hidden" name="${k}" value="${esc(v)}" ${x}><input class="dpi" type="text" placeholder="dd/mm/aaaa" value="${v?fdate(v):''}" ${q?'required':''} data-max="${mx}" autocomplete="off" onfocus="dpo(this)" onclick="dpo(this)" oninput="dpv(this)" onchange="event.stopPropagation()" onkeydown="dpk(event,this)" onblur="dpx(this)"><div class="dpp" hidden onmousedown="event.preventDefault()"></div></span>`}
+function dp(k,v,x='',q=0,mx=''){v=v||'';return `<span class="dp"><input type="hidden" name="${k}" value="${esc(v)}" ${x}><input class="dpi" type="text" placeholder="dd/mm/aa" value="${v?fdate(v):''}" ${q?'required':''} data-max="${mx}" autocomplete="off" onfocus="dpo(this)" onclick="dpo(this)" oninput="dpv(this)" onchange="event.stopPropagation()" onkeydown="dpk(event,this)" onblur="dpx(this)"><div class="dpp" hidden onmousedown="event.preventDefault()"></div></span>`}
 const dph=i=>i.previousElementSibling,dpq=i=>i.nextElementSibling,dpi=b=>b.closest('.dp').querySelector('.dpi');
 // Cambian el valor de un campo de fecha desde el código (mantienen sincronizado lo que se ve)
 const dset=(h,v)=>{h.value=v||'';const i=h.nextElementSibling;if(i&&i.classList.contains('dpi'))i.value=v?fdate(v):''};
@@ -1067,7 +1068,7 @@ function informe(t){
 }
 
 // Importar (usuarios y cuentas): pegar desde Excel o subir CSV/TXT
-const iso=s=>{s=(s||'').trim();const m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/);return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:/^\d{4}-\d{2}-\d{2}$/.test(s)?s:null};
+const iso=s=>{s=(s||'').trim();const m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4}|\d{2})$/);if(m&&m[3].length===2)m[3]='20'+m[3];return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:/^\d{4}-\d{2}-\d{2}$/.test(s)?s:null};
 const rows=t=>{const L=t.split(/\r?\n/).filter(l=>l.trim());if(L.length&&/plataforma|documento|abreviatura/i.test(L[0]))L.shift();
  const d=L[0]?.includes('\t')?'\t':L[0]?.includes(';')?';':',';return L.map(l=>l.split(d).map(x=>x.trim().replace(/^"|"$/g,'')))};
 function parse(t){const seen=new Map(),sin=[];
@@ -1139,13 +1140,13 @@ function gimp(t){const ok=[],bad=[],cru=[],N=x=>String(x||'').replace(/\s+/g,' '
   if(cz)cru.push(`fila ${f}: ${cid(a)} con el gasto N.º ${cz.num??''}`);else if(cf)cru.push(`fila ${f}: ${cid(a)} con otra fila del archivo`);
   if(N(c[5])&&!m)sinm++;ok.push(o)});
  return{ok,bad,sinm,cru}}
-function gfmt(){const E=['N101','30.000','05/12/2026','05/12/2026','30','Nequi'],a=document.createElement('a');
+function gfmt(){const E=['N101','30.000','05/12/26','05/12/26','30','Nequi'],a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob(['\ufeff'+[GFH,E].map(r=>r.join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='formato_gastos.csv';a.click()}
 const IM={
- gastos:{t:'gastos',fmt:'gfmt',help:'Columnas, en este orden: ID de cuenta, Monto, Fecha de pago, Cubre desde, Días (30 si se deja vacío) y Medio de pago (abreviatura o nombre; opcional). Fechas como dd/mm/aaaa. Entran como gastos registrados. No entran las filas de cuentas que no existen. Las que se cruzan con otro gasto de la misma cuenta entran con alerta ⚠.',parse:gimp,n:P=>P.ok.length,
+ gastos:{t:'gastos',fmt:'gfmt',help:'Columnas, en este orden: ID de cuenta, Monto, Fecha de pago, Cubre desde, Días (30 si se deja vacío) y Medio de pago (abreviatura o nombre; opcional). Fechas como dd/mm/aa. Entran como gastos registrados. No entran las filas de cuentas que no existen. Las que se cruzan con otro gasto de la misma cuenta entran con alerta ⚠.',parse:gimp,n:P=>P.ok.length,
   msg:P=>P.ok.length||P.bad.length?`${P.ok.length} ${P.ok.length===1?'gasto listo':'gastos listos'}${P.sinm?`; ${P.sinm} sin medio de pago porque no se reconoció`:''}${P.cru&&P.cru.length?`; ⚠ ${P.cru.length} se cruzan con otro pago de la misma cuenta y entran con alerta (${P.cru.slice(0,6).join('; ')}${P.cru.length>6?'…':''})`:''}${P.bad.length?`; ${P.bad.length} ${P.bad.length===1?'fila omitida':'filas omitidas'}: ${P.bad.slice(0,6).join('; ')}${P.bad.length>6?'…':''}`:''}.`:'No se encontraron gastos.',
   run:async P=>{for(let i=0;i<P.ok.length;i+=500){const{error}=await db.from('gastos').insert(P.ok.slice(i,i+500));if(error)return error}}},
- clientes:{t:'usuarios',help:'Columnas: Documento, Nombre, WhatsApp, Email principal, Email secundario y Fecha de registro (dd/mm/aaaa). Si el documento ya existe, se actualiza con los datos nuevos.',parse,n:P=>P.con.length+P.sin.length,
+ clientes:{t:'usuarios',help:'Columnas: Documento, Nombre, WhatsApp, Email principal, Email secundario y Fecha de registro (dd/mm/aa). Si el documento ya existe, se actualiza con los datos nuevos.',parse,n:P=>P.con.length+P.sin.length,
   msg:P=>{const n=P.con.length+P.sin.length,ex=P.con.filter(r=>D.clientes.some(c=>c.documento===r.documento)).length;return n?`${n} usuarios listos (${ex} ya existen y se actualizarán).`:'No se encontraron usuarios.'},
   run:async(P,add)=>{let err;for(let i=0;i<P.con.length&&!err;i+=500)err=(await db.from('clientes').upsert(P.con.slice(i,i+500).map(add),{onConflict:'user_id,documento'})).error;
    if(!err&&P.sin.length)err=(await db.from('clientes').insert(P.sin.map(add))).error;return err}},
@@ -1156,7 +1157,7 @@ const IM={
   msg:P=>P.ok.length||P.dup?`${P.ok.length} medios de pago listos${P.dup?`; ${P.dup} ya existían o están repetidos`:''}.`:'No se encontraron medios de pago.',
   run:async P=>(await db.from('medios_pago').insert(P.ok)).error}};
 function fmt(){const H=['ID','Plataforma','Plan','Email','Contraseña','Último cambio de contraseña','Detalles','Revisión','Fecha de creación','Fecha de renovación','Instrucción de pago','Forma de pago','Estado'],
- E=['N101','Netflix','Premium','cuenta@ejemplo.com','clave123','19/12/2024','Pantalla 4K','pendiente','19/12/2024','19/01/2025','Pagar el día 5','Tarjeta de crédito','Activa'],a=document.createElement('a');
+ E=['N101','Netflix','Premium','cuenta@ejemplo.com','clave123','19/12/24','Pantalla 4K','pendiente','19/12/24','19/01/25','Pagar el día 5','Tarjeta de crédito','Activa'],a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob(['\ufeff'+[H,E].map(r=>r.join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='formato_cuentas.csv';a.click()}
 function imp(k='clientes'){
  if(!canEdit())return toast('Tu rol es de solo lectura: no puedes importar.');
