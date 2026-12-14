@@ -1601,7 +1601,7 @@ function cobtn(t){const w=t.closest('.sheetw,.tw')||t,k=cokey(t),P=coget(k),has=
    if(a==='e'){CED=k;view()}
    else if(a==='s'){CED=null;cosave(k)}
    else if(a==='c'){CED=null;localStorage.removeItem(colk(k));view()}
-   else if(a==='r'){CED=null;cozero(k)}
+   else if(a==='r'){preg('¿Restablecer las columnas de esta tabla?',VE[k]?'La tabla vuelve a la vista de todo el equipo. Se pierden tu orden, anchos y letra guardados.':'La tabla vuelve al orden, ancho y letra originales. Se pierde la vista que guardaste.','Sí, restablecer').then(ok=>{if(ok){CED=null;cozero(k)}})}
    else if(a==='t'){CED=null;coteam(k)}
    else if(a==='q'){coteamx(k)}
    else if(a==='f'){const Q=coget(k);if(b.dataset.v)Q.f=+b.dataset.v;else delete Q.f;coset(k,Q);colay(t);cobtn(t)}}};
