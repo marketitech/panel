@@ -419,7 +419,8 @@ let NAVC=localStorage.getItem('navc')!=='0';
 const NVI=c=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>${c?'<path d="m14 10 2 2-2 2"/>':'<path d="m16 10-2 2 2 2"/>'}</svg>`;
 function navt(){NAVC=!NAVC;localStorage.setItem('navc',NAVC?'1':'0');nav()}
 function nav(){msync();$('#app').classList.toggle('navc',NAVC);$('#nav').innerHTML=`<div class="nvh"><div class="logo brand">Aplicación</div></div><button class="nvt" onclick="navt()" title="${NAVC?'Mostrar los nombres del menú':'Ocultar los nombres del menú'}" aria-label="${NAVC?'Mostrar nombres del menú':'Ocultar nombres del menú'}">${NVI(NAVC)}<span>Ocultar nombres</span></button>`+Object.entries(tabs).map(([k,t])=>`<button class="${(k==='config'?cur==='config'||CFG:k===cur&&!CFG)?'on':''}" data-m="${k}" onclick="go('${k}')" title="${t}">${ico(k)}<span>${t}</span></button>`).join('')+`<div id="svs" aria-live="polite">${svsh()}</div><button class="g" onclick="salir()" title="Cerrar sesión">${ico('salir')}<span>Cerrar sesión</span></button>`}
-const FOC={clientes:"#main input.tfi[aria-label='Filtrar Documento']",cuentas:"#main table.cta input.tfi[aria-label='Filtrar ID']",gastos:"#main table.gsh input.tfi[aria-label='Filtrar Cuenta']"};
+// Al entrar a cada módulo, el cursor queda en el filtro principal para empezar a escribir
+const FOC={clientes:"#main input.tfi[aria-label='Filtrar Documento']",suscripciones:"#sres input.tfi[aria-label='Filtrar Documento']",pagos:"#ires input.tfi[aria-label='Filtrar Documento del cliente']",deudas:".xres input.tfi[aria-label='Filtrar Documento']",retiros:".xres input.tfi[aria-label='Filtrar Documento']",cuentas:"#main table.cta input.tfi[aria-label='Filtrar ID']",gastos:"#main table.gsh input.tfi[aria-label='Filtrar Cuenta']"};
 function go(k,c=false,ct=false){cur=k;CFG=c;CT=ct;nav();view();const i=FOC[k]&&$(FOC[k]);if(i)i.focus({preventScroll:true})}
 // Enlace de cada módulo: la dirección termina en #/nombre-del-módulo (por ejemplo #/cuentas), así se puede recargar, guardar o compartir
 const MSLUG={resumen:'panel',clientes:'usuarios',pagos:'ingresos',horas:'horas-trabajadas',config:'configuracion'},mslug=k=>MSLUG[k]||k,
@@ -1625,6 +1626,7 @@ const COBO=new MutationObserver(()=>{if(!COBS)queueMicrotask(coall)});COBO.obser
 // Guía de uso. Para actualizarla basta con editar GUIA (una tarjeta por módulo) o ATJ (atajos de teclado)
 const K=x=>/^[↑↓←→]+$/.test(x)?[...x].map(k=>`<kbd>${k}</kbd>`).join(''):x.split('+').map(k=>`<kbd>${k}</kbd>`).join('<span class="kpl">+</span>');
 const ATJ=[
+ ['Al entrar','El cursor queda listo en el filtro principal: Documento en Usuarios, Suscripciones, Ingresos, Deudas y Retiros; ID en Cuentas; ID de cuenta en Gastos. Escribe y filtra de inmediato'],
  ['Clic','Marca una celda de la tabla (queda con borde amarillo)'],
  ['↑↓←→','Con una celda marcada, te mueves por la tabla'],
  ['Control','Suelta la tecla Control sola: copia lo marcado (varias celdas se pegan bien en Excel)'],
