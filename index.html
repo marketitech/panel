@@ -1382,7 +1382,8 @@ const UCL={ua:'ug',ug:'ug',uc:'ur',ud:'ub'};
 function cuentas(){
  const m=M.cuentas,we=canEdit(),w=Q.toLowerCase().split(/\s+/).filter(Boolean),
   CC=(()=>{const C=tcols('cuentas');C.codigo={t:r=>cid(r)};m.f.forEach(f=>{if(f[2]==='calc')C[f[0]]={t:r=>String(f[4](r)),n:r=>Number(f[4](r))}});return C})(),
-  B=D.cuentas.filter(r=>escorreo(r)===!!CT&&(CT||(r.estado==='inactiva')===!!CIN)),L=tfa('cuentas',B.filter(r=>{const h=[r.num,RL.cuentas(r),r.detalles,r.forma_pago,r.instr,r.revision,...SC(r).map(s=>cn(s.cliente_id))].join(' ').toLowerCase();return w.every(x=>h.includes(x))}),CC),
+  B=D.cuentas.filter(r=>escorreo(r)===!!CT&&(CT||(r.estado==='inactiva')===!!CIN)).sort((x,y)=>cid(x).localeCompare(cid(y),'es',{numeric:true})),   // por defecto, en orden de ID de cuenta
+  L=tfa('cuentas',B.filter(r=>{const h=[r.num,RL.cuentas(r),r.detalles,r.forma_pago,r.instr,r.revision,...SC(r).map(s=>cn(s.cliente_id))].join(' ').toLowerCase();return w.every(x=>h.includes(x))}),CC),
   SH={codigo:'ID',estado:'Estado',plataforma_id:'Plataforma',plan_id:'Plan',email:'Email',clave:'Clave',clave_cambio:'Último cambio',detalles:'Detalles',revision:'Revisión',fecha_creacion:'Creada',renovacion:'Renueva',instr:'Instr. de pago',forma_pago:'Forma de pago',no_renovar:'No renovar'},
   ST={estado:'Activa o inactiva. Las cuentas inactivas no aparecen en las cuentas por pagar ni generan tareas',instr:'Instrucción de pago',clave:'Contraseña',clave_cambio:'Último cambio de contraseña',fecha_creacion:'Fecha de creación',renovacion:'Fecha de renovación',no_renovar:'Márcala si esta cuenta no se va a renovar: deja de aparecer en las cuentas por pagar'},
   W={codigo:5.7,estado:5,plataforma_id:6,plan_id:6.3,email:8.8,clave:4.3,clave_cambio:5.5,detalles:4.2,revision:5.5,fecha_creacion:5.5,dm:3,cm:4.2,ua:3,uc:3.5,ug:3.3,ud:3.3,ut:4,renovacion:5.5,instr:4.1,forma_pago:4.7,no_renovar:5.3},
