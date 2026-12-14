@@ -243,7 +243,7 @@ td.a button{padding:4px 10px;font-size:13px}.pill{padding:1px 10px;font-size:12p
 .sheet td.r input{text-align:right}.tsh tr.ni td{overflow:visible;vertical-align:middle}.tsh tr.ni td:focus-within{background:#fff;box-shadow:inset 0 0 0 2px var(--ac)}
 .tsh td,.gpt td{vertical-align:middle}.gpv{margin:4px 0 0}.gpd{margin-top:10px}.gpd summary{cursor:pointer;font-weight:600;font-size:13px;margin-bottom:8px}#gpg{margin-bottom:26px}
 .tabs.gtb{margin:0 0 14px;border-bottom:1px solid var(--bd)}
-.gtop{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:12px!important}.gtop h2{font-size:22px}.gtop .gtb{margin:0;border:0;flex:1;min-width:0}.gtop .gtr{margin-left:auto}#gres,#sres{position:relative}#sres>.cvt:not(.ced){position:absolute;right:0;top:-52px;margin:0;height:42px}.gtop .sct{font-size:14px;font-weight:500;margin-left:6px}#main .gsr{margin-bottom:10px;padding-right:110px}#gres>.cvt:not(.ced){position:absolute;right:0;top:-52px;margin:0;height:42px}.gtb button{display:inline-flex;align-items:center;gap:8px;border-radius:8px 8px 0 0;padding:9px 16px}.gtb .tn{min-width:20px;height:20px;font-size:11px}.hint.gh1{margin:0 0 10px}.sh3.gp1{margin-top:4px}#gult>.sh3:first-child{margin-top:4px}
+.gtop{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:12px!important}.gtop h2{font-size:22px}.gtop .gtb{margin:0;border:0;flex:1;min-width:0}.gtop .gtr{margin-left:auto}#gres,#sres{position:relative}.sheet .pill.sle{min-width:22px;text-align:center;font-weight:700;cursor:help}#sres>.cvt:not(.ced){position:absolute;right:0;top:-52px;margin:0;height:42px}.gtop .sct{font-size:14px;font-weight:500;margin-left:6px}#main .gsr{margin-bottom:10px;padding-right:110px}#gres>.cvt:not(.ced){position:absolute;right:0;top:-52px;margin:0;height:42px}.gtb button{display:inline-flex;align-items:center;gap:8px;border-radius:8px 8px 0 0;padding:9px 16px}.gtb .tn{min-width:20px;height:20px;font-size:11px}.hint.gh1{margin:0 0 10px}.sh3.gp1{margin-top:4px}#gult>.sh3:first-child{margin-top:4px}
 .inf{position:relative;display:inline-block;vertical-align:middle;margin-left:8px;line-height:1}
 button.infb{display:grid;place-items:center;width:22px;height:22px;padding:0;border-radius:50%;border:1.5px solid #6b7280;background:#fff;color:#374151;font:italic 700 13px/1 Georgia,'Times New Roman',serif}
 button.infb:hover,button.infb[aria-expanded=true]{background:var(--soft);border-color:var(--tx);color:var(--tx)}button.infb:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
@@ -990,13 +990,14 @@ function cp(b){const t=b.dataset.t,o=b.dataset.o||(b.dataset.o=b.textContent),ok
 const CA=s=>D.cuentas.find(a=>a.id===s.cuenta_id)||{}, CL=s=>D.clientes.find(c=>c.id===s.cliente_id)||{};
 const planof=s=>{const p=D.planes.find(x=>x.id===CA(s).plan_id);return p?p.nombre:''};
 const scap=x=>x?x[0].toUpperCase()+x.slice(1):'';
-const SCOL={cuenta:{t:s=>CA(s).id?cid(CA(s)):''},plan:{t:planof},estado:{t:s=>scap(s.estado)},doc:{t:s=>CL(s).documento||''},nombre:{t:s=>CL(s).nombre||''},wa:{t:s=>CL(s).whatsapp||''}};
-const SK=['cuenta','plan','estado','doc','nombre','wa'],SH=['Cuenta','Plan','Estado','Documento','Nombre','WhatsApp',''],SW=[11,15,11,13,22,17,11];
+const SLET={activa:'A','por cancelar':'C',gratis:'G',pausada:'P',cancelada:'X'};
+const SCOL={cuenta:{t:s=>CA(s).id?cid(CA(s)):''},plan:{t:planof},estado:{t:s=>(SLET[s.estado]||'')+' '+scap(s.estado)},doc:{t:s=>CL(s).documento||''},nombre:{t:s=>CL(s).nombre||''},wa:{t:s=>CL(s).whatsapp||''}};
+const SK=['cuenta','plan','estado','doc','nombre','wa'],SH=['Cuenta','Plan','Estado','Documento','Nombre','WhatsApp',''],SW=[11,16,6,14,25,17,11];
 let SQ='';
 const slist=()=>{const w=nrm(SQ).split(/\s+/).filter(Boolean);return tfa('suscripciones',D.suscripciones.filter(s=>{if(!w.length)return true;const h=nrm(SK.map(k=>SCOL[k].t(s)).join(' '));return w.every(x=>h.includes(x))}),SCOL)};
 function srows(L){const we=canEdit(),E=(t,id,f)=>we?`data-e="${t}|${id}|${f}"`:'';
  return L.map(s=>{const c=CL(s),w=c.whatsapp;return `<tr><td ${E('suscripciones',s.id,'cuenta_id')}>${CA(s).id?ctag(CA(s)):'—'}</td><td>${esc(planof(s))||'—'}</td>
- <td ${E('suscripciones',s.id,'estado')}><span class="pill ${BG[s.estado]||'mu'}">${esc(scap(s.estado))||'—'}</span></td>
+ <td ${E('suscripciones',s.id,'estado')}><span class="pill sle ${BG[s.estado]||'mu'}" title="${esc(scap(s.estado))}">${SLET[s.estado]||'?'}</span></td>
  <td ${E('clientes',s.cliente_id,'documento')}>${esc(c.documento)||'—'}</td><td ${E('clientes',s.cliente_id,'nombre')}>${esc(c.nombre)||'—'}</td>
  <td ${E('clientes',s.cliente_id,'whatsapp')}>${w?`${esc(w)}<button class="cp" data-t="${esc(w)}" onclick="cp(this)">Copiar</button>`:'—'}</td>
  <td class="a">${we?`<button class="g" onclick="edit('${s.id}','suscripciones')">Editar</button><button class="g d" onclick="del('${s.id}','suscripciones')">✕</button>`:''}</td></tr>`}).join('')
@@ -1004,7 +1005,7 @@ function srows(L){const we=canEdit(),E=(t,id,f)=>we?`data-e="${t}|${id}|${f}"`:'
 const scnt=L=>`${L.length<D.suscripciones.length?`${L.length} de `:''}${D.suscripciones.length} ${D.suscripciones.length===1?'suscripción':'suscripciones'}`;
 function sres(){const L=slist(),b=$('#sbody'),c=$('#sct');if(b)b.innerHTML=srows(L);if(c)c.textContent=scnt(L)}
 function subs(){const we=canEdit(),L=slist();
- return `<div class="top gtop"><h2>Suscripciones <span class="mu sct" id="sct">${scnt(L)}</span>${inf('Doble clic en un dato para copiarlo'+(we?'; triple clic para editarlo':'')+'. Escribe bajo cada título para filtrar; clic en el título para ordenar.')}</h2></div>
+ return `<div class="top gtop"><h2>Suscripciones <span class="mu sct" id="sct">${scnt(L)}</span>${inf('Doble clic en un dato para copiarlo'+(we?'; triple clic para editarlo':'')+'. Escribe bajo cada título para filtrar; clic en el título para ordenar. Estado: A Activa · C Por cancelar · G Gratis · P Pausada · X Cancelada (pasa el mouse sobre la letra para ver el nombre).')}</h2></div>
  <div class="gsr">${we?'<button onclick="edit(null,\'suscripciones\')">+ Añadir suscripción</button>':''}<div class="gq"><input id="sq" type="search" value="${esc(SQ)}" placeholder="Buscar por cuenta, plan, estado, documento, nombre o WhatsApp" oninput="SQ=this.value;sres()" autocomplete="off"></div></div>
  <div id="sres"><div class="sheetw"><table class="sheet ssh"><colgroup>${SW.map(w=>`<col style="width:${w}%">`).join('')}</colgroup><thead><tr>${SH.map((x,i)=>`<th>${SK[i]?tfh('suscripciones',SK[i],x):x}</th>`).join('')}</tr>
  <tr class="fr">${SH.map((x,i)=>`<th>${SK[i]?tfi('suscripciones',SK[i],x):tfb('suscripciones')}</th>`).join('')}</tr></thead><tbody id="sbody">${srows(L)}</tbody></table></div></div>`}
