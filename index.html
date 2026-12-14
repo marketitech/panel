@@ -1353,7 +1353,7 @@ const perf=r=>{const n=NP(r),o=OC(r);let h='';for(let i=0;i<Math.max(n,o.length)
 // Medio (forma_pago) de Cuentas: se elige de los medios de pago de Gastos (activos), más los que ya usa alguna cuenta
 function cmedios(){const mf=M.cuentas.f.find(f=>f[0]==='forma_pago');if(!mf)return;const o=new Set((D.medios_pago||[]).filter(x=>x.estado!=='inactivo').map(x=>x.abreviatura).filter(Boolean));D.cuentas.forEach(c=>{if(c.forma_pago)o.add(c.forma_pago)});mf[2]=[...o].sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
  const fi=M.cuentas.f.find(f=>f[0]==='instr'),oi=new Set(INSTR);D.cuentas.forEach(c=>{if(c.instr)oi.add(c.instr)});if(fi)fi[2]=[...oi].sort((a,b)=>a.localeCompare(b,'es',{numeric:true}))}
-const INSTR=['2 Pagar','2 Pagar por PSE','3 Reintentar pago','4 Cambiar plan','5 Pago en proceso','8 No pagar','Pago anticipado'];
+const INSTR=['2 Pagar','3 Reintentar pago','4 Cambiar plan','5 Pago en proceso','8 No pagar','Pago anticipado'];
 const ultg=a=>GR().filter(g=>g.cuenta_id===a.id).sort((p,q)=>(p.inicio<q.inicio?1:-1))[0];
 async function vomit(id){if(!canEdit())return;const a=D.cuentas.find(x=>x.id===id),lg=a&&ultg(a);if(!lg)return;const{error}=await db.from('cuentas').update({valor_omit:lg.monto}).eq('id',id);if(error)return toast(emsg(error));a.valor_omit=lg.monto;toast(`Aviso omitido en ${cid(a)}. Vuelve a aparecer si cambia el último pago.`);view()}
 const tx=id=>{X.has(id)?X.delete(id):X.add(id);view()};
