@@ -133,3 +133,7 @@ En Cuentas cada cuenta muestra el color de su plataforma; se puede cambiar en Cu
 ## Actualización: gastos confirmados
 
 Mientras se registra un gasto se guarda solo como borrador. Al pulsar **Confirmar gasto** queda en firme y desde ese momento no se puede editar ni eliminar (ni desde la app ni desde la base de datos). Archivo: `supabase/14_gastos_confirmados_bloqueados.sql` (ya aplicado).
+
+## Actualización: vista por defecto para todo el equipo
+
+Al editar la vista de una tabla, un administrador puede pulsar **Guardar para todos**. Esa vista se usa para cualquier persona que no haya guardado una propia; "Restablecer" vuelve a ella. Archivo: `supabase/15_vistas_del_equipo.sql` (ya aplicado).
