@@ -391,6 +391,8 @@ const IC={resumen:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y
  config:'<path d="M4 6h10"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><path d="M4 12h2"/><path d="M10 12h10"/><circle cx="8" cy="12" r="2"/><path d="M4 18h12"/><path d="M20 18h0"/><circle cx="18" cy="18" r="2"/>',
  tareas:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
  salir:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'};
+// Botón de copiar: solo el ícono de dos hojas (al pasar el mouse dice qué copia)
+const CPY='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 // Botón de editar una fila: solo un lápiz (al pasar el mouse dice "Editar")
 const PEN='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.85 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>';
 const ico=k=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]||''}</svg>`;
@@ -1106,7 +1108,7 @@ const SC2=[
  {k:'cuenta',h:'Cuenta',w:90,t:s=>CA(s).id?cid(CA(s)):'',r:s=>CA(s).id?ctag(CA(s)):'—',e:s=>['suscripciones',s.id,'cuenta_id']},
  {k:'mail',g:'c',h:'Email',w:190,t:s=>CA(s).email||'',r:s=>esc(CA(s).email)||'—',e:s=>CA(s).id?['cuentas',CA(s).id,'email']:null},
  {k:'clave',g:'c',h:'🔑',ht:'Contraseña',w:130,t:s=>CA(s).clave||'',r:s=>esc(CA(s).clave)||'—',e:s=>CA(s).id?['cuentas',CA(s).id,'clave']:null},
- {k:'acc',g:'c',h:'🗝️',ht:'Datos de acceso',w:70,t:s=>sacc(s)?'Datos de acceso':'',r:s=>sacc(s)?`<button type="button" class="rcp" data-t="${esc(sacc(s))}" onclick="rcp(this)" title="Clic para copiar el mensaje con los datos de acceso">Copiar</button>`:'<span class="mu">—</span>'},
+ {k:'acc',g:'c',h:'🗝️',ht:'Datos de acceso',w:70,t:s=>sacc(s)?'Datos de acceso':'',r:s=>sacc(s)?`<button type="button" class="rcp" data-t="${esc(sacc(s))}" onclick="rcp(this)" title="Copiar el mensaje con los datos de acceso" aria-label="Copiar">${CPY}</button>`:'<span class="mu">—</span>'},
  {k:'inicio',h:'Fecha de inicio',w:95,t:s=>s.inicio?fdate(s.inicio):'',n:s=>s.inicio||null,r:s=>s.inicio?`<span title="Se pone sola con la fecha en que se crea la suscripción">${fdate(s.inicio)}</span>`:'—'},
  {k:'dpago',g:'v',h:'Día',ht:'Día de pago',w:70,cls:'r',t:s=>sdia(s)?String(sdia(s)):'',n:s=>sdia(s),r:s=>sdia(s)?`<span title="${s.proximo_cobro?`Día en que vence lo que cubre su último pago (${fdate(s.proximo_cobro)})`:'Dato importado'}">${sdia(s)}</span>`:'—'},
  {k:'precio',g:'v',h:'Precio',w:95,cls:'r',t:s=>sprecio(s)==null?'':money(sprecio(s)),n:s=>sprecio(s),r:s=>sprecio(s)==null?'<span class="mu" title="El plan no tiene PVP Mes en Configuración → Planes">—</span>':`<b title="PVP Mes del plan ${esc(planof(s))}, según Configuración → Planes">${money(sprecio(s))}</b>`},
