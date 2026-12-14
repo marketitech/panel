@@ -1053,7 +1053,7 @@ const SC2=[
  {k:'notas',h:'Notas',w:180,t:s=>s.notas||'',r:s=>esc(s.notas)||'—',e:s=>['suscripciones',s.id,'notas']},
  {k:'rnom',g:'r',h:'Nombre',w:120,t:s=>s.regla_nombre||'',r:s=>rbtn(s.regla_nombre)},
  {k:'rasu',g:'r',h:'Asuntos',w:170,t:s=>s.regla_asuntos||'',r:s=>rbtn(s.regla_asuntos)},
- {k:'rdes',g:'r',h:'Destinatario',w:170,t:s=>s.regla_destinatario||'',r:s=>rbtn(s.regla_destinatario)},
+ {k:'rdes',g:'r',h:'@',w:170,t:s=>s.regla_destinatario||'',r:s=>rbtn(s.regla_destinatario)},
  {k:'rest',g:'r',h:'Estado',w:90,t:s=>scap(s.regla_estado),r:s=>s.regla_estado?`<span class="pill ${s.regla_estado==='activa'?'ok':s.regla_estado==='pendiente'?'warn':'mu'}">${esc(scap(s.regla_estado))}</span>`:'—',e:s=>['suscripciones',s.id,'regla_estado']}];
 // Precio: el precio por plan (PVP Mes) del plan (versión) de la suscripción, según Configuración → Planes
 const sprecio=s=>{const p=splan(s);return p&&p.tarifa_plan!=null?Number(p.tarifa_plan):null};
