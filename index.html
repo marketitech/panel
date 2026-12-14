@@ -1146,7 +1146,9 @@ function cset(){if(!SELC)return[];const out=[];
  if(SELA&&SELA!==SELC&&SELA.isConnected&&SELA.closest('table')===SELC.closest('table')){const R=crows(SELC.closest('table')),p=td=>[R.indexOf(td.parentNode),[...td.parentNode.cells].indexOf(td)],[r1,c1]=p(SELA),[r2,c2]=p(SELC);
   for(let r=Math.min(r1,r2);r<=Math.max(r1,r2);r++)for(let c=Math.min(c1,c2);c<=Math.max(c1,c2);c++){const x=R[r]&&R[r].cells[c];if(x&&csok(x))out.push(x)}}else out.push(SELC);
  SELX.forEach(x=>{if(x.isConnected&&!out.includes(x))out.push(x)});return out}
+// Al pasar a otra celda se quita el texto que quedó seleccionado en la anterior, para que Control / Ctrl+C copie la celda nueva
 function csel(td,o={}){const prev=SELC;
+ if(td){const g=getSelection();if(g&&String(g)&&!(g.anchorNode&&td.contains(g.anchorNode)))g.removeAllRanges()}
  if(!td){SELC=SELA=null;SELX.clear()}
  else if(o.add){cset().forEach(x=>SELX.add(x));if(SELX.has(td)&&td!==prev){SELX.delete(td)}SELA=SELC=td}
  else if(o.ext){SELA=SELA&&SELA.isConnected?SELA:prev||td;SELC=td}
