@@ -1,17 +1,159 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Marketitech</title>
-<link rel="icon" href="icon-192.png"><meta name="theme-color" content="#ffffff">
+<title>Mis cuentas · Marketitech</title>
+<meta name="theme-color" content="#fcc131"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <script>
-// Enlaces viejos de la app (por ejemplo app.marketitech.com/#/ingresos) siguen funcionando: pasan solos al acceso
+// Enlaces viejos de la app (por ejemplo app.marketitech.com/#/ingresos) siguen funcionando: pasan solos al acceso del equipo
 if(/^#\//.test(location.hash))location.replace('acceso/'+location.hash);
 </script>
+<link rel="preconnect" href="https://ejbvqateictyfycefjtc.supabase.co" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-html,body{height:100%;margin:0}
-body{display:flex;align-items:center;justify-content:center;background:#fff}
-img{width:min(420px,72vw);height:auto}
-</style>
-</head><body>
-<img src="logo.png" alt="Marketitech">
+:root{--bg:#f5f6f7;--sf:#fff;--tx:#141414;--mu:#4b5563;--ac:#fcc131;--acd:#ebb32e;--soft:#fef5de;--bd:#e2e5e9;--rd:#c62828;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:560px;margin:0 auto;padding:22px 18px 40px}
+.logo{display:block;width:170px;margin:34px auto 22px}
+.card{background:var(--sf);border-radius:16px;padding:24px}
+h1{font-size:22px;margin:0 0 6px}p.mu,.mu{color:var(--mu)}p.mu{margin:0 0 18px;font-size:14px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:14px}
+input{font:inherit;width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;background:#fff;color:var(--tx);margin-top:6px}
+input:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px #fcc13155}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:10px;padding:12px 18px;background:var(--ac);color:var(--tx)}
+button:hover{background:var(--acd)}button:disabled{opacity:.6;cursor:default}
+button.w{width:100%;margin-top:4px}
+button.lk{background:none;padding:0;font-weight:600;color:var(--mu);text-decoration:underline}button.lk:hover{background:none;color:var(--tx)}
+.err{background:#fdecec;color:var(--rd);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+.reg{margin:0 0 18px;padding:0;list-style:none;font-size:13px;color:var(--mu)}.reg li::before{content:'○ ';}.reg li.ok{color:#11643f}.reg li.ok::before{content:'✓ '}
+.help{font-size:13px;text-align:center;margin-top:16px;color:var(--mu)}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.hd img{width:120px}.hd .acts{display:flex;gap:14px}
+.hi{font-size:22px;font-weight:700;margin:0}.sub{color:var(--mu);margin:2px 0 18px;font-size:14px}
+.s{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+.st{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.lg{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
+.st b{font-size:16px}.st small{display:block;color:var(--mu);font-size:13px}
+.pill{margin-left:auto;font-size:12px;font-weight:700;background:#e3f5ec;color:#11643f;padding:3px 10px;border-radius:20px;flex:none}.pill.g{background:#eef0f3;color:#374151}
+.f{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;padding:9px 0;border-top:1px solid #f0f1f3}
+.f>span{color:var(--mu);flex:none}.f .v{display:flex;align-items:center;gap:8px;min-width:0;font-weight:600}
+.f .v code{font:600 14px/1.3 Inter,system-ui,sans-serif;overflow-wrap:anywhere;text-align:right}
+.cp{font-size:12px;font-weight:700;background:var(--soft);padding:5px 10px;border-radius:7px;flex:none}.cp:hover{background:#fbe7b5}
+.nota{font-size:13px;color:var(--mu);background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:8px}
+.vac{text-align:center;padding:30px 16px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1f2937;color:#fff;border-radius:10px;padding:10px 16px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.2);z-index:9}
+.spn{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spn .8s linear infinite;vertical-align:-2px;margin-right:8px}@keyframes spn{to{transform:rotate(360deg)}}
+</style></head>
+<body>
+<div class="wrap">
+
+<!-- 1 · Ingreso -->
+<section id="v-login" hidden>
+ <img class="logo" src="logo.png" alt="Marketitech">
+ <form class="card" id="f-login" novalidate>
+  <h1>Ingresa a tus cuentas</h1>
+  <p class="mu">Consulta los datos de acceso de tus suscripciones.</p>
+  <div class="err" id="e-login" hidden></div>
+  <label>Número de documento<input id="ced" autocomplete="username" placeholder="Sin puntos ni espacios" required></label>
+  <label>Contraseña<input id="pw" type="password" autocomplete="current-password" placeholder="La primera vez, la de 6 dígitos que te enviamos" required></label>
+  <button class="w" id="b-login">Ingresar</button>
+  <div class="help">¿Olvidaste tu contraseña? Escríbenos y te la restablecemos.</div>
+ </form>
+</section>
+
+<!-- 2 · Crear contraseña (obligatorio la primera vez) -->
+<section id="v-clave" hidden>
+ <img class="logo" src="logo.png" alt="Marketitech">
+ <form class="card" id="f-clave" novalidate>
+  <h1 id="t-clave">Crea tu contraseña</h1>
+  <p class="mu" id="d-clave">Por seguridad, cambia la contraseña inicial antes de continuar.</p>
+  <div class="err" id="e-clave" hidden></div>
+  <label>Nueva contraseña<input id="n1" type="password" autocomplete="new-password" required></label>
+  <label>Repite la contraseña<input id="n2" type="password" autocomplete="new-password" placeholder="Escríbela otra vez" required></label>
+  <ul class="reg"><li id="r-len">Mínimo 8 caracteres</li><li id="r-dif">Distinta a la inicial y a tu documento</li><li id="r-eq">Las dos coinciden</li></ul>
+  <button class="w" id="b-clave">Guardar y continuar</button>
+  <div class="help" id="c-volver" hidden><button type="button" class="lk" onclick="mostrar()">Volver a mis cuentas</button></div>
+ </form>
+</section>
+
+<!-- 3 · Mis cuentas -->
+<section id="v-cuentas" hidden>
+ <div class="hd"><img src="logo.png" alt="Marketitech"><div class="acts"><button class="lk" onclick="cambiar()">Cambiar contraseña</button><button class="lk" onclick="salir()">Salir</button></div></div>
+ <p class="hi" id="hola"></p><p class="sub" id="cuantas"></p>
+ <div id="lista"></div>
+</section>
+
+<p id="v-carga" class="mu" style="text-align:center;padding:80px 0"><span class="spn"></span>Cargando…</p>
+</div>
+<div id="toast" role="status" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
+<script>
+// Portal de clientes (portada de app.marketitech.com). El cliente entra con su número de documento; por dentro su usuario es <cédula>@clientes.marketitech.com.
+// Solo puede pedir sus propios datos (función portal_datos en Supabase); no tiene acceso a las tablas del panel.
+const SUPABASE_URL='https://ejbvqateictyfycefjtc.supabase.co',SUPABASE_KEY='sb_publishable_lcFoyeo5pAL4sCb-x5OvUQ_IYSSCjMJ',DOMINIO='clientes.marketitech.com';
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'mkt-portal-clientes'}});
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const usuario=c=>String(c||'').replace(/[^0-9A-Za-z]/g,'').toLowerCase();
+const fecha=s=>{if(!s)return '';const[y,m,d]=String(s).slice(0,10).split('-');return `${d}/${m}/${y.slice(-2)}`};
+const cap=s=>{s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1)};
+const COL={netflix:'#e50914',disney:'#113ccf',hbo:'#5b2bd6',max:'#5b2bd6',prime:'#00a8e1',spotify:'#1db954',youtube:'#ff0000',crunchyroll:'#f47521',paramount:'#0064ff',vix:'#ff5a00',universal:'#1a1a1a'};
+const color=(n,c)=>/^#[0-9a-f]{6}$/i.test(c||'')&&c!=='#000000'?c:(Object.entries(COL).find(([k])=>String(n||'').toLowerCase().includes(k))||[,'#475569'])[1];
+let TOT;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(TOT);TOT=setTimeout(()=>t.hidden=true,3000)};
+const ver=id=>['v-login','v-clave','v-cuentas','v-carga'].forEach(x=>$('#'+x).hidden=x!==id);
+let DAT=null,CED='',PW0='';
+
+async function iniciar(){
+ const{data:{session}}=await db.auth.getSession();
+ if(!session)return ver('v-login'),$('#ced').focus();
+ const{data,error}=await db.rpc('portal_datos');
+ if(error||!data){await db.auth.signOut();ver('v-login');return fallo('e-login','Este ingreso es solo para clientes. Si eres del equipo, entra por app.marketitech.com/acceso.')}
+ DAT=data;CED=CED||session.user.email.split('@')[0];
+ if(DAT.debe_cambiar)return cambiar(true);
+ mostrar()}
+
+function fallo(id,m){const e=$('#'+id);e.textContent=m;e.hidden=!m}
+
+$('#f-login').onsubmit=async e=>{e.preventDefault();fallo('e-login','');
+ const u=usuario($('#ced').value),p=$('#pw').value;
+ if(!u)return fallo('e-login','Escribe tu número de documento.');
+ if(!p)return fallo('e-login','Escribe tu contraseña. Si es tu primera vez, usa la de 6 dígitos que te enviamos.');
+ const b=$('#b-login');b.disabled=true;b.textContent='Ingresando…';
+ const{error}=await db.auth.signInWithPassword({email:u+'@'+DOMINIO,password:p});
+ b.disabled=false;b.textContent='Ingresar';
+ if(error)return fallo('e-login',/rate|many/i.test(error.message)?'Hiciste demasiados intentos. Espera unos minutos y vuelve a intentarlo.':'El documento o la contraseña no coinciden. Revisa e inténtalo de nuevo.');
+ CED=u;PW0=p;db.rpc('portal_ingreso');iniciar()};
+
+function cambiar(primera){
+ $('#t-clave').textContent=primera?'Crea tu contraseña':'Cambiar contraseña';
+ $('#d-clave').textContent=primera?'Por seguridad, cambia la contraseña inicial antes de continuar.':'Escribe tu nueva contraseña.';
+ $('#c-volver').hidden=!!primera;$('#n1').value=$('#n2').value='';fallo('e-clave','');reglas();ver('v-clave');$('#n1').focus()}
+function reglas(){const a=$('#n1').value,b=$('#n2').value,d=!!a&&a!==PW0&&usuario(a)!==CED&&a.replace(/\D/g,'')!==CED;
+ $('#r-len').className=a.length>=8?'ok':'';$('#r-dif').className=d?'ok':'';$('#r-eq').className=a&&a===b?'ok':'';return a.length>=8&&d&&a===b}
+$('#n1').oninput=$('#n2').oninput=reglas;
+$('#f-clave').onsubmit=async e=>{e.preventDefault();
+ if(!reglas())return fallo('e-clave','Revisa los requisitos de la contraseña.');
+ const b=$('#b-clave');b.disabled=true;b.textContent='Guardando…';
+ const{error}=await db.auth.updateUser({password:$('#n1').value});
+ b.disabled=false;b.textContent='Guardar y continuar';
+ if(error)return fallo('e-clave',/same|different/i.test(error.message)?'La nueva contraseña debe ser distinta a la actual.':/weak|short|least/i.test(error.message)?'La contraseña es muy débil. Usa al menos 8 caracteres.':'No se pudo guardar. Inténtalo de nuevo.');
+ await db.rpc('portal_clave_cambiada');if(DAT)DAT.debe_cambiar=false;PW0=$('#n1').value;toast('Contraseña guardada');mostrar()};
+
+function mostrar(){if(!DAT)return iniciar();const L=DAT.suscripciones||[],n=L.length;
+ $('#hola').textContent='Hola, '+cap(String(DAT.nombre||'').trim().split(/\s+/)[0].toLowerCase());
+ $('#cuantas').textContent=n?`Tienes ${n} ${n===1?'suscripción activa':'suscripciones activas'}`:'';
+ $('#lista').innerHTML=n?L.map((s,i)=>`<div class="s"><div class="st"><div class="lg" style="background:${color(s.plataforma,s.color)}">${esc(String(s.plataforma||'?')[0].toUpperCase())}</div>
+  <div><b>${esc(s.plataforma||'Suscripción')} · ${esc(s.id)}</b><small>${[s.perfil?'Perfil: '+esc(s.perfil):'',s.plan?'Plan: '+esc(s.plan):''].filter(Boolean).join(' · ')}</small></div>
+  <span class="pill ${s.estado==='gratis'?'g':''}">${esc(cap(s.estado))}</span></div>
+  ${s.acceso?`<div class="f"><span>Correo</span><span class="v"><code>${esc(s.email)}</code><button class="cp" onclick="copiar(${i},'email')">Copiar</button></span></div>
+  <div class="f"><span>Contraseña</span><span class="v"><code id="k${i}">••••••••</code><button class="cp" id="vk${i}" onclick="verk(${i})">Ver</button><button class="cp" onclick="copiar(${i},'clave')">Copiar</button></span></div>`
+  :`<div class="nota">Para esta suscripción te ayudamos directamente. Si necesitas ingresar o tienes algún problema, escríbenos.</div>`}
+  ${s.proximo_cobro?`<div class="f"><span>Próximo pago</span><span class="v">${fecha(s.proximo_cobro)}</span></div>`:''}</div>`).join('')
+ :'<div class="s vac"><b>No tienes suscripciones activas.</b><p class="mu" style="margin:6px 0 0">Si crees que es un error, escríbenos.</p></div>';
+ ver('v-cuentas')}
+function verk(i){const c=$('#k'+i),b=$('#vk'+i),on=b.textContent==='Ver';c.textContent=on?DAT.suscripciones[i].clave||'—':'••••••••';b.textContent=on?'Ocultar':'Ver'}
+function copiar(i,k){const t=String(DAT.suscripciones[i][k]||''),ok=()=>toast(k==='email'?'Correo copiado':'Contraseña copiada');
+ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(ok,()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()})}
+async function salir(){await db.auth.signOut();DAT=null;CED=PW0='';$('#pw').value='';ver('v-login')}
+iniciar();
+</script>
 </body></html>
