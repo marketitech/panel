@@ -1153,7 +1153,12 @@ async function sv(el,k){if(!canEdit())return;const id=el.dataset.id,f=el.name,v=
  if(k==='gastos'){const g=D.gastos.find(x=>x.id===id),cz=g&&g.registrado!==false&&gcruce({...g,[f]:v},id);if(cz)toast(gcmsg(cz))}
  const{error}=k==='gastos'?await gput(run,async()=>{if(!(await gput(run)).error){await rl(k);view()}}):await run();
  if(error){toast(k==='gastos'&&gred(error)?'Sin conexión: el cambio no se guardó.':emsg(error));if(!gred(error))await rl(k);return view()}
- Object.assign(D[k].find(x=>x.id===id),o);if(k==='cuentas'&&['plan_id','plataforma_id'].includes(f)||o.estado&&f!=='estado'||k==='deudas')view()}
+ Object.assign(D[k].find(x=>x.id===id),o);
+ // Ingresos: si se cambió la suscripción o las fechas, la fecha de pago se ajusta sola en la base (cuando es el último ingreso); aquí se trae y se avisa
+ if(k==='pagos'&&['suscripcion_id','cubre_desde','cubre_hasta'].includes(f)){const pg=D.pagos.find(x=>x.id===id),an=D.suscripciones.map(x=>[x.id,x.proximo_cobro]);await rl('suscripciones');rview();
+  const ch=D.suscripciones.filter(x=>{const a=an.find(y=>y[0]===x.id);return a&&a[1]!==x.proximo_cobro});
+  if(ch.length)toast('Fecha de pago actualizada: '+ch.map(x=>`${sidt(x)} → ${x.proximo_cobro?fdate(x.proximo_cobro):'sin fecha'}`).join(' · '));return}
+ if(k==='cuentas'&&['plan_id','plataforma_id'].includes(f)||o.estado&&f!=='estado'||k==='deudas')view()}
 // Tablas: doble clic sobre un dato copia su texto; triple clic lo convierte en campo editable
 // Texto de una celda tal como se copia (las contraseñas, con su valor real); '' si está vacía
 function ctext(td){const f=td.dataset.e?td.dataset.e.split('|'):null,s=td.querySelector('.sec'),sec=s||(f&&(M[f[0]].f.find(x=>x[0]===f[2])||[])[2]==='secret');let t;
@@ -1446,7 +1451,7 @@ const iejb=we=>{const n=iej().length;return n?`<div class="iej">⚠️ Hay <b>${
 async function iejdel(){const L=iej();if(!L.length||!canEdit())return;if(!await preg(`¿Borrar los ${L.length} ingresos de ejemplo?`,'Solo se borran los que tienen la nota "'+IEJ+'". Los ingresos reales no se tocan.','Sí, borrar'))return;
  const{error}=await db.from('pagos').delete().eq('nota',IEJ);if(error)return toast(emsg(error));await rl('pagos');view();toast('Ingresos de ejemplo borrados')}
 function ipage(){const we=canEdit(),L=ilist();
- return `${iejb(we)}<div class="top gtop gtl"><h2>Ingresos <span class="mu sct" id="ict">${icnt(L)}</span>${inf('Doble clic en un dato para copiarlo'+(we?'; triple clic para editarlo':'')+'. Escribe bajo cada título para filtrar; clic en el título para ordenar. El total de arriba suma lo que estás viendo. Al registrar un ingreso, el próximo cobro de la suscripción se mueve solo.')}</h2>
+ return `${iejb(we)}<div class="top gtop gtl"><h2>Ingresos <span class="mu sct" id="ict">${icnt(L)}</span>${inf('Doble clic en un dato para copiarlo'+(we?'; triple clic para editarlo':'')+'. Escribe bajo cada título para filtrar; clic en el título para ordenar. El total de arriba suma lo que estás viendo. Al registrar un ingreso, o al editar en la tabla su suscripción o su Cubre hasta, si es el último ingreso de la suscripción su fecha de pago se ajusta sola.')}</h2>
  <div class="gsr">${we?'<button onclick="nadd(\'pagos\')">+ Añadir ingreso</button>':''}<div class="gq"><input id="iq" type="search" value="${esc(IQ)}" placeholder="Buscar en cualquier columna: documento, fecha, nombre, cuenta, plan, nota…" oninput="IQ=this.value;ires()" autocomplete="off"></div></div></div>
  <div id="ires"><div class="sheetw"><table class="sheet ssh" style="width:${IC2.reduce((a,c)=>a+c.w,0)+IAW()}px"><colgroup>${IC2.map(c=>`<col style="width:${c.w}px">`).join('')}<col style="width:${IAW()}px"></colgroup><thead>
  <tr>${IC2.map((c,i)=>c.g?(IC2.findIndex(x=>x.g===c.g)===i?`<th colspan="${IC2.filter(x=>x.g===c.g).length}" class="sgh ${GRP[c.g][2]}">${GRP[c.g][0]}</th>`:''):`<th rowspan="2" class="${c.cls||''}">${tfh('pagos',c.k,c.h,c.ht)}</th>`).join('')}<th rowspan="2"></th></tr>
