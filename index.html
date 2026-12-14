@@ -141,6 +141,8 @@ td.a button{padding:4px 10px;font-size:13px}.pill{padding:1px 10px;font-size:12p
 #main th.dl{box-shadow:inset 3px 0 var(--ac)}#main th.dr{box-shadow:inset -3px 0 var(--ac)}body.crs,body.crs *{cursor:col-resize!important;user-select:none}
 .vdlg{max-width:560px;width:92vw}.vdlg h3{margin:0 0 6px}.vdlg .vf{display:flex;gap:8px;align-items:center;margin:10px 0}.vdlg .vl{list-style:none;padding:0;margin:8px 0;max-height:55vh;overflow:auto}.vdlg .vl li{display:flex;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--ln,#e5e7eb)}.vdlg .vn{flex:1}dialog#vdlg{max-width:94vw}#vdlg form{width:min(720px,94vw)}#vdlg .vl{overflow-x:hidden}#vdlg .vl li{display:grid;grid-template-columns:150px 1fr auto auto;gap:8px}#vdlg .vn{overflow-wrap:anywhere}#vdlg .vw input[type=number]{width:72px;padding:4px 6px}#vdlg .vw input[type=range]{flex:1;width:auto;min-width:120px}#vdlg .vwc{width:100%}#vdlg .vf{flex-direction:column;align-items:flex-start;gap:6px}#vdlg .vfs{display:flex;gap:6px;flex-wrap:wrap}#vdlg .vfs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 10px;min-width:84px;line-height:1.1}#vdlg .vfs button small{font-size:11px;font-weight:500}#vdlg .vfs button.on{background:var(--soft);box-shadow:inset 0 0 0 2px var(--ac)}#vdlg .vprev{margin:6px 0 4px;padding:8px 10px;border:1px dashed var(--bd);border-radius:8px;background:#fafbfc}.vdlg .vw{display:flex;flex-direction:column;gap:4px}.vdlg .vwc{display:flex;align-items:center;gap:6px}.vdlg .vwc small{font-size:11px;color:var(--mu,#6b7280)}.vdlg .vw input[type=number]{width:70px}.vdlg .vw input[type=range]{width:160px;padding:0;margin:0}.vdlg .vl button{padding:2px 8px}.vdlg .va{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
 .cvt{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:0 0 6px}.cvt button{padding:4px 10px;font-size:12px}.cvt .mu{font-size:12px}
+.cedm{outline:2px dashed var(--ac);outline-offset:2px}.cedm thead th{background:var(--soft)!important}
+.cvt.ced{flex-wrap:wrap;justify-content:space-between;background:var(--soft);border:1px solid var(--ac);border-radius:12px;padding:8px 12px;gap:10px 16px}.cedt{display:flex;flex-direction:column;font-size:13px}.cedt .mu{font-size:12px}.cedf,.ceda{display:flex;align-items:center;gap:6px}.cedf button{padding:2px 8px;min-width:38px;font-weight:700;line-height:1.3}.cedf button.on{box-shadow:inset 0 0 0 2px var(--ac);background:#fff}
 .crb{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:6px 0 0}.crb .mu{font-size:12px}.crb button{padding:4px 10px;font-size:12px}
 .sheet td.x .vd{padding:2px 8px;font-size:12px;font-weight:600;margin-right:4px;white-space:nowrap}.sheet td.x .vd.on{background:var(--soft)}
 .plus{background:none;color:var(--tx);border:1px dashed #aab3c0;border-radius:8px;width:100%;padding:4px;font-size:20px;line-height:1.2}.plus:hover{background:var(--soft)}
@@ -1211,34 +1213,38 @@ function colay(t){if(!t.tHead||t.closest('.hcal')||t.classList.contains('hcal'))
   t.style.tableLayout='fixed';t.style.width=tw+'px';t.style.minWidth='0'}
  // tamaño de la letra
  t.style.fontSize=P.f?P.f+'px':'';
- // El orden y el ancho solo se cambian desde el botón "Editar vista" (no arrastrando en la tabla)
+ // El orden y el ancho solo se cambian en "modo edición" (botón "Editar vista"): ahí se arrastran títulos y bordes
+ t.classList.toggle('cedm',CED===k);
+ if(CED===k){
+ // controles: borde para el ancho y título arrastrable para el orden
+ S.leaf.forEach((th,c)=>{if(th&&!th.querySelector('.crh')){const h=document.createElement('span');h.className='crh';h.title='Arrastra para cambiar el ancho · doble clic para volver al ancho original';h.onmousedown=e=>cores(e,t,c);h.ondblclick=e=>{e.stopPropagation();const P=coget(k);if(P.w){delete P.w[S.nm[c]];if(!Object.keys(P.w).length)delete P.w;coset(k,P)}view()};h.onclick=e=>e.stopPropagation();th.appendChild(h)}});
+ S.units.forEach(u=>{const th=u.th;if(!th||th.draggable)return;th.draggable=true;th.classList.add('cdr');th.title=th.title||'Arrastra el título para cambiar el orden de las columnas';
+  th.ondragstart=e=>{if(e.target.closest&&e.target.closest('input,.crh'))return e.preventDefault();e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',u.name);CDRAG={t,name:u.name}};
+  th.ondragover=e=>{if(!CDRAG||CDRAG.t!==t)return;e.preventDefault();const r=th.getBoundingClientRect(),R=e.clientX>r.left+r.width/2;th.classList.toggle('dr',R);th.classList.toggle('dl',!R)};
+  th.ondragleave=()=>th.classList.remove('dl','dr');
+  th.ondrop=e=>{if(!CDRAG||CDRAG.t!==t)return;e.preventDefault();const R=th.classList.contains('dr');th.classList.remove('dl','dr');const src=CDRAG.name;CDRAG=null;if(src===u.name)return;
+   const P=coget(k),cur0=costr(t);let o=(P.o&&P.o.length?P.o:[]).filter(x=>cur0.units.some(v=>v.name===x));cur0.units.forEach((v,i)=>{if(!o.includes(v.name))o.splice(Math.min(i,o.length),0,v.name)});
+   o=o.filter(x=>x!==src);o.splice(o.indexOf(u.name)+(R?1:0),0,src);P.o=o;coset(k,P);colay(t);cobtn(t)};
+  th.ondragend=()=>{CDRAG=null;t.querySelectorAll('th.dl,th.dr').forEach(x=>x.classList.remove('dl','dr'))}});
+ }
  cobtn(t)}
 let CDRAG=null;
-// Encima de la tabla: "Editar vista" siempre y "Guardar vista" si hay cambios sin guardar (se ven sin desplazarse).
+// Encima de la tabla: botón "Editar vista" o, en modo edición, la barra con instrucciones, letra, Guardar, Restablecer y Cancelar.
 // Debajo de la tabla: "Restablecer columnas" si la tabla no está en su diseño original.
-function cobtn(t){const w=t.closest('.sheetw,.tw')||t,k=cokey(t),P=coget(k),has=cohas(P),dr=coraw(k),pend=!!dr&&JSON.stringify(dr)!==JSON.stringify(VS[k]||{});
+let CED=null;   // tabla en modo edición (su clave)
+const FSZ=[[11,'Muy pequeña'],[12,'Pequeña'],['','Normal'],[16,'Grande'],[18,'Muy grande']];
+function cobtn(t){const w=t.closest('.sheetw,.tw')||t,k=cokey(t),P=coget(k),has=cohas(P),ed=CED===k;
  const bar=(sib,cls,h)=>{let d=sib&&sib.classList.contains(cls)?sib:null;if(!h){if(d)d.remove();return}if(!d){d=document.createElement('div');d.className=cls;cls==='cvt'?w.before(d):w.after(d)}if(d.innerHTML!==h)d.innerHTML=h;
-  d.onclick=e=>{const a=e.target.dataset&&e.target.dataset.a;if(a==='s')cosave(k);else if(a==='r')cozero(k);else if(a==='e')coedit(t)}};
- bar(w.previousElementSibling,'cvt',(pend?'<span class="mu">Cambios sin guardar</span><button type="button" data-a="s" title="Guarda el orden, el ancho y la letra de esta tabla para tu usuario">Guardar vista</button>':'')+'<button type="button" class="g" data-a="e" title="Cambia el orden y el ancho de las columnas y el tamaño de la letra">Editar vista</button>');
- bar(w.nextElementSibling,'crb',has||VS[k]?'<button type="button" class="g" data-a="r" title="Vuelve al orden, ancho y letra originales de esta tabla">Restablecer columnas</button>':'')}
-// Ventana "Editar vista": orden (subir/bajar), ancho en píxeles (vacío = automático) y tamaño de la letra
-function coedit(t){const k=cokey(t),S=costr(t),P=coget(k),by=new Map(S.units.map(u=>[u.name,u]));
- let o=(P.o||[]).map(x=>by.get(x)).filter(Boolean);S.units.forEach((u,i)=>{if(!o.includes(u))o.splice(Math.min(i,o.length),0,u)});
- const vis=x=>!/^col\d+$/.test(x),nom=x=>vis(x)?x.replace(/·+$/,''):'(Acciones)';
- let g=$('#vdlg');if(!g){g=document.createElement('dialog');g.id='vdlg';g.className='vdlg';document.body.appendChild(g)}
- const draw=()=>{g.innerHTML=`<form method="dialog"><h3>Editar vista</h3><p class="mu">Cambia el orden con las flechas. Para el ancho, mueve la barra o escribe los píxeles (vacío = automático). Al guardar, la vista queda guardada para tu usuario.</p>
-  <div class="vf"><span>Tamaño de la letra</span><input type="hidden" name="f" value="${P.f||''}"><div class="vfs">${[['','Normal',14],[11,'Muy pequeña',11],[12,'Pequeña',12],[16,'Grande',16],[18,'Muy grande',18]].sort((a,b)=>a[2]-b[2]).map(([v,l,px])=>`<button type="button" class="g${String(P.f||'')===String(v)?' on':''}" data-fs="${v}" title="${l}"><b style="font-size:${px+4}px">Aa</b><small>${l}</small></button>`).join('')}</div></div>
-  <p class="vprev" style="font-size:${P.f||14}px">Así se verán los datos de la tabla: <b>N101</b> · Netflix · cuenta@ejemplo.com</p>
-  <ol class="vl">${o.map((u,i)=>`<li><span class="vn">${esc(u.cols.map(c=>nom(S.nm[c])).join(' + '))}</span><span class="vw">${u.cols.map(c=>{const n=esc(S.nm[c]),a=Math.round((S.leaf[c]||{}).offsetWidth||0)||120,v=P.w&&P.w[S.nm[c]]||'';return `<span class="vwc">${u.cols.length>1?`<small>${esc(nom(S.nm[c]))}</small>`:''}<input type="range" min="40" max="800" step="5" data-r="${n}" value="${v||a}" aria-label="Barra de ancho de ${esc(nom(S.nm[c]))}" title="Arrastra para cambiar el ancho"><input type="number" min="40" max="900" step="5" data-c="${n}" value="${v}" placeholder="${a}" aria-label="Ancho de ${esc(nom(S.nm[c]))} en píxeles" title="Ancho en píxeles"><small>px</small></span>`}).join('')}</span><button type="button" class="g" data-m="${i}|-1" ${i?'':'disabled'} title="Subir">↑</button><button type="button" class="g" data-m="${i}|1" ${i<o.length-1?'':'disabled'} title="Bajar">↓</button></li>`).join('')}</ol>
-  <div class="va"><button type="button" class="g" data-x="c">Cancelar</button><button type="button" data-x="s">Guardar vista</button></div></form>`};
- const read=()=>{P.f=+g.querySelector('[name=f]').value||undefined;if(!P.f)delete P.f;const W={};g.querySelectorAll('input[data-c]').forEach(i=>{const v=Math.round(+i.value);if(v>=40)W[i.dataset.c]=v});if(Object.keys(W).length)P.w=W;else delete P.w};
- g.oninput=e=>{const x=e.target,o2=x.dataset.r?g.querySelector(`input[data-c="${CSS.escape(x.dataset.r)}"]`):x.dataset.c?g.querySelector(`input[data-r="${CSS.escape(x.dataset.c)}"]`):null;if(o2&&x.value)o2.value=x.value};
- g.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.fs!=null){g.querySelector('[name=f]').value=b.dataset.fs;g.querySelectorAll('[data-fs]').forEach(x=>x.classList.toggle('on',x===b));g.querySelector('.vprev').style.fontSize=(b.dataset.fs||14)+'px';return}
-  if(b.dataset.m){read();const[i,d]=b.dataset.m.split('|').map(Number);[o[i],o[i+d]]=[o[i+d],o[i]];draw();g.querySelector(`[data-m="${i+d}|${d}"]`)?.focus();return}
-  if(b.dataset.x==='c')return g.close();
-  if(b.dataset.x==='s'){read();P.o=o.map(u=>u.name);coset(k,P);g.close();await cosave(k)}};
- draw();g.showModal()}
+  d.onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+   if(a==='e'){CED=k;view()}
+   else if(a==='s'){CED=null;cosave(k)}
+   else if(a==='c'){CED=null;localStorage.removeItem(colk(k));view()}
+   else if(a==='r'){CED=null;cozero(k)}
+   else if(a==='f'){const Q=coget(k);if(b.dataset.v)Q.f=+b.dataset.v;else delete Q.f;coset(k,Q);colay(t);cobtn(t)}}};
+ bar(w.previousElementSibling,'cvt',ed?`<div class="cedt"><b>✎ Editando la vista</b><span class="mu">Arrastra un título para moverlo · arrastra el borde derecho de un título para cambiar el ancho</span></div><div class="cedf"><span class="mu">Letra</span>${FSZ.map(([v,l])=>`<button type="button" class="g${String(P.f||'')===String(v)?' on':''}" data-a="f" data-v="${v}" title="${l}" style="font-size:${(v||14)}px">Aa</button>`).join('')}</div><div class="ceda"><button type="button" class="g" data-a="c">Cancelar</button>${has||VS[k]?'<button type="button" class="g" data-a="r" title="Vuelve al orden, ancho y letra originales">Restablecer</button>':''}<button type="button" data-a="s">Guardar vista</button></div>`
+  :'<button type="button" class="g" data-a="e" title="Cambia el orden y el ancho de las columnas y el tamaño de la letra">Editar vista</button>');
+ const tb=w.previousElementSibling;if(tb&&tb.classList.contains('cvt'))tb.classList.toggle('ced',ed);
+ bar(w.nextElementSibling,'crb',!ed&&(has||VS[k])?'<button type="button" class="g" data-a="r" title="Vuelve al orden, ancho y letra originales de esta tabla">Restablecer columnas</button>':'')}
 function cores(e,t,c){e.preventDefault();e.stopPropagation();const k=cokey(t),S=costr(t),P=coget(k);P.w=P.w||{};
  // al empezar, fija el ancho actual de todas las columnas en píxeles
  S.leaf.forEach((th,i)=>{if(P.w[S.nm[i]]==null)P.w[S.nm[i]]=Math.round(th?th.offsetWidth:100)});coset(k,P);colay(t);
