@@ -1139,7 +1139,7 @@ function srows(L){const we=canEdit();
 const scnt=L=>`${L.length<D.suscripciones.length?`${L.length} de `:''}${D.suscripciones.length} ${D.suscripciones.length===1?'suscripción':'suscripciones'}`;
 function sres(){const L=slist(),b=$('#sbody'),c=$('#sct');if(b)b.innerHTML=srows(L);if(c)c.textContent=scnt(L)}
 function subs(){const we=canEdit(),L=slist();
- return `<div class="top gtop gtl"><h2>Suscripciones <span class="mu sct" id="sct">${scnt(L)}</span>${inf('Doble clic en un dato para copiarlo'+(we?'; triple clic para editarlo':'')+'. Escribe bajo cada título para filtrar; clic en el título para ordenar. Estado: A Activa · C Por cancelar · G Gratis · P Pausada · X Cancelada (pasa el mouse sobre la letra para ver el nombre).')}</h2>
+ return `<div class="top gtop gtl"><h2>Suscripciones</h2>
  <div class="gsr">${we?'<button onclick="edit(null,\'suscripciones\')">+ Añadir suscripción</button>':''}<div class="gq"><input id="sq" type="search" value="${esc(SQ)}" placeholder="Buscar en cualquier columna: cuenta, plan, nombre, perfil, email, notas…" oninput="SQ=this.value;sres()" autocomplete="off"></div></div></div>
  <div id="sres"><div class="sheetw"><table class="sheet ssh" style="width:${SC2.reduce((a,c)=>a+c.w,0)+110}px"><colgroup>${SC2.map(c=>`<col style="width:${c.w}px">`).join('')}<col style="width:110px"></colgroup><thead>
  <tr>${SC2.map((c,i)=>c.g?(SC2.findIndex(x=>x.g===c.g)===i?`<th colspan="${SC2.filter(x=>x.g===c.g).length}" class="sgh ${GRP[c.g][2]}">${GRP[c.g][0]}</th>`:''):`<th rowspan="2" class="${c.cls||''}">${tfh('suscripciones',c.k,c.h,c.ht)}</th>`).join('')}<th rowspan="2"></th></tr>
