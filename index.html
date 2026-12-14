@@ -619,7 +619,7 @@ function gfs(e){const t=e.target;if(!t.name)return;GFL[t.name]=t.value;gres()}
 function gclr(){GQ='';GFT='todos';GFL={};TF.gastos={f:{},c:null,d:1};view()}
 // Actualiza la tabla, el total, el historial y los gráficos sin tocar la fila que se está registrando
 function gres(){const S=(q,f)=>{const e=$(q);if(e)e.innerHTML=f()};S('#gchips',gchips);if(!$('#gtbs'))return;S('#gtbs',gtabs);
- if($('#gbody')){const L=glist();$('#gbody').innerHTML=grows(L);$('#gcnt').textContent=gcn2(L);$('#gtot').innerHTML=gtotal(L)}
+ if($('#gbody')){const L=glist();$('#gbody').innerHTML=grows(L);$('#gtot').innerHTML=gtotal(L)}
  S('#gpg',gpagar);S('#gult',gult);S('#gpan',gpan);tbadge()}
 function gmon(i){const d=i.value.replace(/\D/g,''),s=i.parentNode.querySelector('.gsg');i.nextElementSibling.value=d;i.value=d?'$ '+d.replace(/\B(?=(\d{3})+(?!\d))/g,'.'):'';if(s)s.hidden=!!d||!s.dataset.v}
 // Acepta el monto sugerido (el último pagado en esa cuenta)
@@ -764,15 +764,14 @@ function grows(L){const we=canEdit(),R=L.filter(g=>!GN||g.id!==GN.id);
   <td class="a">${we?`${reg?`<button class="g" onclick="edit('${g.id}','gastos')">Editar</button>`:`<button class="g" onclick="gcont('${g.id}')">Continuar</button>`}<button class="g d" onclick="del('${g.id}','gastos')">✕</button>`:''}</td></tr>`}).join('')
   ||(GN?'':`<tr><td colspan="12" class="mu">${D.gastos.length?'Sin resultados.':'Aún no hay gastos.'+(we?' Usa "Añadir gasto" para registrar el primero.':'')}</td></tr>`)}
 function gtab(){const L=glist(),we=canEdit(),W=[4,7,9,8,8.5,8.5,5,8.5,9.5,12,10,10],H=['N.º','Cuenta','Plataforma','Monto','Fecha de pago','Cubre desde','Días','Cubre hasta','Vigencia','Medio de pago','Registrado',''];
- return `<p class="mu hint gh1"><b id="gcnt">${gcn2(L)}</b>${inf((we?'"Añadir gasto" abre el registro nuevo en la primera fila. Cada campo se guarda al editarlo. Un gasto queda registrado al marcar su casilla; mientras tanto es un borrador y no suma. No se registra un gasto cuyo periodo se cruce con otro de la misma cuenta. ':'')+'Doble clic en un dato para copiarlo'+(we?'; triple clic para editarlo':'')+'. Clic en el título de una columna para ordenar; escribe bajo el título para filtrar.')}</p>
- <div class="sheetw"><table class="sheet gsh"><colgroup>${W.map(w=>`<col style="width:${w}%">`).join('')}</colgroup><thead><tr>${H.map((x,i)=>`<th${i===3?' class="r"':i===10?' class="ck"':''}>${GK[i]?tfh('gastos',GK[i],x):x}</th>`).join('')}</tr><tr class="fr">${H.map((x,i)=>`<th>${GK[i]?tfi('gastos',GK[i],x,i===0||i===6||i===10):tfb('gastos')}</th>`).join('')}</tr></thead>
+ return ` <div class="sheetw"><table class="sheet gsh"><colgroup>${W.map(w=>`<col style="width:${w}%">`).join('')}</colgroup><thead><tr>${H.map((x,i)=>`<th${i===3?' class="r"':i===10?' class="ck"':''}>${GK[i]?tfh('gastos',GK[i],x):x}</th>`).join('')}</tr><tr class="fr">${H.map((x,i)=>`<th>${GK[i]?tfi('gastos',GK[i],x,i===0||i===6||i===10):tfb('gastos')}</th>`).join('')}</tr></thead>
  <tbody id="gnw" onchange="gchg(this,event)" onkeydown="gent(event)">${GN?gnew():''}</tbody><tbody id="gbody">${grows(L)}</tbody>
  <tfoot><tr><td colspan="3" class="r mu">Total registrado</td><td class="r" id="gtot">${gtotal(L)}</td><td colspan="8"></td></tr></tfoot></table></div>`}
 let GT='lista';
 function gtabs(){const n=tareas().filter(x=>x.d<=0).length;
  return [['lista','Todos los gastos'],['pagar','Cuentas por pagar ahora'+(n?` <span class="tn bad">${n}</span>`:'')],['ind','Indicadores']].map(([k,l])=>`<button type="button" role="tab" aria-selected="${GT===k}" class="${GT===k?'on':''}" onclick="gtset('${k}')">${l}</button>`).join('')}
 function gtset(k){if(GT===k)return;GT=k;view()}
-const gpage=()=>`<div class="top"><h2>Gastos</h2><div class="gtr">${canEdit()?gsvh()+(GT==='lista'?'<button class="g" onclick="imp(\'gastos\')">Importar</button><button id="gaddb" onclick="gadd()">Añadir gasto</button>':''):''}</div></div><div class="tabs gtb" id="gtbs" role="tablist">${gtabs()}</div>${GT==='pagar'?'':gbar()}<div id="gres">${GT==='pagar'?`<div id="gpg">${gpagar()}</div>`:GT==='ind'?`<div id="gult">${gult()}</div><div id="gpan">${gpan()}</div>`:gtab()}</div>`;
+const gpage=()=>`<div class="top"><h2>Gastos</h2><div class="gtr">${canEdit()?gsvh()+(GT==='lista'?'<button id="gaddb" onclick="gadd()">Añadir gasto</button>':''):''}</div></div><div class="tabs gtb" id="gtbs" role="tablist">${gtabs()}</div>${GT==='pagar'?'':gbar()}<div id="gres">${GT==='pagar'?`<div id="gpg">${gpagar()}</div>`:GT==='ind'?`<div id="gult">${gult()}</div><div id="gpan">${gpan()}</div>`:gtab()}</div>`;
 
 // Horas trabajadas: calendario mensual por empleado y pago por quincena
 let HE=null,HM=today().slice(0,7);
@@ -875,7 +874,7 @@ const MCFG={
  cuentas:{d:'Plataformas y planes. Cada cuenta toma de su plan la cantidad de perfiles. La letra del ID indica la plataforma al importar (por ejemplo N para Netflix), y las plataformas de tipo Correo (como Gmail) se ven en la pestaña Correos.',h:()=>tbl('plataformas')+`<div style="margin-top:36px">${tbl('planes')}</div>`},
  pagos:{d:'Cuentas de recaudo: donde pagan los clientes. Se eligen al registrar un ingreso.',h:()=>tbl('cuentas_recaudo')},
  horas:{d:'Empleados y su valor por hora. Los inactivos no aparecen en Horas trabajadas, pero se conservan sus horas.',h:()=>tbl('empleados')},
- gastos:{d:'Medios de pago: las tarjetas y cuentas con las que se pagan los gastos.',h:()=>tbl('medios_pago')}};
+ gastos:{d:'Medios de pago e importación de gastos.',h:()=>(canEdit()?`<div class="pn3" style="margin-bottom:28px"><h4>Importar gastos desde un archivo</h4><p class="mu" style="margin:0 0 10px">Sube un archivo de Excel guardado como CSV con: ID de cuenta, Monto, Fecha de pago, Cubre desde, Días y Medio de pago.</p><button onclick="imp('gastos')">Importar gastos</button> <button class="g" onclick="gfmt()">Descargar formato</button></div>`:'')+tbl('medios_pago')}};
 const tbar=()=>{$('#tabs').innerHTML=cur==='clientes'&&!CFG?UTABS.map(([k,t])=>`<button class="${k===UT?'on':''}" onclick="UT='${k}';view()">${t}</button>`).join(''):
  cur==='cuentas'&&!CFG?`<button class="${CT?'':'on'}" onclick="go('cuentas')">Cuentas</button><button class="${CT?'on':''}" onclick="go('cuentas',false,true)">Correos</button>`:''};
 // Estado de un usuario: activo si tiene alguna suscripción activa o por cancelar; si no, inactivo
