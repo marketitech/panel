@@ -326,7 +326,7 @@ const M={
   ['ud','Usuarios disponibles','calc',0,r=>NP(r)-OC(r).length],
   ['renovacion','Fecha de renovación','date'],['instr','Instrucción de pago','text'],['forma_pago','Forma de pago','text'],['no_renovar','No renovar','bool']]},
  suscripciones:{t:'Suscripciones',f:[['cliente_id','Usuario','@clientes.nombre',1],['cuenta_id','Cuenta','@cuentas.email',1],['plan_id','Plan','@planes.nombre'],['monto','Monto','number',1],['periodicidad','Periodicidad',['mensual','trimestral','anual']],['proximo_cobro','Próximo cobro','date'],['estado','Estado',['activa','por cancelar','gratis','pausada','cancelada']],['perfil','Perfil','text'],['perfil_id','Id de perfil','text'],['notas','Notas','text'],['regla_nombre','Nombre de regla','text'],['regla_asuntos','Asuntos de regla','text'],['regla_destinatario','Destinatario de regla','text'],['regla_estado','Estado de regla',['','activa','inactiva','pendiente']]]},
- pagos:{t:'Ingresos',sheet:[20,19,9,9,12,10,11,10],f:[['cliente_id','Usuario','@clientes.nombre'],['suscripcion_id','Suscripción','@suscripciones.id'],['monto','Monto','number',1],['fecha','Fecha','date',1],['cuenta_recaudo_id','Cuenta de recaudo','@cuentas_recaudo.nombre'],['metodo','Método',['transferencia','efectivo','tarjeta','otro']],['nota','Nota','text']]},
+ pagos:{t:'Ingresos',sheet:[20,19,9,9,12,10,11,10],f:[['cliente_id','Documento del cliente','@clientes.doc'],['fecha','Fecha del comprobante','date',1],['monto','Valor del comprobante','number',1],['cuenta_recaudo_id','Cuenta de destino','@cuentas_recaudo.nombre'],['suscripcion_id','Suscripción','@suscripciones.pago'],['metodo','Método',['transferencia','efectivo','tarjeta','otro']],['nota','Nota','text']]},
  gastos:{t:'Gastos',noadd:1,f:[['cuenta_id','Cuenta','@cuentas.email',1],['fecha','Fecha','date',1],['concepto','Concepto','text'],['categoria','Categoría','text'],['monto','Monto','number',1],['medio_pago_id','Medio de pago','@medios_pago.nombre'],['inicio','Inicio','date',1],['duracion','Duración','int',1],['unidad','Unidad',['meses','días','semanas','años']],['fin','Finaliza','calc',0,r=>{const e=fin(r.inicio,r.duracion,r.unidad);return e?fdate(e):'—'}]]},
  deudas:{t:'Deudas',sheet:[26,12,12,12,12,11,15],auto:'cliente_id',nn:['cliente_id','tipo','abonado'],def:()=>({tipo:'por cobrar',estado:'pendiente'}),uno:'deuda',f:[['cliente_id','Usuario','@clientes.nombre',1],['tipo','Tipo',['por cobrar','por pagar']],['monto','Monto','number',1],['abonado','Abonado','number'],['vencimiento','Vence','date'],['estado','Estado',['pendiente','pagada']]]},
  empleados:{t:'Empleados',hide:1,f:[['nombre','Nombre','text',1],['valor_hora','Valor por hora','number',1],['estado','Estado',['activo','inactivo']]]},
@@ -425,7 +425,9 @@ const pvn=p=>p.version||p.nombre;
 const RL={planes:o=>{const p=pn(o.plataforma_id),n=pvn(o);return nrm(p)===nrm(n)?n:`${p} · ${n}`},
  cuentas:o=>{const p=D.planes.find(x=>x.id===o.plan_id);return `${cid(o)} · ${o.email}`+(p?` (${pvn(p)})`:'')},
  suscripciones:o=>{const a=D.cuentas.find(c=>c.id===o.cuenta_id);return `${cn(o.cliente_id)} · ${a?cid(a):'—'}`}};
-const lab=(tb,o,c)=>RL[tb]?RL[tb](o):o[c];
+// En Ingresos: el cliente se busca por documento (con su nombre) y la suscripción muestra su ID, plan y próximo pago
+const isl=s=>{const a=D.cuentas.find(c=>c.id===s.cuenta_id);return `${a?cid(a):'—'} · ${planof(s)||'Sin plan'} · Próximo pago: ${s.proximo_cobro?fdate(s.proximo_cobro):'sin fecha'}${['activa','por cancelar'].includes(s.estado)?'':' ('+cap(s.estado)+')'}`};
+const lab=(tb,o,c)=>c==='doc'?[o.documento||'Sin documento',o.nombre].filter(Boolean).join(' · '):c==='pago'?isl(o):RL[tb]?RL[tb](o):o[c];
 const cid=r=>{if(r.codigo)return r.codigo;const l=D.plataformas.find(x=>x.id===pa(r)),m=String(r.email||'').split('@')[0].match(/\d+/);return(l?l.nombre[0].toUpperCase():'?')+(m?m[0]:r.num)};
 // Todas las fechas se muestran como dd/mm/aa
 const fdate=s=>{if(!s)return '';const[y,m,d]=String(s).slice(0,10).split('-');return d&&m&&y?`${d}/${m}/${y.slice(-2)}`:String(s)};
@@ -502,7 +504,7 @@ addEventListener('scroll',e=>{if(e.target.closest&&e.target.closest('.cbp'))retu
 
 // Opciones limitadas según la fila que se edita: el plan solo puede ser de la plataforma de la cuenta
 let CTLR=null;
-const OFL={plan_id:r=>{const pf=r.cuenta_id?pa(D.cuentas.find(a=>a.id===r.cuenta_id)||{}):r.plataforma_id;return pf?p=>p.plataforma_id===pf:null}};
+const OFL={suscripcion_id:r=>r.cliente_id?s=>s.cliente_id===r.cliente_id:null,plan_id:r=>{const pf=r.cuenta_id?pa(D.cuentas.find(a=>a.id===r.cuenta_id)||{}):r.plataforma_id;return pf?p=>p.plataforma_id===pf:null}};
 const ctl=([k,l,t,q],v,x='')=>{
  if(Array.isArray(t)){if(v===''||v==null)v=t[0];return t.length>3&&t[0]!==''?cb(k,t.map(o=>[o,cap(o)]),v,x,1):`<select name="${k}" ${x}>${t.map(o=>`<option value="${esc(o)}" ${v===o?'selected':''}>${o===''?'—':esc(cap(o))}</option>`).join('')}</select>`}
  if(t[0]==='@'){const[tb,c]=t.slice(1).split('.'),fl=CTLR&&OFL[k]?OFL[k](CTLR):null,o=D[tb].filter(r=>!fl||fl(r)||r.id===v).map(r=>[r.id,lab(tb,r,c)]).sort((a,b)=>String(a[1]).localeCompare(String(b[1]),'es'));
@@ -980,10 +982,10 @@ function view0(){
 function edit(id,tk=cur){
  if(!canEdit())return toast('Tu rol es de solo lectura: no puedes editar.');
  if(tk==='equipo'&&!isAdmin())return toast('Solo un administrador puede gestionar el equipo.');
- ek=tk;eid=id||null;const m=M[tk],r=id?D[tk].find(x=>x.id===id):{};
+ ek=tk;eid=id||null;const m=M[tk],r=id?D[tk].find(x=>x.id===id):{};if(tk==='pagos')CTLR=r;
  $('#frm').innerHTML=`<h3>${id?'Editar':'Agregar'}: ${m.t.toLowerCase()}</h3>`+m.f.filter(ed).map(f=>`<label>${f[1]}${ctl(f,r[f[0]]??({fecha:today(),fecha_creacion:today(),inicio:today(),duracion:1}[f[0]]??''))}</label>`).join('')
   +(tk==='gastos'?'<p class="fin mu"></p>':'')+'<div class="row"><button type="button" class="g" onclick="$(\'#dlg\').close()">Cancelar</button><button>Guardar</button></div>';
- $('#frm').oninput=$('#frm').onchange=tk==='gastos'?()=>pf($('#frm')):null;pf($('#frm'));$('#dlg').showModal();
+ CTLR=null;$('#frm').oninput=tk==='gastos'?()=>pf($('#frm')):null;$('#frm').onchange=tk==='gastos'?()=>pf($('#frm')):tk==='pagos'?isus:null;pf($('#frm'));$('#dlg').showModal();
 }
 $('#frm').onsubmit=async e=>{
  e.preventDefault();const o=Object.fromEntries(new FormData(e.target));for(const k in o)if(o[k]==='')o[k]=null;
@@ -996,6 +998,11 @@ $('#frm').onsubmit=async e=>{
   toast(e2?'Ingreso registrado, pero no se pudo mover el próximo cobro de la suscripción: '+emsg(e2):`Ingreso registrado. Próximo cobro de la suscripción: ${fdate(nx)}.`);$('#dlg').close();await rl(ek,'suscripciones');return view()}
  $('#dlg').close();await rl(ek);view();
 };
+// Ingresos: al cambiar el cliente, la lista de suscripciones muestra solo las suyas (si tiene una sola activa, queda elegida)
+function isus(e){if(!e||!e.target||e.target.name!=='cliente_id')return;const f=$('#frm'),h=f.querySelector('[name=suscripcion_id]');if(!h)return;
+ const c=e.target.value,A=D.suscripciones.filter(s=>s.cliente_id===c),V=A.filter(s=>['activa','por cancelar'].includes(s.estado)),cur=A.some(s=>s.id===h.value)?h.value:V.length===1?V[0].id:'';
+ CTLR={cliente_id:c||null};const html=ctl(M.pagos.f.find(x=>x[0]==='suscripcion_id'),cur);CTLR=null;
+ const l=h.closest('label');l.innerHTML=l.firstChild.textContent+html}
 // Confirmación dentro de la app (no la del navegador, que se puede bloquear sin querer). Devuelve true si la persona acepta.
 function preg(tit,det,ok='Aceptar'){return new Promise(res=>{let g=$('#cdlg');if(!g){g=document.createElement('dialog');g.id='cdlg';g.className='cdlg';document.body.appendChild(g)}
  g.innerHTML=`<form method="dialog"><h3>${esc(tit)}</h3>${det?`<div class="cdd">${det}</div>`:''}<p class="mu">Esta acción no se puede deshacer.</p><div class="row"><button type="button" class="g" data-r="0" autofocus>Cancelar</button><button type="button" class="d2" data-r="1">${esc(ok)}</button></div></form>`;
@@ -1156,29 +1163,41 @@ function subs(){const we=canEdit(),L=slist();
 // Ingresos: mismo diseño y funciones que Suscripciones (buscador, filtros, orden, grupos, editar vista, lápiz)
 const SU=p=>D.suscripciones.find(x=>x.id===p.suscripcion_id)||{}, RC=p=>(D.cuentas_recaudo||[]).find(x=>x.id===p.cuenta_recaudo_id)||{};
 const IC2=[
- {k:'fecha',h:'Fecha',w:90,t:p=>p.fecha?fdate(p.fecha):'',n:p=>p.fecha||null,r:p=>p.fecha?fdate(p.fecha):'—',e:p=>['pagos',p.id,'fecha']},
- {k:'doc',g:'u',h:'Documento',w:110,t:p=>CL(p).documento||'',r:p=>esc(CL(p).documento)||'—',e:p=>CL(p).id?['clientes',p.cliente_id,'documento']:null},
+ {k:'doc',h:'Documento',ht:'Documento del cliente',w:110,t:p=>CL(p).documento||'',r:p=>esc(CL(p).documento)||'—',e:p=>CL(p).id?['clientes',p.cliente_id,'documento']:null},
+ {k:'fecha',h:'Fecha',ht:'Fecha del comprobante',w:90,t:p=>p.fecha?fdate(p.fecha):'',n:p=>p.fecha||null,r:p=>p.fecha?fdate(p.fecha):'—',e:p=>['pagos',p.id,'fecha']},
+ {k:'monto',h:'Valor',ht:'Valor del comprobante',w:105,cls:'r',t:p=>p.monto==null?'':money(p.monto),n:p=>p.monto==null?null:Number(p.monto),r:p=>p.monto==null?'—':`<b>${money(p.monto)}</b>`,e:p=>['pagos',p.id,'monto']},
+ {k:'recaudo',h:'Cuenta de destino',w:150,t:p=>RC(p).nombre||'',r:p=>esc(RC(p).nombre)||'—',e:p=>['pagos',p.id,'cuenta_recaudo_id']},
+ {k:'cuenta',g:'s',h:'ID',ht:'ID de la suscripción (su cuenta)',w:90,t:p=>{const a=CA(SU(p));return a.id?cid(a):''},r:p=>{const a=CA(SU(p));return a.id?ctag(a):'—'},e:p=>['pagos',p.id,'suscripcion_id']},
+ {k:'plan',g:'s',h:'Plan',w:120,t:p=>SU(p).id?planof(SU(p)):'',r:p=>SU(p).id?esc(planof(SU(p)))||'—':'—'},
  {k:'nombre',g:'u',h:'Nombre',w:170,t:p=>CL(p).nombre||'',r:p=>esc(CL(p).nombre)||'—',e:p=>CL(p).id?['clientes',p.cliente_id,'nombre']:null},
  {k:'wa',g:'u',h:'WhatsApp',w:120,t:p=>CL(p).whatsapp||'',r:p=>{const w=CL(p).whatsapp;return w?`<span title="Doble clic para copiar">${esc(w)}</span>`:'—'},e:p=>CL(p).id?['clientes',p.cliente_id,'whatsapp']:null},
- {k:'cuenta',g:'s',h:'Cuenta',w:90,t:p=>{const a=CA(SU(p));return a.id?cid(a):''},r:p=>{const a=CA(SU(p));return a.id?ctag(a):'—'},e:p=>['pagos',p.id,'suscripcion_id']},
- {k:'plan',g:'s',h:'Plan',w:120,t:p=>SU(p).id?planof(SU(p)):'',r:p=>SU(p).id?esc(planof(SU(p)))||'—':'—'},
- {k:'monto',h:'Monto',w:105,cls:'r',t:p=>p.monto==null?'':money(p.monto),n:p=>p.monto==null?null:Number(p.monto),r:p=>p.monto==null?'—':`<b>${money(p.monto)}</b>`,e:p=>['pagos',p.id,'monto']},
- {k:'recaudo',h:'Cuenta de recaudo',w:150,t:p=>RC(p).nombre||'',r:p=>esc(RC(p).nombre)||'—',e:p=>['pagos',p.id,'cuenta_recaudo_id']},
  {k:'metodo',h:'Método',w:110,t:p=>scap(p.metodo),r:p=>esc(scap(p.metodo))||'—',e:p=>['pagos',p.id,'metodo']},
  {k:'nota',h:'Nota',w:200,t:p=>p.nota||'',r:p=>esc(p.nota)||'—',e:p=>['pagos',p.id,'nota']}];
 const ICOL=Object.fromEntries(IC2.map(c=>[c.k,{t:c.t,n:c.n}]));
 let IQ='';
 const ilist=()=>{const w=nrm(IQ).split(/\s+/).filter(Boolean);return tfa('pagos',D.pagos.filter(p=>{if(!w.length)return true;const h=nrm(IC2.map(c=>c.t(p)).join(' '));return w.every(x=>h.includes(x))}),ICOL)};
+// Fila nueva de Ingresos dentro de la tabla (sin ventana emergente), con las mismas columnas de la tabla.
+// Al elegir el documento del cliente se listan solo sus suscripciones con su próximo pago (si tiene una sola activa, queda elegida).
+const IAW=()=>NI.k==='pagos'&&canEdit()?130:80;   // con la fila nueva abierta, la última columna se ensancha para Guardar y ✕
+function irow(){const v=NI.v,F=n=>M.pagos.f.find(f=>f[0]===n),c=D.clientes.find(x=>x.id===v.cliente_id)||{},su=D.suscripciones.find(x=>x.id===v.suscripcion_id);
+ CTLR={cliente_id:v.cliente_id||null};const sus=ctl(F('suscripcion_id'),v.suscripcion_id??'');CTLR=null;
+ const T={doc:ctl(F('cliente_id'),v.cliente_id??''),fecha:ctl(F('fecha'),v.fecha??''),monto:ctl(F('monto'),v.monto??''),recaudo:ctl(F('cuenta_recaudo_id'),v.cuenta_recaudo_id??''),
+  cuenta:sus,plan:su?esc(planof(su))||'—':'',nombre:esc(c.nombre||''),wa:esc(c.whatsapp||''),metodo:ctl(F('metodo'),v.metodo??''),nota:ctl(F('nota'),v.nota??'')};
+ return `<tr class="nr ni" onchange="inch(event)" onkeydown="if(event.key==='Enter'&&!event.defaultPrevented&&event.target.matches('input:not(.cbi):not(.dpi)'))nsave()">${IC2.map(c=>`<td class="${c.cls||''}${c.g?' '+GRP[c.g][1]:''}">${T[c.k]??''}</td>`).join('')}<td class="a"><button onclick="nsave()">Guardar</button><button class="g d" onclick="nclose()" title="Cerrar la fila nueva">✕</button></td></tr>`}
+function inch(e){const n=e.target.name;if(!n)return;NI.v[n]=e.target.value;if(!['cliente_id','suscripcion_id'].includes(n))return;
+ if(n==='cliente_id'){const A=D.suscripciones.filter(s=>s.cliente_id===NI.v.cliente_id),V=A.filter(s=>['activa','por cancelar'].includes(s.estado));
+  if(!A.some(s=>s.id===NI.v.suscripcion_id))NI.v.suscripcion_id=V.length===1?V[0].id:''}
+ const t=$('#main tr.ni');if(!t)return;t.outerHTML=irow();const nx=$('#main tr.ni '+(n==='cliente_id'?'.dpi':'[name=metodo]'));nx&&setTimeout(()=>nx.focus(),0)}
 function irows(L){const we=canEdit();
- return L.map(p=>`<tr>${IC2.map(c=>{const e=we&&c.e?c.e(p):null;return `<td class="${c.cls||''}${c.g?' '+GRP[c.g][1]:''}" ${e?`data-e="${e.join('|')}"`:''}>${c.r(p)}</td>`}).join('')}
+ return (NI.k==='pagos'&&we?irow():'')+L.map(p=>`<tr>${IC2.map(c=>{const e=we&&c.e?c.e(p):null;return `<td class="${c.cls||''}${c.g?' '+GRP[c.g][1]:''}" ${e?`data-e="${e.join('|')}"`:''}>${c.r(p)}</td>`}).join('')}
  <td class="a">${we?`<button class="g pen" onclick="edit('${p.id}','pagos')" title="Editar" aria-label="Editar">${PEN}</button><button class="g d" onclick="del('${p.id}','pagos')">✕</button>`:''}</td></tr>`).join('')
  ||`<tr><td colspan="${IC2.length+1}" class="mu">${D.pagos.length?'Ningún ingreso coincide con la búsqueda o los filtros.':'Aún no hay ingresos.'+(we?' Usa "Añadir ingreso" para registrar el primero.':'')}</td></tr>`}
 const icnt=L=>`${L.length<D.pagos.length?`${L.length} de `:''}${D.pagos.length} ${D.pagos.length===1?'ingreso':'ingresos'} · ${money(sum(L,p=>p.monto))}`;
 function ires(){const L=ilist(),b=$('#ibody'),c=$('#ict');if(b)b.innerHTML=irows(L);if(c)c.textContent=icnt(L)}
 function ipage(){const we=canEdit(),L=ilist();
  return `<div class="top gtop"><h2>Ingresos <span class="mu sct" id="ict">${icnt(L)}</span>${inf('Doble clic en un dato para copiarlo'+(we?'; triple clic para editarlo':'')+'. Escribe bajo cada título para filtrar; clic en el título para ordenar. El total de arriba suma lo que estás viendo. Al registrar un ingreso, el próximo cobro de la suscripción se mueve solo.')}</h2></div>
- <div class="gsr">${we?'<button onclick="edit(null,\'pagos\')">+ Añadir ingreso</button>':''}<div class="gq"><input id="iq" type="search" value="${esc(IQ)}" placeholder="Buscar en cualquier columna: fecha, nombre, cuenta, plan, método, nota…" oninput="IQ=this.value;ires()" autocomplete="off"></div></div>
- <div id="ires"><div class="sheetw"><table class="sheet ssh" style="width:${IC2.reduce((a,c)=>a+c.w,0)+80}px"><colgroup>${IC2.map(c=>`<col style="width:${c.w}px">`).join('')}<col style="width:80px"></colgroup><thead>
+ <div class="gsr">${we?'<button onclick="nadd(\'pagos\')">+ Añadir ingreso</button>':''}<div class="gq"><input id="iq" type="search" value="${esc(IQ)}" placeholder="Buscar en cualquier columna: fecha, nombre, cuenta, plan, método, nota…" oninput="IQ=this.value;ires()" autocomplete="off"></div></div>
+ <div id="ires"><div class="sheetw"><table class="sheet ssh" style="width:${IC2.reduce((a,c)=>a+c.w,0)+IAW()}px"><colgroup>${IC2.map(c=>`<col style="width:${c.w}px">`).join('')}<col style="width:${IAW()}px"></colgroup><thead>
  <tr>${IC2.map((c,i)=>c.g?(IC2.findIndex(x=>x.g===c.g)===i?`<th colspan="${IC2.filter(x=>x.g===c.g).length}" class="sgh ${GRP[c.g][2]}">${GRP[c.g][0]}</th>`:''):`<th rowspan="2" class="${c.cls||''}">${tfh('pagos',c.k,c.h,c.ht)}</th>`).join('')}<th rowspan="2"></th></tr>
  <tr>${IC2.filter(c=>c.g).map(c=>`<th class="${GRP[c.g][1]}">${tfh('pagos',c.k,c.h,c.ht)}</th>`).join('')}</tr>
  <tr class="fr">${IC2.map(c=>`<th${c.g?` class="${GRP[c.g][1]}"`:''}>${tfi('pagos',c.k,c.ht||c.h)}</th>`).join('')}<th>${tfb('pagos')}</th></tr></thead><tbody id="ibody">${irows(L)}</tbody></table></div></div>`}
@@ -1580,7 +1599,7 @@ const GUIA=[
  {ic:'clientes',t:'Usuarios',d:'Tus clientes y sus datos de contacto.',p:['Busca por nombre, documento o WhatsApp.','Las pestañas de arriba muestran informes: activos, por plataforma y antigüedad.','Importa muchos usuarios a la vez desde un archivo CSV.']},
  {ic:'cuentas',t:'Cuentas',d:'Las cuentas de cada plataforma y sus perfiles.',demo:'<span class="ptag" style="background:#fde8e9;color:#7a0a10;border-color:#f6b8bc"><b>N101</b></span> <span class="ptag" style="background:#e7ecfb;color:#0a2273;border-color:#b5c3f1"><b>D104</b></span>',p:['El ID de la cuenta lleva el color de su plataforma.','La pestaña Correos separa las cuentas de Gmail.','El plan de la cuenta define cuántos perfiles tiene.','El buscador de la barra de arriba busca cuentas desde cualquier módulo. En Gastos, Suscripciones e Ingresos no aparece: ahí usas el buscador que está junto a "Añadir".']},
  {ic:'suscripciones',t:'Suscripciones',d:'Qué cliente usa qué cuenta, su plan y su estado.',demo:'<span class="pill sle ok">A</span> Activa · <span class="pill sle warn">C</span> Por cancelar · <span class="pill sle mu">G</span> Gratis · <span class="pill sle mu">P</span> Pausada · <span class="pill sle bad">X</span> Cancelada',p:['El estado se muestra con una letra; pasa el mouse para ver el nombre.','Cada suscripción puede tener su propia versión del plan (de la misma plataforma).','Arriba, en una sola fila: título, "+ Añadir suscripción", el buscador, Tareas y Editar vista.','Las columnas van en grupos de color: Cliente (ámbar, con las Notas), Perfil (verde), Cuenta (gris: Email, 🔑 la contraseña y 🗝️ Datos de acceso, que copia el mensaje con correo, contraseña y perfil listo para enviar), Renovación (lila: Día, Precio y Mora: el día de pago, el precio y los días en mora) y Regla (azul).','Los datos de la regla están agrupados en azul al final: N (nombre), A (asuntos), @ (un botón que copia el email principal del usuario, tomado de Usuarios; pasa el mouse para verlo) y ✓ (estado). N, A y @ son botones: un clic copia el dato para pegarlo. En ✓ marca la casilla cuando la regla quede creada: se pone verde; si la suscripción está activa y falta marcarla, la celda se ve roja tenue.','Se calculan solos: Precio (el PVP Mes del plan, en Configuración → Planes), Día de pago (hasta cuándo cubre su último ingreso), Días en mora y Fecha de inicio (el día en que se crea).']},
- {ic:'pagos',t:'Ingresos',d:'Lo que te pagan los clientes.',p:['Pulsa "+ Añadir ingreso": al guardarlo, el próximo cobro de la suscripción se mueve solo.','Funciona como Suscripciones: buscador, filtros bajo cada título, Editar vista y el lápiz para corregir.','Grupos: Cliente (ámbar) y Suscripción (gris: la cuenta y el plan). Arriba ves el total de lo que estás filtrando.','Elige en qué cuenta de recaudo entró el dinero.']},
+ {ic:'pagos',t:'Ingresos',d:'Lo que te pagan los clientes.',p:['Pulsa "+ Añadir ingreso": se abre una fila nueva arriba de la tabla (sin ventana emergente). Llénala en orden: documento del cliente, fecha del comprobante, valor, cuenta de destino y suscripción; luego "Guardar" o Enter.','Al elegir el documento, la columna ID lista solo las suscripciones de ese cliente con su próximo pago; si tiene una sola activa, queda elegida.','Al guardar, el próximo cobro de la suscripción se mueve solo.','Funciona como Suscripciones: buscador, filtros bajo cada título, Editar vista y el lápiz para corregir. Arriba ves el total de lo que estás filtrando.']},
  {ic:'gastos',t:'Gastos',d:'Lo que pagas por las cuentas.',demo:'<span class="pill mu">Borrador</span> → <button type="button" class="grb" tabindex="-1">Confirmar gasto</button> → <span class="pill ok">Registrado</span> 🔒',p:['Pulsa "+ Añadir gasto": se abre una fila arriba y se guarda sola como borrador.','Cuando esté completo pulsa "Confirmar gasto" (o Enter).','Un gasto registrado ya no se puede editar ni eliminar.','Para corregir una fila (un gasto en borrador o una suscripción) pulsa el lápiz al final de la fila.','La pestaña "Cuentas por pagar ahora" te dice qué renovar.']},
  {ic:'deudas',t:'Deudas y Retiros',d:'Lo que te deben, lo que debes y lo que retiras.',p:['Funcionan como Suscripciones: fila compacta arriba, buscador, filtros (con casillas), Editar vista, el lápiz para corregir y el total de lo que filtras.','Marca los abonos a medida que te pagan.','Los retiros restan de tu dinero disponible en el Resumen.']},
  {ic:'horas',t:'Horas trabajadas',d:'Horas de tu equipo y pago por quincena.',p:['Haz clic en un día del calendario para anotar las horas.','El pago de cada quincena se calcula con el valor por hora.']},
