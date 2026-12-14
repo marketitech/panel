@@ -371,15 +371,17 @@ const IC={resumen:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y
  tareas:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
  salir:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'};
 const ico=k=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]||''}</svg>`;
-function nav(){msync();$('#nav').innerHTML='<div class="logo brand">Aplicación</div>'+Object.entries(tabs).map(([k,t])=>{const b=`<button class="${k===cur&&!CFG?'on':''}" onclick="go('${k}')">${ico(k)}<span>${t}</span></button>`;
-  return MCFG[k]?`<div class="nvr${k===cur?' cur':''}">${b}<button class="ncfg${k===cur&&CFG?' on':''}" onclick="go('${k}',true)" title="Configuración de ${t.toLowerCase()}" aria-label="Configuración de ${t.toLowerCase()}">${ico('config')}</button></div>`:b}).join('')+`<button class="g" onclick="salir()">${ico('salir')}<span>Cerrar sesión</span></button>`}
+function nav(){msync();$('#nav').innerHTML='<div class="logo brand">Aplicación</div>'+Object.entries(tabs).map(([k,t])=>`<button class="${(k==='config'?cur==='config'||CFG:k===cur&&!CFG)?'on':''}" onclick="go('${k}')">${ico(k)}<span>${t}</span></button>`).join('')+`<button class="g" onclick="salir()">${ico('salir')}<span>Cerrar sesión</span></button>`}
 const FOC={clientes:"#main input.tfi[aria-label='Filtrar Documento']",cuentas:"#main table.cta input.tfi[aria-label='Filtrar ID']",gastos:"#main table.gsh input.tfi[aria-label='Filtrar Cuenta']"};
 function go(k,c=false,ct=false){cur=k;CFG=c;CT=ct;nav();view();const i=FOC[k]&&$(FOC[k]);if(i)i.focus({preventScroll:true})}
 // Enlace de cada módulo: la dirección termina en #/nombre-del-módulo (por ejemplo #/cuentas), así se puede recargar, guardar o compartir
 const MSLUG={clientes:'usuarios',pagos:'ingresos',horas:'horas-trabajadas',config:'configuracion'},mslug=k=>MSLUG[k]||k,
- mroute=()=>{const[h,c]=decodeURIComponent(location.hash.replace(/^#\/?/,'')).toLowerCase().split('/'),k=Object.keys(tabs).find(k=>mslug(k)===h);return k?{k,c:c==='configuracion'&&!!MCFG[k],ct:k==='cuentas'&&c==='correos'}:null},
+ mroute=()=>{const[h,c]=decodeURIComponent(location.hash.replace(/^#\/?/,'')).toLowerCase().split('/');
+  // Configuración: #/configuracion (equipo) o #/configuracion/<módulo>; también se aceptan los enlaces viejos #/<módulo>/configuracion
+  if(h==='configuracion'&&c){const m=Object.keys(MCFG).find(x=>mslug(x)===c);if(m)return{k:m,c:true,ct:false}}
+  const k=Object.keys(tabs).find(k=>mslug(k)===h);return k?{k,c:c==='configuracion'&&!!MCFG[k],ct:k==='cuentas'&&c==='correos'}:null},
  mhash=()=>(mroute()||{}).k||null;
-function msync(){if(CFG&&!MCFG[cur])CFG=0;if(cur!=='cuentas'||CFG)CT=false;const h='#/'+mslug(cur)+(CFG?'/configuracion':CT?'/correos':'');if(location.hash!==h)history[mhash()?'pushState':'replaceState'](null,'',h);document.title=(tabs[cur]||'Gestión')+(CFG?' · Configuración':CT?' · Correos':'')+' · Marketitech'}
+function msync(){if(CFG&&!MCFG[cur])CFG=0;if(cur!=='cuentas'||CFG)CT=false;const h=CFG?'#/configuracion/'+mslug(cur):'#/'+mslug(cur)+(CT?'/correos':'');if(location.hash!==h)history[mhash()?'pushState':'replaceState'](null,'',h);document.title=(CFG?'Configuración · '+tabs[cur]:(tabs[cur]||'Gestión')+(CT?' · Correos':''))+' · Marketitech'}
 function mpop(){const R=mroute();if(R&&(R.k!==cur||R.c!==!!CFG||R.ct!==!!CT)&&!$('#app').hidden)go(R.k,R.c,R.ct)}
 addEventListener('popstate',mpop);addEventListener('hashchange',mpop);
 
@@ -817,7 +819,7 @@ function hpage(){
  const q1=e?hquinc(e.id,HM,1,mid):{horas:0,pago:0},q2=e?hquinc(e.id,HM,mid+1,dn):{horas:0,pago:0};
  return `<div class="top"><h2>Horas trabajadas${inf(we?'Haz clic en un día para reportar las horas laboradas. El pago se calcula por quincena: del 1 al 14 y del 15 al último día del mes.':'Tu rol es de solo lectura.')}</h2>${isAdmin()||we?`<button class="g" onclick="go('horas',true)">Empleados y valor por hora</button>`:''}</div>
  ${we&&HN?`<form id="hnf" class="hnf" onsubmit="hadd(event)"><label>Nombre del empleado<input name="nombre" required maxlength="80" autocomplete="off"></label><label>Valor por hora<input name="valor_hora" type="number" min="0" step="100" value="8400" required></label><button>Guardar</button><button type="button" class="g" onclick="HN=0;view()">Cancelar</button></form>`:''}
- <div class="fc" style="margin-bottom:16px">${emps.map(x=>`<button class="ch${x.id===HE?' on':''}" onclick="HE='${x.id}';view()">${esc(x.nombre)}</button>`).join('')||`<span class="mu">Aún no hay empleados activos. Agrégalos en <a href="#/horas-trabajadas/configuracion">Empleados y valor por hora</a>.</span>`}</div>
+ <div class="fc" style="margin-bottom:16px">${emps.map(x=>`<button class="ch${x.id===HE?' on':''}" onclick="HE='${x.id}';view()">${esc(x.nombre)}</button>`).join('')||`<span class="mu">Aún no hay empleados activos. Agrégalos en <a href="#/configuracion/horas-trabajadas">Empleados y valor por hora</a>.</span>`}</div>
  ${e?`<div class="hhead"><div class="hmn"><button class="g" onclick="hshift(-1)">‹</button><h3>${hlbl(HM)}</h3><button class="g" onclick="hshift(1)">›</button></div>
  <span class="hv2">Valor por hora <b>${money(e.valor_hora)}</b></span></div>
  ${hcal(e.id,we)}
@@ -878,7 +880,9 @@ const MCFG={
  pagos:{d:'Cuentas de recaudo: donde pagan los clientes. Se eligen al registrar un ingreso.',h:()=>tbl('cuentas_recaudo')},
  horas:{d:'Empleados y su valor por hora. Los inactivos no aparecen en Horas trabajadas, pero se conservan sus horas.',h:()=>tbl('empleados')},
  gastos:{d:'Medios de pago e importación de gastos.',h:()=>(canEdit()?`<div class="pn3" style="margin-bottom:28px"><h4>Importar gastos desde un archivo</h4><p class="mu" style="margin:0 0 10px">Sube un archivo de Excel guardado como CSV con: ID de cuenta, Monto, Fecha de pago, Cubre desde, Días y Medio de pago.</p><button onclick="imp('gastos')">Importar gastos</button> <button class="g" onclick="gfmt()">Descargar formato</button></div>`:'')+tbl('medios_pago')}};
-const tbar=()=>{$('#tabs').innerHTML=cur==='clientes'&&!CFG?UTABS.map(([k,t])=>`<button class="${k===UT?'on':''}" onclick="UT='${k}';view()">${t}</button>`).join(''):
+// Pestañas del módulo Configuración: Equipo y los ajustes de cada módulo
+const CTABS=()=>[['config','Equipo'],...Object.keys(MCFG).map(k=>[k,tabs[k]])];
+const tbar=()=>{$('#tabs').innerHTML=cur==='config'||CFG?CTABS().map(([k,t])=>`<button class="${(k==='config'?cur==='config':CFG&&cur===k)?'on':''}" onclick="go('${k}',${k!=='config'})">${t}</button>`).join(''):cur==='clientes'&&!CFG?UTABS.map(([k,t])=>`<button class="${k===UT?'on':''}" onclick="UT='${k}';view()">${t}</button>`).join(''):
  cur==='cuentas'&&!CFG?`<button class="${CT?'':'on'}" onclick="go('cuentas')">Cuentas</button><button class="${CT?'on':''}" onclick="go('cuentas',false,true)">Correos</button>`:''};
 // Estado de un usuario: activo si tiene alguna suscripción activa o por cancelar; si no, inactivo
 let ACT=new Set();const cest=c=>ACT.has(c.id)?'activo':'inactivo';
@@ -889,9 +893,9 @@ function view(){const q='#main .sheetw,#main .tw',k=cur+'|'+(cur==='gastos'?GT:c
 const sup=()=>document.querySelectorAll('#main .sheetw').forEach(e=>e.scrollTop=0);   // sube la tabla para ver la fila nueva
 function view0(){
  ACT=new Set(D.suscripciones.filter(s=>['activa','por cancelar'].includes(s.estado)).map(s=>s.cliente_id));CBO.length=0;tbar();tbadge();$('#main').className=!CFG&&['cuentas','config','gastos','clientes'].includes(cur)?'wide':'';
- if(CFG&&MCFG[cur])return $('#main').innerHTML=`<h2>Configuración de ${tabs[cur].toLowerCase()}</h2><p class="mu" style="margin:4px 0 24px">${MCFG[cur].d}</p>`+MCFG[cur].h();
+ if(CFG&&MCFG[cur])return $('#main').innerHTML=`<h2>Configuración · ${tabs[cur]}</h2><p class="mu" style="margin:4px 0 24px">${MCFG[cur].d}</p>`+MCFG[cur].h();
  if(cur==='resumen')return $('#main').innerHTML=resumen();
- if(cur==='config')return $('#main').innerHTML=`<h2>Configuración general</h2><p class="mu" style="margin:4px 0 24px">Aquí está el equipo. Los ajustes de cada módulo se abren con el engranaje que aparece junto al módulo en el menú de la izquierda: ${Object.keys(MCFG).map(k=>`<a href="#/${mslug(k)}/configuracion">${tabs[k]}</a>`).join(', ')}.</p>`+eqpage();
+ if(cur==='config')return $('#main').innerHTML=eqpage();
  if(cur==='clientes'&&UT!=='lista')return $('#main').innerHTML=informe(UT);
  if(cur==='horas')return $('#main').innerHTML=hpage();
  const m=M[cur];
