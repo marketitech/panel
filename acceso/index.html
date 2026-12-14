@@ -445,7 +445,7 @@ function nav(){msync();$('#app').classList.toggle('navc',NAVC);$('#nav').innerHT
 const FOC={clientes:"#main input.tfi[aria-label='Filtrar Documento']",suscripciones:"#sres input.tfi[aria-label='Filtrar Documento']",pagos:"#ires input.tfi[aria-label='Filtrar Documento del cliente']",deudas:".xres input.tfi[aria-label='Filtrar Documento']",cancelaciones:".xres input.tfi[aria-label='Filtrar Documento']",cuentas:"#main table.cta input.tfi[aria-label='Filtrar ID']",gastos:"#main table.gsh input.tfi[aria-label='Filtrar Cuenta']"};
 // Atajo desde Suscripciones: abre Cuentas filtrado por esa cuenta
 function gocta(id){const a=D.cuentas.find(x=>x.id===id);if(!a)return;TF.cuentas={f:{codigo:'\u0001'+JSON.stringify([cid(a)])},c:null,d:1};Q='';go('cuentas',false,escorreo(a))}
-function go(k,c=false,ct=false,ci=false){cur=k;CFG=c;CT=ct;CIN=!ct&&ci||false;nav();view();const i=FOC[k]&&$(FOC[k]);if(i)i.focus({preventScroll:true})}
+function go(k,c=false,ct=false,ci=false){if(k==='portal')PCL=null;cur=k;CFG=c;CT=ct;CIN=!ct&&ci||false;nav();view();const i=FOC[k]&&$(FOC[k]);if(i)i.focus({preventScroll:true})}
 // Enlace de cada módulo: la dirección termina en #/nombre-del-módulo (por ejemplo #/cuentas), así se puede recargar, guardar o compartir
 const MSLUG={resumen:'panel',clientes:'usuarios',pagos:'ingresos',horas:'horas-trabajadas',config:'configuracion'},mslug=k=>MSLUG[k]||k,
  mroute=()=>{const[h,c]=decodeURIComponent(location.hash.replace(/^#\/?/,'')).toLowerCase().split('/');
@@ -2001,7 +2001,7 @@ function pcfg(){if(!PCL){pload();return '<p class="mu"><span class="spn" style="
  const A=portact(),by=new Map(PCL.map(x=>[x.cliente_id,x])),con=A.filter(c=>by.has(c.id)),pend=A.filter(c=>!by.has(c.id)&&pusr(c.documento)),
   camb=PCL.filter(x=>!x.debe_cambiar).length,ad=isAdmin(),P=D.plataformas.filter(p=>p.tipo!=='correo').sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')),
   q=PCQ.trim().toLowerCase(),L=[...A,...D.clientes.filter(c=>by.has(c.id)&&!A.includes(c))].filter(c=>!q||[c.nombre,c.documento].some(v=>String(v||'').toLowerCase().includes(q))).sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre),'es'));
- const ult=x=>x&&x.ultimo_ingreso?fdate(x.ultimo_ingreso.slice(0,10)):'—';
+ const ult=x=>{if(!x||!x.ultimo_ingreso)return '—';const d=new Date(x.ultimo_ingreso);return fdate(d.toLocaleDateString('en-CA'))+' '+d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})};
  return `<div class="pn3" style="margin-bottom:20px"><h4>Resumen</h4><div style="display:flex;gap:28px;flex-wrap:wrap;font-size:14px">
   <span><b style="font-size:20px">${A.length}</b><br><span class="mu">Clientes con suscripción activa</span></span>
   <span><b style="font-size:20px">${con.length}</b><br><span class="mu">Con acceso al portal</span></span>

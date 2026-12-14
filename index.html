@@ -120,7 +120,7 @@ $('#f-login').onsubmit=async e=>{e.preventDefault();fallo('e-login','');
  const{error}=await db.auth.signInWithPassword({email:u+'@'+DOMINIO,password:p});
  b.disabled=false;b.textContent='Ingresar';
  if(error)return fallo('e-login',/rate|many/i.test(error.message)?'Hiciste demasiados intentos. Espera unos minutos y vuelve a intentarlo.':'El documento o la contraseña no coinciden. Revisa e inténtalo de nuevo.');
- CED=u;PW0=p;db.rpc('portal_ingreso');iniciar()};
+ CED=u;PW0=p;await db.rpc('portal_ingreso');iniciar()};   // con await: si no, la fecha de último ingreso no se guarda
 
 function cambiar(primera){
  $('#t-clave').textContent=primera?'Crea tu contraseña':'Cambiar contraseña';
