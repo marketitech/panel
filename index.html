@@ -29,7 +29,7 @@ nav .logo{width:150px;margin:0 10px 26px}
 nav button{background:none;color:var(--mu);text-align:left;font-weight:600;padding:10px 12px}
 nav button:hover{background:var(--bg);color:var(--tx)}
 nav button.on{background:var(--soft);color:var(--tx);font-weight:700;box-shadow:inset 4px 0 var(--ac)}
-nav button.g{margin-top:auto;text-align:center;border:1px solid var(--bd);background:var(--sf);color:var(--tx)}
+#svs{margin-top:auto;padding:0 4px 8px}.svs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;font-weight:600;padding:8px 10px;border-radius:8px;line-height:1.3}.svs small{font-weight:500;opacity:.8;flex-basis:100%;margin-top:-6px}.svs br{display:none}.svs.ok{color:#11643f;background:#e3f5ec}.svs.ing{color:#7a5200;background:#fff1c9}.svs.off,.svs.bad{color:#a12a2f;background:#fde4e4}.spn{width:11px;height:11px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spn .8s linear infinite}@keyframes spn{to{transform:rotate(360deg)}}nav button.g{text-align:center;border:1px solid var(--bd);background:var(--sf);color:var(--tx)}
 main{padding:36px 40px;max-width:1040px;width:100%}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
 .tw{overflow-x:auto;background:var(--sf);border:1px solid var(--bd);border-radius:16px}
@@ -294,7 +294,25 @@ h2 [id^=tc_]{font-size:15px;font-weight:600}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
 <script>
 const SUPABASE_URL='https://ejbvqateictyfycefjtc.supabase.co', SUPABASE_KEY='sb_publishable_lcFoyeo5pAL4sCb-x5OvUQ_IYSSCjMJ', MONEDA='COP';
-const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+// Guardado seguro: cada cambio que se envía a la base pasa por aquí. Si se cae internet, el cambio queda pendiente
+// y se reintenta solo cuando vuelve la conexión (mientras la pestaña siga abierta). La barra lateral muestra el estado.
+const SVS={n:0,off:0,t:null,err:0};
+const svsh=()=>SVS.off?`<div class="svs off" title="Los cambios se guardarán solos cuando vuelva internet. No cierres esta pestaña.">⚠ Sin conexión${SVS.off?`<br><small>${SVS.off} ${SVS.off===1?'cambio pendiente':'cambios pendientes'}</small>`:''}</div>`
+ :!navigator.onLine?'<div class="svs off" title="Puedes seguir viendo los datos; los cambios se guardarán al volver internet.">⚠ Sin conexión</div>'
+ :SVS.n?'<div class="svs ing"><span class="spn"></span>Guardando…</div>'
+ :SVS.err?'<div class="svs bad" title="El último cambio no se pudo guardar. Revisa el aviso que apareció.">⚠ No se guardó el último cambio</div>'
+ :`<div class="svs ok" title="Todos los cambios están guardados en la nube">✓ Todo guardado${SVS.t?`<br><small>${SVS.t.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})}</small>`:''}</div>`;
+const svsr=()=>{const e=document.getElementById('svs');if(e)e.innerHTML=svsh()};
+const ofline=e=>e instanceof TypeError||/fetch|network|load failed/i.test(String(e&&e.message||''));
+const esperaRed=()=>new Promise(r=>{const t=setInterval(()=>{if(navigator.onLine){clearInterval(t);r()}},3000);addEventListener('online',()=>{clearInterval(t);r()},{once:true})});
+async function sfetch(u,o={}){const w=o.method&&o.method!=='GET'&&o.method!=='HEAD'&&!/\/auth\//.test(String(u));if(!w)return fetch(u,o);
+ SVS.n++;svsr();let pend=0;
+ try{for(;;){try{const r=await fetch(u,o);if(pend){SVS.off--;pend=0}SVS.err=r.ok?0:1;if(r.ok)SVS.t=new Date();return r}
+   catch(e){if(!ofline(e))throw e;if(!pend){pend=1;SVS.off++}svsr();await esperaRed();await new Promise(r=>setTimeout(r,800))}}}
+ finally{if(pend)SVS.off--;SVS.n--;svsr()}}
+addEventListener('online',svsr);addEventListener('offline',svsr);
+addEventListener('beforeunload',e=>{if(SVS.n||SVS.off){e.preventDefault();e.returnValue=''}});
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{global:{fetch:sfetch}});
 
 // Campo: [columna, etiqueta, tipo, obligatorio]. tipo: text|email|number|date | [opciones] | '@tabla.columna' (referencia)
 const M={
@@ -373,7 +391,7 @@ const IC={resumen:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y
  tareas:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
  salir:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'};
 const ico=k=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]||''}</svg>`;
-function nav(){msync();$('#nav').innerHTML='<div class="logo brand">Aplicación</div>'+Object.entries(tabs).map(([k,t])=>`<button class="${(k==='config'?cur==='config'||CFG:k===cur&&!CFG)?'on':''}" onclick="go('${k}')">${ico(k)}<span>${t}</span></button>`).join('')+`<button class="g" onclick="salir()">${ico('salir')}<span>Cerrar sesión</span></button>`}
+function nav(){msync();$('#nav').innerHTML='<div class="logo brand">Aplicación</div>'+Object.entries(tabs).map(([k,t])=>`<button class="${(k==='config'?cur==='config'||CFG:k===cur&&!CFG)?'on':''}" onclick="go('${k}')">${ico(k)}<span>${t}</span></button>`).join('')+`<div id="svs" aria-live="polite">${svsh()}</div><button class="g" onclick="salir()">${ico('salir')}<span>Cerrar sesión</span></button>`}
 const FOC={clientes:"#main input.tfi[aria-label='Filtrar Documento']",cuentas:"#main table.cta input.tfi[aria-label='Filtrar ID']",gastos:"#main table.gsh input.tfi[aria-label='Filtrar Cuenta']"};
 function go(k,c=false,ct=false){cur=k;CFG=c;CT=ct;nav();view();const i=FOC[k]&&$(FOC[k]);if(i)i.focus({preventScroll:true})}
 // Enlace de cada módulo: la dirección termina en #/nombre-del-módulo (por ejemplo #/cuentas), así se puede recargar, guardar o compartir
