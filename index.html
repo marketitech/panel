@@ -1300,7 +1300,7 @@ const IC2=[
  {k:'plan',g:'s',h:'Plan',w:120,t:p=>SU(p).id?planof(SU(p)):'',r:p=>SU(p).id?esc(planof(SU(p)))||'—':'—'},
  {k:'nombre',g:'u',h:'Nombre',w:170,t:p=>CL(p).nombre||'',r:p=>esc(CL(p).nombre)||'—',e:p=>CL(p).id?['clientes',p.cliente_id,'nombre']:null},
  {k:'wa',g:'u',h:'WhatsApp',w:120,t:p=>CL(p).whatsapp||'',r:p=>{const w=CL(p).whatsapp;return w?`<span title="Doble clic para copiar">${esc(w)}</span>`:'—'},e:p=>CL(p).id?['clientes',p.cliente_id,'whatsapp']:null},
- {k:'nota',h:'Nota',w:200,t:p=>p.nota||'',r:p=>esc(p.nota)||'—',e:p=>['pagos',p.id,'nota']}];
+ {k:'nota',h:'Nota',w:200,t:p=>p.nota||'',r:p=>esc(p.nota||''),e:p=>['pagos',p.id,'nota']}];
 const ICOL=Object.fromEntries(IC2.map(c=>[c.k,{t:c.t,n:c.n}]));
 let IQ='';
 const ilist=()=>{const w=nrm(IQ).split(/\s+/).filter(Boolean),fc=NI.k==='pagos'&&NI.v.cliente_id;return tfa('pagos',D.pagos.filter(p=>{if(fc&&p.cliente_id!==fc)return false;if(!w.length)return true;const h=nrm(IC2.map(c=>c.t(p)).join(' '));return w.every(x=>h.includes(x))}),ICOL)};
