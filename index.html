@@ -999,7 +999,7 @@ function srows(L){const we=canEdit(),E=(t,id,f)=>we?`data-e="${t}|${id}|${f}"`:'
  return L.map(s=>{const c=CL(s),w=c.whatsapp;return `<tr><td ${E('suscripciones',s.id,'cuenta_id')}>${CA(s).id?ctag(CA(s)):'—'}</td><td>${esc(planof(s))||'—'}</td>
  <td ${E('suscripciones',s.id,'estado')}><span class="pill sle ${BG[s.estado]||'mu'}" title="${esc(scap(s.estado))}">${SLET[s.estado]||'?'}</span></td>
  <td ${E('clientes',s.cliente_id,'documento')}>${esc(c.documento)||'—'}</td><td ${E('clientes',s.cliente_id,'nombre')}>${esc(c.nombre)||'—'}</td>
- <td ${E('clientes',s.cliente_id,'whatsapp')}>${w?`${esc(w)}<button class="cp" data-t="${esc(w)}" onclick="cp(this)">Copiar</button>`:'—'}</td>
+ <td ${E('clientes',s.cliente_id,'whatsapp')}>${w?`<span title="Doble clic para copiar">${esc(w)}</span>`:'—'}</td>
  <td class="a">${we?`<button class="g" onclick="edit('${s.id}','suscripciones')">Editar</button><button class="g d" onclick="del('${s.id}','suscripciones')">✕</button>`:''}</td></tr>`}).join('')
  ||`<tr><td colspan="7" class="mu">${D.suscripciones.length?'Ninguna suscripción coincide con la búsqueda o los filtros.':'Aún no hay suscripciones.'+(we?' Usa "Añadir suscripción" para crear la primera.':'')}</td></tr>`}
 const scnt=L=>`${L.length<D.suscripciones.length?`${L.length} de `:''}${D.suscripciones.length} ${D.suscripciones.length===1?'suscripción':'suscripciones'}`;
