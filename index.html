@@ -290,6 +290,8 @@ h2 [id^=tc_]{font-size:15px;font-weight:600}
 .pfm{display:flex;flex-direction:column;gap:8px;margin:0 0 14px;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)}.pfm input,.pfm textarea,.pfm select{margin:0;width:100%;box-sizing:border-box}.pfm .row{display:flex;gap:8px;justify-content:flex-end;align-items:center}.pfr{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pfr label{font-size:12px;color:var(--mu);margin:0}.pck{display:flex;align-items:center;gap:6px;margin:0 auto 0 0;font-size:13px}.pck input{width:auto!important}
 .phr{border-top:1px solid var(--bd);padding-top:18px}.phh{margin:0;font-size:17px}
 @media(max-width:900px){.pk{grid-template-columns:1fr 1fr}.pg2{grid-template-columns:1fr}}
+.cbnu{color:var(--ac);font-weight:600;border-top:1px solid var(--bd)}
+.pen2 li{display:flex;justify-content:space-between;align-items:center;padding:8px 12px}.pen2 button{padding:5px 12px;font-size:13px;margin:0}.ok2{color:#15803d;font-weight:600;font-size:13px}.hcal .hen{display:block;font-size:11px;color:#15803d;margin-top:2px}
 </style></head>
 <body>
 <div id="auth" class="auth"><form id="login">
@@ -501,9 +503,13 @@ function cb(k,opts,v,x,q){const id=CBO.push(opts)-1,c=v!==''&&v!=null?opts.find(
  return `<span class="cb"><input type="hidden" name="${k}" value="${esc(v)}" ${x}><input class="cbi" type="text" placeholder="Buscar…" value="${esc(c?c[1]:'')}" ${q?'required':''} autocomplete="off" data-o="${id}" onfocus="cbo(this)" oninput="this.dataset.t=1;cbf(this)" onkeydown="cbk(event,this)" onblur="cbx(this)"><div class="cbp" hidden onmousedown="event.preventDefault()"></div></span>`}
 function cbo(i){i.dataset.t='';i.select();cbf(i,1)}
 function cbf(i,all){const p=i.nextElementSibling,t=all?'':nrm(i.value),L=CBO[i.dataset.o].filter(x=>!t||nrm(x[1]).includes(t)).slice(0,40);
- p.innerHTML=L.map((x,n)=>`<div class="cbo${n?'':' hl'}" data-v="${esc(x[0])}" onmousedown="cbs(event,this)">${esc(x[1])}</div>`).join('')||'<div class="mu cbn">Sin resultados</div>';
+ const nu=!L.length&&i.value.trim()&&i.closest('#ibody tr.ni')&&i.previousElementSibling.name==='cliente_id';
+ p.innerHTML=L.map((x,n)=>`<div class="cbo${n?'':' hl'}" data-v="${esc(x[0])}" onmousedown="cbs(event,this)">${esc(x[1])}</div>`).join('')||(nu?`<div class="mu cbn">Ningún cliente con ese documento.</div><div class="cbo hl cbnu" onmousedown="event.preventDefault();inuevo(this)">+ Registrar usuario «${esc(i.value.trim())}»</div>`:'<div class="mu cbn">Sin resultados</div>');
  const r=i.getBoundingClientRect();p.style.left=r.left+'px';p.style.top=(r.bottom+2)+'px';p.style.minWidth=Math.max(r.width,220)+'px';p.hidden=false}
-function cbs(e,o){e.preventDefault();const p=o.parentNode,i=p.previousElementSibling,h=i.previousElementSibling;
+// Ingresos: el documento buscado no existe → abre la ventana para registrar el usuario (con el documento ya escrito) y al guardarlo queda elegido en la fila
+let NCLI=null;
+function inuevo(o){const i=o.parentNode.previousElementSibling,v=i.value.trim();o.parentNode.hidden=true;NCLI={doc:/\d/.test(v)?v:'',nom:/\d/.test(v)?'':v};edit(null,'clientes',/\d/.test(v)?{documento:v}:{nombre:v})}
+function cbs(e,o){if(o.classList.contains('cbnu'))return;e.preventDefault();const p=o.parentNode,i=p.previousElementSibling,h=i.previousElementSibling;
  h.value=o.dataset.v;i.value=o.dataset.v===''?'':o.textContent;p.hidden=true;h.dispatchEvent(new Event('change',{bubbles:true}));i.blur()}
 function cbx(i){const p=i.nextElementSibling,h=i.previousElementSibling;p.hidden=true;
  if(i.value.trim()===''&&!i.required&&h.value!==''){h.value='';h.dispatchEvent(new Event('change',{bubbles:true}));return}
@@ -869,9 +875,9 @@ const hdays=k=>{const[y,m]=k.split('-').map(Number);return new Date(y,m,0).getDa
 const hreg=(emp,f)=>D.horas_trabajadas.find(h=>h.empleado_id===emp&&h.fecha===f);
 const hshift=n=>{const d=hmon(HM);d.setMonth(d.getMonth()+n);HM=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;view()};
 function hquinc(emp,k,desde,hasta){const L=D.horas_trabajadas.filter(h=>h.empleado_id===emp&&h.fecha>=`${k}-${String(desde).padStart(2,'0')}`&&h.fecha<=`${k}-${String(hasta).padStart(2,'0')}`);
- const hs=sum(L,h=>h.horas),e=D.empleados.find(x=>x.id===emp);return{horas:hs,dias:L.length,pago:hs*(e?+e.valor_hora:0)}}
+ const hs=sum(L,h=>h.horas),e=D.empleados.find(x=>x.id===emp);return{horas:hs,dias:L.filter(h=>+h.horas>0).length,pago:hs*(e?+e.valor_hora:0)}}
 async function hset(emp,f,v){if(!canEdit())return;v=v===''?null:+v;
- if(v==null){const r=hreg(emp,f);if(r){await db.from('horas_trabajadas').delete().eq('id',r.id);D.horas_trabajadas=D.horas_trabajadas.filter(x=>x.id!==r.id)}return}
+ if(v==null){const r=hreg(emp,f);if(r&&r.entrada){v=0}else{if(r){await db.from('horas_trabajadas').delete().eq('id',r.id);D.horas_trabajadas=D.horas_trabajadas.filter(x=>x.id!==r.id)}return}}
  if(isNaN(v)||v<0||v>24)return toast('Escribe horas entre 0 y 24');
  const r=hreg(emp,f),{data,error}=r?await db.from('horas_trabajadas').update({horas:v}).eq('id',r.id).select().single():await db.from('horas_trabajadas').insert({empleado_id:emp,fecha:f,horas:v}).select().single();
  if(error)return toast(emsg(error));
@@ -893,7 +899,7 @@ async function hadd(e){e.preventDefault();const f=new FormData(e.target),nombre=
 function hcal(emp,we){const dn=hdays(HM),[y,m]=HM.split('-').map(Number),first=(new Date(y,m-1,1).getDay()+6)%7,t=today();
  let cells='';for(let i=0;i<first;i++)cells+='<td class="hx"></td>';
  for(let d=1;d<=dn;d++){const f=`${HM}-${String(d).padStart(2,'0')}`,fut=f>t,r=hreg(emp,f);
-  cells+=`<td class="${fut?'hf':we?'hc':''}" ${fut||!we?'':`onclick="hcell(this,'${emp}','${f}')"`}><span class="hn">${d}</span>${r?`<b>${r.horas}h</b>`:''}</td>`;
+  cells+=`<td class="${fut?'hf':we?'hc':''}" ${fut||!we?'':`onclick="hcell(this,'${emp}','${f}')"`}><span class="hn">${d}</span>${r&&+r.horas>0?`<b>${r.horas}h</b>`:''}${r&&r.entrada?`<small class="hen">Entró ${hora(r.entrada)}</small>`:''}</td>`;
   if((first+d)%7===0)cells+='</tr><tr>'}
  return `<table class="hcal"><thead><tr>${['L','M','X','J','V','S','D'].map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody><tr>${cells}</tr></tbody></table>`}
 function hpage(){
@@ -992,10 +998,10 @@ function view0(){
  document.querySelectorAll('.qf form').forEach(pf);if(cur==='gastos'&&GN&&$('#gnw'))gchg($('#gnw'));
  document.documentElement.style.setProperty('--tbh',$('.tb').offsetHeight+'px');
 }
-function edit(id,tk=cur){
+function edit(id,tk=cur,pre){
  if(!canEdit())return toast('Tu rol es de solo lectura: no puedes editar.');
  if(tk==='equipo'&&!isAdmin())return toast('Solo un administrador puede gestionar el equipo.');
- ek=tk;eid=id||null;const m=M[tk],r=id?D[tk].find(x=>x.id===id):{};if(tk==='pagos')CTLR=r;
+ ek=tk;eid=id||null;if(tk!=='clientes'||id)NCLI=null;const m=M[tk],r=id?D[tk].find(x=>x.id===id):(pre||{});if(tk==='pagos')CTLR=r;
  $('#frm').innerHTML=`<h3>${id?'Editar':'Agregar'}: ${m.t.toLowerCase()}</h3>`+m.f.filter(ed).map(f=>`<label>${f[1]}${ctl(f,r[f[0]]??({fecha:today(),fecha_creacion:today(),inicio:today(),duracion:1}[f[0]]??''))}</label>`).join('')
   +(tk==='gastos'?'<p class="fin mu"></p>':'')+'<div class="row"><button type="button" class="g" onclick="$(\'#dlg\').close()">Cancelar</button><button>Guardar</button></div>';
  CTLR=null;$('#frm').oninput=tk==='gastos'?()=>pf($('#frm')):null;$('#frm').onchange=tk==='gastos'?()=>pf($('#frm')):tk==='pagos'?isus:null;pf($('#frm'));$('#dlg').showModal();
@@ -1009,7 +1015,10 @@ $('#frm').onsubmit=async e=>{
  if(error)return toast(emsg(error));
  if(sub){const nx=ames(sub.proximo_cobro||o.fecha,PER[sub.periodicidad]||1),{error:e2}=await db.from('suscripciones').update({proximo_cobro:nx}).eq('id',sub.id);
   toast(e2?'Ingreso registrado, pero no se pudo mover el próximo cobro de la suscripción: '+emsg(e2):`Ingreso registrado. Próximo cobro de la suscripción: ${fdate(nx)}.`);$('#dlg').close();await rl(ek,'suscripciones');return view()}
- $('#dlg').close();await rl(ek);view();
+ $('#dlg').close();await rl(ek);
+ if(ek==='clientes'&&!eid&&NCLI&&NI.k==='pagos'){const c=[...D.clientes].filter(x=>(o.documento||'')===(x.documento||'')&&o.nombre===x.nombre).sort((a,b)=>a.created_at<b.created_at?1:-1)[0];NCLI=null;
+  if(c){NI.v.cliente_id=c.id;const A=D.suscripciones.filter(s=>s.cliente_id===c.id&&['activa','por cancelar'].includes(s.estado));NI.v.suscripcion_id=A.length===1?A[0].id:'';view();toast('Usuario registrado y elegido en el ingreso');const d=$('#main tr.ni .dpi');d&&d.focus();return}}
+ view();
 };
 // Ingresos: al cambiar el cliente, la lista de suscripciones muestra solo las suyas (si tiene una sola activa, queda elegida)
 function isus(e){if(!e||!e.target||e.target.name!=='cliente_id')return;const f=$('#frm'),h=f.querySelector('[name=suscripcion_id]');if(!h)return;
@@ -1608,11 +1617,11 @@ const ATJ=[
  ['Ctrl+;','También pone la fecha de hoy en un campo de fecha'],
  ['↓','En un campo con buscador o de fecha, abre la lista o el calendario']];
 const GUIA=[
- {ic:'resumen',t:'Panel',d:'Lo del día para todo el equipo. Reemplaza al Resumen.',p:['Arriba: clientes activos, suscripciones activas, en mora y cuentas por pagar. Haz clic en cada cifra para ir al módulo.','Novedades: pulsa "+ Publicar novedad" para compartir un comunicado importante. "Fijar" lo deja siempre arriba.','Tareas: crea la tarea con responsable y fecha límite. Quien la hace pulsa "Empezar" (queda la fecha y hora de inicio) y luego "Terminar".','Abajo están las Horas trabajadas (ya no están en el menú lateral).','La pestaña Finanzas tiene el antiguo Resumen: balance del mes, comparación con el mes anterior y gráficas.']},
+ {ic:'resumen',t:'Panel',d:'Lo del día para todo el equipo. Reemplaza al Resumen.',p:['Arriba: clientes activos, suscripciones activas, en mora y cuentas por pagar. Haz clic en cada cifra para ir al módulo.','Novedades: pulsa "+ Publicar novedad" para compartir un comunicado importante. "Fijar" lo deja siempre arriba.','Entrada de hoy: cada persona pulsa "Empecé a trabajar" al llegar. Su hora de inicio queda en el calendario de Horas trabajadas.','Tareas: crea la tarea con responsable y fecha límite; "Empezar" y "Terminar" marcan su avance.','Abajo están las Horas trabajadas (ya no están en el menú lateral).']},
  {ic:'clientes',t:'Usuarios',d:'Tus clientes y sus datos de contacto.',p:['Busca por nombre, documento o WhatsApp.','Las pestañas de arriba muestran informes: activos, por plataforma y antigüedad.','Importa muchos usuarios a la vez desde un archivo CSV.']},
  {ic:'cuentas',t:'Cuentas',d:'Las cuentas de cada plataforma y sus perfiles.',demo:'<span class="ptag" style="background:#fde8e9;color:#7a0a10;border-color:#f6b8bc"><b>N101</b></span> <span class="ptag" style="background:#e7ecfb;color:#0a2273;border-color:#b5c3f1"><b>D104</b></span>',p:['El ID de la cuenta lleva el color de su plataforma.','La pestaña Correos separa las cuentas de Gmail.','El plan de la cuenta define cuántos perfiles tiene.','El buscador de la barra de arriba busca cuentas desde cualquier módulo. En Gastos, Suscripciones e Ingresos no aparece: ahí usas el buscador que está junto a "Añadir".']},
  {ic:'suscripciones',t:'Suscripciones',d:'Qué cliente usa qué cuenta, su plan y su estado.',demo:'<span class="pill sle ok">A</span> Activa · <span class="pill sle warn">C</span> Por cancelar · <span class="pill sle mu">G</span> Gratis · <span class="pill sle mu">P</span> Pausada · <span class="pill sle bad">X</span> Cancelada',p:['El estado se muestra con una letra; pasa el mouse para ver el nombre.','Cada suscripción puede tener su propia versión del plan (de la misma plataforma).','Arriba, en una sola fila: título, "+ Añadir suscripción", el buscador, Tareas y Editar vista.','Las columnas van en grupos de color: Cliente (ámbar, con las Notas), Perfil (verde), Cuenta (gris: Email, 🔑 la contraseña y 🗝️ Datos de acceso, que copia el mensaje con correo, contraseña y perfil listo para enviar), Renovación (lila: Día, Precio y Mora: el día de pago, el precio y los días en mora) y Regla (azul).','Los datos de la regla están agrupados en azul al final: N (nombre), A (asuntos), @ (un botón que copia el email principal del usuario, tomado de Usuarios; pasa el mouse para verlo) y ✓ (estado). N, A y @ son botones: un clic copia el dato para pegarlo. En ✓ marca la casilla cuando la regla quede creada: se pone verde; si la suscripción está activa y falta marcarla, la celda se ve roja tenue.','Se calculan solos: Precio (el PVP Mes del plan, en Configuración → Planes), Día de pago (hasta cuándo cubre su último ingreso), Días en mora y Fecha de inicio (el día en que se crea).']},
- {ic:'pagos',t:'Ingresos',d:'Lo que te pagan los clientes.',p:['Pulsa "+ Añadir ingreso": se abre una fila nueva arriba de la tabla (sin ventana emergente). Llénala en orden: documento del cliente, fecha del comprobante, valor, cuenta de destino y suscripción; luego "Guardar" o Enter.','Al elegir el documento, la columna ID lista solo las suscripciones de ese cliente con su próximo pago; si tiene una sola activa, queda elegida.','Al guardar, el próximo cobro de la suscripción se mueve solo.','Funciona como Suscripciones: buscador, filtros bajo cada título, Editar vista y el lápiz para corregir. Arriba ves el total de lo que estás filtrando.']},
+ {ic:'pagos',t:'Ingresos',d:'Lo que te pagan los clientes.',p:['Pulsa "+ Añadir ingreso": se abre una fila nueva arriba de la tabla (sin ventana emergente). Llénala en orden: documento del cliente, fecha del comprobante, valor, cuenta de destino y suscripción; luego "Guardar" o Enter.','Si el documento no aparece, en la lista sale "+ Registrar usuario": abre una ventana con el documento ya escrito y, al guardar, el usuario queda elegido en la fila.','Al elegir el documento, la columna ID lista solo las suscripciones de ese cliente con su próximo pago; si tiene una sola activa, queda elegida.','Al guardar, el próximo cobro de la suscripción se mueve solo.','Funciona como Suscripciones: buscador, filtros bajo cada título, Editar vista y el lápiz para corregir. Arriba ves el total de lo que estás filtrando.']},
  {ic:'gastos',t:'Gastos',d:'Lo que pagas por las cuentas.',demo:'<span class="pill mu">Borrador</span> → <button type="button" class="grb" tabindex="-1">Confirmar gasto</button> → <span class="pill ok">Registrado</span> 🔒',p:['Pulsa "+ Añadir gasto": se abre una fila arriba y se guarda sola como borrador.','Cuando esté completo pulsa "Confirmar gasto" (o Enter).','Un gasto registrado ya no se puede editar ni eliminar.','Para corregir una fila (un gasto en borrador o una suscripción) pulsa el lápiz al final de la fila.','La pestaña "Cuentas por pagar ahora" te dice qué renovar.']},
  {ic:'deudas',t:'Deudas y Retiros',d:'Lo que te deben, lo que debes y lo que retiras.',p:['Funcionan como Suscripciones: fila compacta arriba, buscador, filtros (con casillas), Editar vista, el lápiz para corregir y el total de lo que filtras.','Marca los abonos a medida que te pagan.','Los retiros restan de tu dinero disponible en el Resumen.']},
  {ic:'horas',t:'Horas trabajadas',d:'Horas de tu equipo y pago por quincena. Están al final del Panel.',p:['Haz clic en un día del calendario para anotar las horas.','El pago de cada quincena se calcula con el valor por hora.']},
@@ -1632,11 +1641,11 @@ function guia(){return `<div class="top gtop"><h2>Guía de uso</h2></div><p clas
 let RMES='';
 const rmk=(y,m)=>{const d=new Date(y,m,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 function rmov(n){const[y,m]=(RMES||today().slice(0,7)).split('-').map(Number);RMES=n===0?'':rmk(y,m-1+n);if(RMES===today().slice(0,7))RMES='';view()}
-// Panel: lo del día para todo el equipo (conteos, novedades, tareas y horas). La pestaña Finanzas guarda el antiguo Resumen.
-let PT='inicio',NVN=0,ACN=0,ACV=0;
+// Panel: lo del día para todo el equipo (conteos, novedades, tareas y horas). Las cifras de dinero del antiguo Resumen se quitaron.
+let NVN=0,ACN=0,ACV=0;
 const hora=t=>t?new Date(t).toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'}):'',fh=t=>t?`${fdate(new Date(t).toLocaleDateString('en-CA'))} ${hora(t)}`:'';
 function panel(){const we=canEdit();
- return `<div class="top rtop"><h2>Panel</h2><div class="ptb" role="tablist">${[['inicio','Inicio'],['finanzas','Finanzas']].map(([k,l])=>`<button class="${PT===k?'on':''}" onclick="PT='${k}';view()">${l}</button>`).join('')}</div></div>`+(PT==='finanzas'?resumen():pinicio(we))}
+ return `<div class="top rtop"><h2>Panel</h2></div>`+pinicio(we)}
 function pinicio(we){const t=today(),act=D.suscripciones.filter(s=>s.estado==='activa'),mora=D.suscripciones.filter(x=>dias(x)>0),TA=tareas(),tv=TA.filter(x=>x.d<=0).length,
   K=[['Clientes activos',ACT.size,"go('clientes')",'clientes'],['Suscripciones activas',act.length,"go('suscripciones')",'suscripciones'],['En mora',mora.length,"go('suscripciones')",mora.length?'bad':''],['Cuentas por pagar hoy o vencidas',tv,'tpanel(1)',tv?'warn':'']];
  return `<div class="pk">${K.map(([l,v,on,c])=>`<button class="pkc ${c}" onclick="${on}"><span>${l}</span><b>${v}</b></button>`).join('')}</div>
@@ -1651,6 +1660,12 @@ async function nvadd(e){e.preventDefault();const f=new FormData(e.target),o={tit
  const{error}=await db.from('novedades').insert(o);if(error)return toast(emsg(error));NVN=0;await rl('novedades');view();toast('Novedad publicada')}
 async function nvfij(id){const n=D.novedades.find(x=>x.id===id);if(!n)return;const{error}=await db.from('novedades').update({fijada:!n.fijada}).eq('id',id);if(error)return toast(emsg(error));await rl('novedades');view()}
 // Tareas del equipo: Pendiente → En curso (al pulsar "Empezar" queda la fecha y hora de inicio) → Terminada
+// Entrada al trabajo: cada persona sin contrato pulsa "Empecé a trabajar" al llegar; queda su hora de inicio del día en Horas trabajadas
+function pent(we){const E=D.empleados.filter(e=>e.estado==='activo'),t=today();if(!E.length)return '';
+ return `<h4 class="pgh">Entrada de hoy</h4><ul class="pnl pen2">${E.map(e=>{const r=hreg(e.id,t);return `<li><span>${esc(e.nombre)}</span>${r&&r.entrada?`<span class="ok2">Entró ${hora(r.entrada)}</span>`:we?`<button onclick="hent('${e.id}')">Empecé a trabajar</button>`:'<span class="mu">Sin entrada</span>'}</li>`}).join('')}</ul>`}
+async function hent(emp){if(!canEdit())return;const t=today(),r=hreg(emp,t),now=new Date().toISOString();
+ const{data,error}=r?await db.from('horas_trabajadas').update({entrada:now}).eq('id',r.id).select().single():await db.from('horas_trabajadas').insert({empleado_id:emp,fecha:t,horas:0,entrada:now}).select().single();
+ if(error)return toast(emsg(error));if(r)r.entrada=now;else D.horas_trabajadas.push(data);view();toast(`Entrada registrada: ${hora(now)}`)}
 function pact(we){const E=D.empleados.filter(e=>e.estado==='activo'),en=id=>(D.empleados.find(e=>e.id===id)||{}).nombre,t=today(),
   A=D.actividades,P=A.filter(a=>a.estado==='pendiente').sort((a,b)=>(a.vence||'9')<(b.vence||'9')?-1:1),C=A.filter(a=>a.estado==='en curso').sort((a,b)=>a.inicio<b.inicio?-1:1),T=A.filter(a=>a.estado==='terminada').sort((a,b)=>(a.fin||'')<(b.fin||'')?1:-1),
   it=a=>{const v=a.vence&&a.estado!=='terminada'?dd(t,a.vence):null;return `<li><div class="pnt"><b>${esc(a.titulo)}</b>${we?`<span class="pna">${a.estado==='pendiente'?`<button onclick="acst('${a.id}','en curso')">Empezar</button>`:a.estado==='en curso'?`<button onclick="acst('${a.id}','terminada')">Terminar</button>`:`<button class="g" onclick="acst('${a.id}','en curso')" title="Volver a En curso">Reabrir</button>`}<button class="g pen" onclick="edit('${a.id}','actividades')" title="Editar" aria-label="Editar">${PEN}</button><button class="g d" onclick="del('${a.id}','actividades')" title="Eliminar">✕</button></span>`:''}</div>
@@ -1658,7 +1673,7 @@ function pact(we){const E=D.empleados.filter(e=>e.estado==='activo'),en=id=>(D.e
   G=[['Pendientes',P],['En curso',C],['Terminadas',ACV?T:T.slice(0,3)]];
  return `<div class="pnh"><h3>Tareas</h3>${we&&!ACN?'<button class="g" onclick="ACN=1;view();setTimeout(()=>$(\'#acf input\').focus())">+ Nueva tarea</button>':''}</div>
  ${we&&ACN?`<form id="acf" class="pfm" onsubmit="acadd(event)"><input name="titulo" placeholder="¿Qué hay que hacer?" required maxlength="160" autocomplete="off"><div class="pfr"><label>Responsable<select name="responsable_id"><option value="">Sin responsable</option>${E.map(e=>`<option value="${e.id}">${esc(e.nombre)}</option>`).join('')}</select></label><label>Fecha límite${dp('vence','')}</label></div><textarea name="detalle" rows="2" placeholder="Detalle (opcional)"></textarea><div class="row"><button type="button" class="g" onclick="ACN=0;view()">Cancelar</button><button>Crear tarea</button></div></form>`:''}
- ${A.length?G.map(([l,R])=>R.length?`<h4 class="pgh">${l} <span class="mu">· ${l==='Terminadas'?T.length:R.length}</span></h4><ul class="pnl">${R.map(it).join('')}</ul>${l==='Terminadas'&&T.length>3?`<button class="g rmore" onclick="ACV=!ACV;view()">${ACV?'Ver menos':'Ver todas'}</button>`:''}`:'').join(''):'<p class="mu" style="margin:0">Aún no hay tareas. Crea una y la persona pulsa "Empezar" cuando inicie la actividad.</p>'}`}
+ ${pent(we)}${A.length?G.map(([l,R])=>R.length?`<h4 class="pgh">${l} <span class="mu">· ${l==='Terminadas'?T.length:R.length}</span></h4><ul class="pnl">${R.map(it).join('')}</ul>${l==='Terminadas'&&T.length>3?`<button class="g rmore" onclick="ACV=!ACV;view()">${ACV?'Ver menos':'Ver todas'}</button>`:''}`:'').join(''):'<p class="mu" style="margin:0">Aún no hay tareas. Crea una y la persona pulsa "Empezar" cuando inicie la actividad.</p>'}`}
 async function acadd(e){e.preventDefault();const f=new FormData(e.target),o={titulo:f.get('titulo').trim(),responsable_id:f.get('responsable_id')||null,vence:f.get('vence')||null,detalle:f.get('detalle').trim()||null};
  const{error}=await db.from('actividades').insert(o);if(error)return toast(emsg(error));ACN=0;await rl('actividades');view();toast('Tarea creada')}
 async function acst(id,st){if(!canEdit())return;const a=D.actividades.find(x=>x.id===id);if(!a)return;const now=new Date().toISOString(),o={estado:st};
