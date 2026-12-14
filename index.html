@@ -2,6 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Marketitech · Gestión</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#fcc131"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f5f6f7;--sf:#fff;--tx:#141414;--mu:#4b5563;--ac:#fcc131;--acd:#ebb32e;--soft:#fef5de;--bd:#e2e5e9;--rd:#e5484d;color-scheme:light}
@@ -1279,4 +1280,7 @@ function resumen(){
 }
 $('#q').oninput=e=>{Q=e.target.value;if(cur!=='cuentas'||CFG){cur='cuentas';CFG=false;CT=false;nav()}view()};
 boot();
+
+// Instalable como aplicación (Chrome, Edge, celular)
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script></body></html>
