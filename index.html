@@ -1172,7 +1172,7 @@ const SC2=[
  {k:'perfil',g:'p',h:'Nombre',w:100,t:s=>s.perfil||'',r:s=>esc(s.perfil)||'—',e:s=>['suscripciones',s.id,'perfil']},
  {k:'pid',g:'p',h:'ID',w:90,t:s=>s.perfil_id||'',r:s=>esc(s.perfil_id)||'—',e:s=>['suscripciones',s.id,'perfil_id']},
  {k:'cuenta',h:'Cuenta',w:90,t:s=>CA(s).id?cid(CA(s)):'',r:s=>CA(s).id?ctag(CA(s)):'—',e:s=>['suscripciones',s.id,'cuenta_id']},
- {k:'sid',h:'ID suscripción',ht:'ID de la suscripción: cuenta + ID del perfil',w:100,t:sidt,r:s=>sidt(s)?ctag(CA(s),sidt(s)):'—'},
+ {k:'sid',h:'ID suscripción',ht:'ID de la suscripción: cuenta + ID del perfil',w:100,t:sidt,r:s=>sidt(s)?esc(sidt(s)):'—'},
  {k:'mail',g:'c',h:'Email',w:190,t:s=>CA(s).email||'',r:s=>esc(CA(s).email)||'—',e:s=>CA(s).id?['cuentas',CA(s).id,'email']:null},
  {k:'clave',g:'c',h:'🔑',ht:'Contraseña',w:130,t:s=>CA(s).clave||'',r:s=>esc(CA(s).clave)||'—',e:s=>CA(s).id?['cuentas',CA(s).id,'clave']:null},
  {k:'acc',g:'c',h:'🗝️',ht:'Datos de acceso',w:70,t:s=>sacc(s)?'Datos de acceso':'',r:s=>sacc(s)?`<button type="button" class="rcp" data-t="${esc(sacc(s))}" onclick="rcp(this)" title="Copiar el mensaje con los datos de acceso" aria-label="Copiar">${CPY}</button>`:'<span class="mu">—</span>'},
