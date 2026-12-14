@@ -137,3 +137,7 @@ Mientras se registra un gasto se guarda solo como borrador. Al pulsar **Confirma
 ## Actualización: vista por defecto para todo el equipo
 
 Al editar la vista de una tabla, un administrador puede pulsar **Guardar para todos**. Esa vista se usa para cualquier persona que no haya guardado una propia; "Restablecer" vuelve a ella. Archivo: `supabase/15_vistas_del_equipo.sql` (ya aplicado).
+
+## Actualización: importar suscripciones
+
+En Configuración → Suscripciones se pueden importar suscripciones desde un CSV (ID de cuenta, Documento del usuario, Monto, Periodicidad, Próximo cobro, Estado). Si el usuario ya tiene una suscripción en esa cuenta, se actualiza. No requiere cambios en la base de datos.
