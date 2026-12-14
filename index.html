@@ -143,7 +143,8 @@ td.a button{padding:4px 10px;font-size:13px}.pill{padding:1px 10px;font-size:12p
 .cvt{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:0 0 6px}.cvt button{padding:4px 10px;font-size:12px}.cvt .mu{font-size:12px}
 .cedm{outline:2px dashed var(--ac);outline-offset:2px}.cedm thead th{background:var(--soft)!important}
 .cvt.ced{flex-wrap:wrap;justify-content:space-between;background:var(--soft);border:1px solid var(--ac);border-radius:12px;padding:8px 12px;gap:10px 16px}.cedt{display:flex;flex-direction:column;font-size:13px}.cedt .mu{font-size:12px}.cedf,.ceda{display:flex;align-items:center;gap:6px}.cedf button{padding:2px 8px;min-width:38px;font-weight:700;line-height:1.3}.cedf button.on{box-shadow:inset 0 0 0 2px var(--ac);background:#fff}
-#main table.cfs th{font-size:.88em!important}#main table.cfs th .sh,#main table.cfs th input,#main table.cfs th select,#main table.cfs th button{font-size:inherit!important}#main table.cfs th input{height:auto;padding-top:.3em;padding-bottom:.3em}
+#main td .pill{font-size:.9em;padding:.1em .7em;line-height:1.45}#main table.cfs td{font-size:inherit!important}#main table.cfs td button{font-size:.85em!important}#main table.cfs th{font-size:.88em!important}#main table.cfs th .sh,#main table.cfs th input,#main table.cfs th select,#main table.cfs th button{font-size:inherit!important}#main table.cfs th input{height:auto;padding-top:.3em;padding-bottom:.3em}
+.cdlg form{background:var(--sf);padding:26px 28px;border-radius:16px;width:min(440px,92vw)}.cdlg h3{margin:0 0 10px}.cdd{background:#fafbfc;border:1px solid var(--bd);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:8px}.cdlg .row{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}.cdlg .d2{background:var(--rd);color:#fff}
 .crb{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:6px 0 0}.crb .mu{font-size:12px}.crb button{padding:4px 10px;font-size:12px}
 .sheet td.x .vd{padding:2px 8px;font-size:12px;font-weight:600;margin-right:4px;white-space:nowrap}.sheet td.x .vd.on{background:var(--soft)}
 .plus{background:none;color:var(--tx);border:1px dashed #aab3c0;border-radius:8px;width:100%;padding:4px;font-size:20px;line-height:1.2}.plus:hover{background:var(--soft)}
@@ -770,7 +771,7 @@ const gcnt=L=>{const p=L.filter(g=>g.registrado===false).length;return `· ${L.l
 const gcn2=L=>gcnt(L).replace(/^· (\d+)/,(x,n)=>`${n} ${n==='1'?'gasto':'gastos'}`);
 function grows(L){const we=canEdit(),R=L.filter(g=>!GN||g.id!==GN.id);
  return R.map(g=>{const a=D.cuentas.find(x=>x.id===g.cuenta_id),md=D.medios_pago.find(x=>x.id===g.medio_pago_id),f=gf2(g),reg=g.registrado!==false,s=gst(g),E=k=>we?`data-e="gastos|${g.id}|${k}"`:'';
-  const cz=reg&&gcruce(g,g.id);return `<tr class="${reg?'':'pd'}"><td class="mu">${g.num??''}${cz?`<span class="gcz" title="Se cruza con el gasto N.º ${cz.num??''} de la misma cuenta (${fdate(cz.inicio)} a ${fdate(gf2(cz))}). Puede ser un reembolso.">⚠</span>`:''}</td><td ${E('cuenta_id')}>${a?chip(a):'—'}${g.concepto?`<div class="mu sm">${esc(g.concepto)}${g.categoria?' · '+esc(g.categoria):''}</div>`:''}</td><td class="gpl">${a?ptag(a):'—'}</td>
+  const cz=reg&&gcruce(g,g.id);return `<tr class="${reg?'':'pd'}"><td class="mu">${g.num??''}${cz?`<span class="gcz" title="Se cruza con el gasto N.º ${cz.num??''} de la misma cuenta (${fdate(cz.inicio)} a ${fdate(gf2(cz))}). Puede ser un reembolso.">⚠</span>`:''}</td><td ${E('cuenta_id')}>${a?`<b>${esc(cid(a))}</b>`:'—'}${g.concepto?`<div class="mu sm">${esc(g.concepto)}${g.categoria?' · '+esc(g.categoria):''}</div>`:''}</td><td class="gpl">${a?ptag(a):'—'}</td>
   <td class="r" ${E('monto')}>${g.monto==null?'—':`<b>${money(g.monto)}</b>`}</td><td ${E('fecha')}>${g.fecha?fdate(g.fecha):'—'}</td><td ${E('inicio')}>${g.inicio?fdate(g.inicio):'—'}</td>
   <td ${E('duracion')}>${esc(gdia(g))}</td><td>${f?fdate(f):'—'}</td><td>${reg?`<span class="pill ${GLB[s][1]}">${GLB[s][0]}</span>`:'<span class="pill mu">Borrador</span>'}</td>
   <td ${E('medio_pago_id')} title="${esc(md?md.nombre:'')}">${md?esc(md.abreviatura||md.nombre):'—'}</td>
@@ -927,11 +928,19 @@ $('#frm').onsubmit=async e=>{
  if(error)return toast(emsg(error));
  $('#dlg').close();await rl(ek);view();
 };
+// Confirmación dentro de la app (no la del navegador, que se puede bloquear sin querer). Devuelve true si la persona acepta.
+function preg(tit,det,ok='Aceptar'){return new Promise(res=>{let g=$('#cdlg');if(!g){g=document.createElement('dialog');g.id='cdlg';g.className='cdlg';document.body.appendChild(g)}
+ g.innerHTML=`<form method="dialog"><h3>${esc(tit)}</h3>${det?`<div class="cdd">${det}</div>`:''}<p class="mu">Esta acción no se puede deshacer.</p><div class="row"><button type="button" class="g" data-r="0" autofocus>Cancelar</button><button type="button" class="d2" data-r="1">${esc(ok)}</button></div></form>`;
+ const fin=v=>{g.close();res(v)};g.onclick=e=>{const b=e.target.closest('[data-r]');if(b)fin(b.dataset.r==='1');else if(e.target===g)fin(false)};g.oncancel=e=>{e.preventDefault();fin(false)};g.showModal()})}
+// Resumen del registro que se va a eliminar, para que se vea qué se borra
+function rdesc(tk,r){if(tk==='gastos'){const a=D.cuentas.find(x=>x.id===r.cuenta_id);return `<b>Gasto N.º ${esc(r.num??'')}</b> · ${esc(a?cid(a):'sin cuenta')} · ${money(r.monto)}${r.fecha?' · '+fdate(r.fecha):''}`}
+ const m=M[tk];if(!m)return '';return m.f.filter(f=>!['calc','secret'].includes(f[2])).slice(0,3).map(f=>{const v=r[f[0]];return v==null||v===''?'':`<b>${esc(f[1])}:</b> ${esc(typeof f[2]==='string'&&f[2][0]==='@'?(()=>{const[tb,c]=f[2].slice(1).split('.'),o=(D[tb]||[]).find(x=>x.id===v);return o?lab(tb,o,c):''})():f[2]==='date'?fdate(v):String(v))}`}).filter(Boolean).join(' · ')}
 async function del(id,tk=cur){
  if(!canEdit())return toast('Tu rol es de solo lectura: no puedes eliminar.');
  if(tk==='clientes')return toast('Los usuarios no se eliminan: se conservan con su historial.');
  if(tk==='equipo'&&!isAdmin())return toast('Solo un administrador puede gestionar el equipo.');
- if(!confirm('¿Eliminar este registro? No se puede deshacer.'))return;
+ const r=(D[tk]||[]).find(x=>x.id===id)||{};
+ if(!await preg(tk==='gastos'?'¿Eliminar este gasto?':'¿Eliminar este registro?',rdesc(tk,r),'Sí, eliminar'))return;
  const{error}=await db.from(tk).delete().eq('id',id);
  if(error)return toast(error.code==='23503'?'No se puede eliminar: tiene registros asociados.':error.message);await loadAll();view();
 }
