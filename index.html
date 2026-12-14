@@ -1059,8 +1059,8 @@ function view(){const q='#main .sheetw,#main .tw',k=cur+'|'+(cur==='gastos'?GT:c
  const qh=g&&$('#main .gtl .cqh');if(qh){qh.replaceWith(qi);if(qs){qi.focus({preventScroll:true});qi.setSelectionRange(...qs)}}   // Cuentas: el buscador sube a la fila del título
  if(fid){const e=document.getElementById(fid);if(e&&e!==document.activeElement)e.focus({preventScroll:true})}
  if(S.length)document.querySelectorAll(q).forEach((e,i)=>{if(S[i]){e.scrollTop=S[i][0];e.scrollLeft=S[i][1]}});fitsh();requestAnimationFrame(()=>fitsh());setTimeout(fitsh,120)}
-// Cuentas: la tabla llega hasta el borde inferior de la ventana (sin espacio gris sin usar)
-function fitsh(){document.querySelectorAll('#main .sheetw').forEach(w=>{if(!w.querySelector('table.cta')){w.style.maxHeight='';return}const t=w.getBoundingClientRect().top+scrollY;const m=$('#main'),pb=m?parseFloat(getComputedStyle(m).paddingBottom)||0:0;w.style.maxHeight=Math.max(320,innerHeight-t-pb-2)+'px'})}
+// Cuentas e Ingresos: la tabla llega hasta el borde inferior de la ventana (sin espacio gris sin usar)
+function fitsh(){document.querySelectorAll('#main .sheetw').forEach(w=>{if(!w.querySelector('table.cta')&&!w.closest('#ires')){w.style.maxHeight='';return}const t=w.getBoundingClientRect().top+scrollY;const m=$('#main'),pb=m?parseFloat(getComputedStyle(m).paddingBottom)||0:0;w.style.maxHeight=Math.max(320,innerHeight-t-pb-2)+'px'})}
 addEventListener('resize',()=>fitsh());
 const sup=()=>document.querySelectorAll('#main .sheetw').forEach(e=>e.scrollTop=0);   // sube la tabla para ver la fila nueva
 // Tablas grandes: se dibujan las primeras filas y las demás se agregan solas al bajar (así la app no se pone lenta con miles de filas)
