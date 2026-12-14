@@ -280,6 +280,16 @@ h2 [id^=tc_]{font-size:15px;font-weight:600}
 .cf .ci svg{width:14px;height:14px}
 .ghs td,.ghs th{vertical-align:middle}
 .cmp th,.cmp td{padding:7px 9px;font-size:13px;white-space:normal}.cmp td:first-child,.cmp td.a{white-space:nowrap}.cmp td.a button{padding:3px 8px;font-size:12px;margin-left:4px}
+.ptb{display:flex;gap:4px;background:#e9edf2;padding:4px;border-radius:10px}.ptb button{background:none;border:0;color:var(--mu);box-shadow:none;padding:6px 16px;font-weight:600;border-radius:7px;margin:0}.ptb button:hover{color:var(--tx)}.ptb button.on{background:#fff;color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.pk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}.pkc{display:flex;flex-direction:column;align-items:flex-start;gap:6px;background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:14px 18px;text-align:left;color:var(--tx);font-weight:500}.pkc span{font-size:13px;color:var(--mu)}.pkc b{font-size:28px;font-variant-numeric:tabular-nums}.pkc:hover{border-color:#c9d1dc}
+.pkc.clientes{background:#f7f3ff}.pkc.suscripciones{background:#f2f6fe}.pkc.bad b{color:var(--rd)}.pkc.warn b{color:#b45309}
+.pg2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:0 0 26px;align-items:start}.pnh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}.pnh h3{margin:0;font-size:17px}
+.pnl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.pnl li{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;background:#fff}.pnl li.fij{background:#fffbeb;border-color:#fde68a}.pnl p{margin:6px 0 4px;font-size:13.5px;line-height:1.45}.pnl small{font-size:12px}
+.pnt{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.pna{display:flex;gap:4px;flex:none}.pna button{padding:3px 9px;font-size:12px;min-height:0}.pna .pen{padding:3px 6px}
+.pgh{margin:14px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu)}.pgh:first-of-type{margin-top:4px}
+.pfm{display:flex;flex-direction:column;gap:8px;margin:0 0 14px;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)}.pfm input,.pfm textarea,.pfm select{margin:0;width:100%;box-sizing:border-box}.pfm .row{display:flex;gap:8px;justify-content:flex-end;align-items:center}.pfr{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pfr label{font-size:12px;color:var(--mu);margin:0}.pck{display:flex;align-items:center;gap:6px;margin:0 auto 0 0;font-size:13px}.pck input{width:auto!important}
+.phr{border-top:1px solid var(--bd);padding-top:18px}.phh{margin:0;font-size:17px}
+@media(max-width:900px){.pk{grid-template-columns:1fr 1fr}.pg2{grid-template-columns:1fr}}
 </style></head>
 <body>
 <div id="auth" class="auth"><form id="login">
@@ -329,6 +339,8 @@ const M={
  pagos:{t:'Ingresos',sheet:[20,19,9,9,12,10,11,10],f:[['cliente_id','Documento del cliente','@clientes.doc'],['fecha','Fecha del comprobante','date',1],['monto','Valor del comprobante','number',1],['cuenta_recaudo_id','Cuenta de destino','@cuentas_recaudo.nombre'],['suscripcion_id','Suscripción','@suscripciones.pago'],['metodo','Método',['transferencia','efectivo','tarjeta','otro']],['nota','Nota','text']]},
  gastos:{t:'Gastos',noadd:1,f:[['cuenta_id','Cuenta','@cuentas.email',1],['fecha','Fecha','date',1],['concepto','Concepto','text'],['categoria','Categoría','text'],['monto','Monto','number',1],['medio_pago_id','Medio de pago','@medios_pago.nombre'],['inicio','Inicio','date',1],['duracion','Duración','int',1],['unidad','Unidad',['meses','días','semanas','años']],['fin','Finaliza','calc',0,r=>{const e=fin(r.inicio,r.duracion,r.unidad);return e?fdate(e):'—'}]]},
  deudas:{t:'Deudas',sheet:[26,12,12,12,12,11,15],auto:'cliente_id',nn:['cliente_id','tipo','abonado'],def:()=>({tipo:'por cobrar',estado:'pendiente'}),uno:'deuda',f:[['cliente_id','Usuario','@clientes.nombre',1],['tipo','Tipo',['por cobrar','por pagar']],['monto','Monto','number',1],['abonado','Abonado','number'],['vencimiento','Vence','date'],['estado','Estado',['pendiente','pagada']]]},
+ novedades:{t:'Novedades',hide:1,f:[['titulo','Título','text',1],['texto','Texto','text'],['fijada','Fijada','calc',0,r=>r.fijada?'Sí':'No']]},
+ actividades:{t:'Tareas',hide:1,f:[['titulo','Tarea','text',1],['responsable_id','Responsable','@empleados.nombre'],['vence','Fecha límite','date'],['detalle','Detalle','text'],['estado','Estado',['pendiente','en curso','terminada']]]},
  empleados:{t:'Empleados',hide:1,f:[['nombre','Nombre','text',1],['valor_hora','Valor por hora','number',1],['estado','Estado',['activo','inactivo']]]},
  cuentas_recaudo:{t:'Cuentas de recaudo',hide:1,f:[['nombre','Cuenta','text',1],['detalle','Detalle','text']]},
  medios_pago:{t:'Medios de pago',hide:1,f:[['abreviatura','Abreviatura','text'],['numero','Número de tarjeta','secret',0,r=>r.tipo!=='Otro'],['vence','Vence (MM/AA)','text'],['codigo','Código','secret'],['estado','Estado',['activo','inactivo']],['banco','Banco','text'],['tipo','Tipo',['Crédito','Débito','Otro']],['descripcion','Descripción','text'],['titular','Titular','text'],['nombre','Nombre','text',1],['detalle','Detalle','text']]},
@@ -338,7 +350,7 @@ const M={
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const money=n=>new Intl.NumberFormat('es-CO',{style:'currency',currency:MONEDA,maximumFractionDigits:0}).format(n||0);
 const today=()=>new Date().toLocaleDateString('en-CA');
-let D={}, cur='resumen', eid=null, ek='clientes', Q='', X=new Set(), UT='lista', ROL='admin';
+let UEM='',D={}, cur='resumen', eid=null, ek='clientes', Q='', X=new Set(), UT='lista', ROL='admin';
 const canEdit=()=>ROL!=='lector',isAdmin=()=>ROL==='admin';
 let TOT;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(TOT);TOT=setTimeout(()=>t.hidden=true,4500)};
 
@@ -351,7 +363,7 @@ async function boot(){
  if(SUPABASE_URL.includes('TU-PROYECTO'))toast('Falta configurar SUPABASE_URL y SUPABASE_KEY en index.html');
  const{data:{session}}=await db.auth.getSession();
  $('#auth').hidden=!!session;$('#app').hidden=!session;
- if(session){UID=session.user.id;const{data:r}=await db.rpc('mi_rol');ROL=r||'admin';await Promise.all([loadAll(),vload()]);vivo();const R0=mroute();if(R0){cur=R0.k;CFG=R0.c;CT=R0.ct}nav();view();const n=tareas().length;if(n)toast(`Hay ${n} ${n===1?'tarea pendiente':'tareas pendientes'} para el equipo.`)}
+ if(session){UID=session.user.id;UEM=session.user.email||'';const{data:r}=await db.rpc('mi_rol');ROL=r||'admin';await Promise.all([loadAll(),vload()]);vivo();const R0=mroute();if(R0){cur=R0.k;CFG=R0.c;CT=R0.ct}nav();view();const n=tareas().length;if(n)toast(`Hay ${n} ${n===1?'tarea pendiente':'tareas pendientes'} para el equipo.`)}
 }
 async function todas(k,ord){let L=[];for(let i=0;;i+=1000){let q=db.from(k).select('*');if(ord)q=q.order(ord,{ascending:false});const{data,error}=await q.order('id').range(i,i+999);if(error)return{error};L=L.concat(data);if(data.length<1000)return{data:L}}}
 const TBS=()=>[...new Set([...Object.keys(M),'empleados','horas_trabajadas'])],ORD=k=>k==='horas_trabajadas'?null:k==='equipo'?'invitado_en':'created_at';
@@ -377,7 +389,7 @@ function vivo(){if(RT)return;
  addEventListener('focus',todo);document.addEventListener('visibilitychange',todo);setInterval(()=>{if(Date.now()-SYNC>120000)todo()},15000)}
 
 // Navegación
-const tabs={resumen:'Resumen',...Object.fromEntries(Object.entries(M).filter(([,m])=>!m.hide).map(([k,m])=>[k,m.t])),horas:'Horas trabajadas',config:'Configuración',guia:'Guía'};
+const tabs={resumen:'Panel',...Object.fromEntries(Object.entries(M).filter(([,m])=>!m.hide).map(([k,m])=>[k,m.t])),config:'Configuración',guia:'Guía'};
 const IC={resumen:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
  horas:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/><path d="M8 2v4"/><path d="M16 2v4"/><path d="M12 13v3l2 1"/>',
  clientes:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
@@ -404,10 +416,11 @@ function nav(){msync();$('#app').classList.toggle('navc',NAVC);$('#nav').innerHT
 const FOC={clientes:"#main input.tfi[aria-label='Filtrar Documento']",cuentas:"#main table.cta input.tfi[aria-label='Filtrar ID']",gastos:"#main table.gsh input.tfi[aria-label='Filtrar Cuenta']"};
 function go(k,c=false,ct=false){cur=k;CFG=c;CT=ct;nav();view();const i=FOC[k]&&$(FOC[k]);if(i)i.focus({preventScroll:true})}
 // Enlace de cada módulo: la dirección termina en #/nombre-del-módulo (por ejemplo #/cuentas), así se puede recargar, guardar o compartir
-const MSLUG={clientes:'usuarios',pagos:'ingresos',horas:'horas-trabajadas',config:'configuracion'},mslug=k=>MSLUG[k]||k,
+const MSLUG={resumen:'panel',clientes:'usuarios',pagos:'ingresos',horas:'horas-trabajadas',config:'configuracion'},mslug=k=>MSLUG[k]||k,
  mroute=()=>{const[h,c]=decodeURIComponent(location.hash.replace(/^#\/?/,'')).toLowerCase().split('/');
   // Configuración: #/configuracion (equipo) o #/configuracion/<módulo>; también se aceptan los enlaces viejos #/<módulo>/configuracion
   if(h==='configuracion'&&c){const m=Object.keys(MCFG).find(x=>mslug(x)===c);if(m)return{k:m,c:true,ct:false}}
+  if(h==='resumen'||h==='horas-trabajadas')return{k:'resumen',c:false,ct:false};   // enlaces viejos
   const k=Object.keys(tabs).find(k=>mslug(k)===h);return k?{k,c:c==='configuracion'&&!!MCFG[k],ct:k==='cuentas'&&c==='correos'}:null},
  mhash=()=>(mroute()||{}).k||null;
 function msync(){if(CFG&&!MCFG[cur])CFG=0;if(cur!=='cuentas'||CFG)CT=false;const h=CFG?'#/configuracion/'+mslug(cur):'#/'+mslug(cur)+(CT?'/correos':'');if(location.hash!==h)history[mhash()?'pushState':'replaceState'](null,'',h);document.title=(CFG?'Configuración · '+(tabs[cur]||MCFG[cur].t):(tabs[cur]||'Gestión')+(CT?' · Correos':''))+' · Marketitech'}
@@ -887,7 +900,7 @@ function hpage(){
  const we=canEdit(),emps=D.empleados.filter(e=>e.estado==='activo');if(!HE||!emps.some(e=>e.id===HE))HE=emps[0]?.id;
  const e=D.empleados.find(x=>x.id===HE),dn=e?hdays(HM):0,mid=Math.min(14,dn);
  const q1=e?hquinc(e.id,HM,1,mid):{horas:0,pago:0},q2=e?hquinc(e.id,HM,mid+1,dn):{horas:0,pago:0};
- return `<div class="top"><h2>Horas trabajadas${inf(we?'Haz clic en un día para reportar las horas laboradas. El pago se calcula por quincena: del 1 al 14 y del 15 al último día del mes.':'Tu rol es de solo lectura.')}</h2>${isAdmin()||we?`<button class="g" onclick="go('horas',true)">Empleados y valor por hora</button>`:''}</div>
+ return `<div class="top"><h3 class="phh">Horas trabajadas${inf(we?'Haz clic en un día para reportar las horas laboradas. El pago se calcula por quincena: del 1 al 14 y del 15 al último día del mes.':'Tu rol es de solo lectura.')}</h3>${isAdmin()||we?`<button class="g" onclick="go('horas',true)">Empleados y valor por hora</button>`:''}</div>
  ${we&&HN?`<form id="hnf" class="hnf" onsubmit="hadd(event)"><label>Nombre del empleado<input name="nombre" required maxlength="80" autocomplete="off"></label><label>Valor por hora<input name="valor_hora" type="number" min="0" step="100" value="8400" required></label><button>Guardar</button><button type="button" class="g" onclick="HN=0;view()">Cancelar</button></form>`:''}
  <div class="fc" style="margin-bottom:16px">${emps.map(x=>`<button class="ch${x.id===HE?' on':''}" onclick="HE='${x.id}';view()">${esc(x.nombre)}</button>`).join('')||`<span class="mu">Aún no hay empleados activos. Agrégalos en <a href="#/configuracion/horas-trabajadas">Empleados y valor por hora</a>.</span>`}</div>
  ${e?`<div class="hhead"><div class="hmn"><button class="g" onclick="hshift(-1)">‹</button><h3>${hlbl(HM)}</h3><button class="g" onclick="hshift(1)">›</button></div>
@@ -950,7 +963,7 @@ const MCFG={
  planes:{t:'Planes',d:'Cada plan (por ejemplo Fantasía) puede tener varias versiones (Fantasía2, Fantasía3…), una por fila, cada una con sus precios de venta: PVP del mes y del día por cuenta completa, y precio por perfil al mes y por día (para cobrar por días en vez de por mes). En las cuentas se ve la versión. Cada cuenta toma de su plan la cantidad de perfiles.',h:()=>tbl('planes')},
  suscripciones:{d:'Importación de suscripciones.',h:()=>canEdit()?`<div class="pn3"><h4>Importar suscripciones desde un archivo</h4><p class="mu" style="margin:0 0 10px">Sube un archivo de Excel guardado como CSV con: ID de cuenta, Documento del usuario, Monto, Periodicidad, Próximo cobro, Estado, Plan (versión) y, si quieres, perfil, fecha de inicio, día de pago, notas y los datos de la regla. Descarga el formato para ver el orden. Si el usuario ya tiene una suscripción en esa cuenta, se actualiza.</p><button onclick="imp('suscripciones')">Importar suscripciones</button> <button class="g" onclick="sfmt()">Descargar formato</button></div>`:'<p class="mu">Tu rol es de solo lectura: no puedes importar.</p>'},
  pagos:{d:'Cuentas de recaudo: donde pagan los clientes. Se eligen al registrar un ingreso.',h:()=>tbl('cuentas_recaudo')},
- horas:{d:'Empleados y su valor por hora. Los inactivos no aparecen en Horas trabajadas, pero se conservan sus horas.',h:()=>tbl('empleados')},
+ horas:{t:'Horas trabajadas',d:'Empleados y su valor por hora. Los inactivos no aparecen en Horas trabajadas, pero se conservan sus horas.',h:()=>tbl('empleados')},
  gastos:{d:'Medios de pago e importación de gastos.',h:()=>(canEdit()?`<div class="pn3" style="margin-bottom:28px"><h4>Importar gastos desde un archivo</h4><p class="mu" style="margin:0 0 10px">Sube un archivo de Excel guardado como CSV con: ID de cuenta, Monto, Fecha, Cubre desde, Días y Medio de pago.</p><button onclick="imp('gastos')">Importar gastos</button> <button class="g" onclick="gfmt()">Descargar formato</button></div>`:'')+tbl('medios_pago')}};
 // Pestañas del módulo Configuración: Equipo y los ajustes de cada módulo
 const CTABS=()=>[['config','Equipo'],...Object.keys(MCFG).map(k=>[k,tabs[k]||MCFG[k].t])];
@@ -969,11 +982,11 @@ function view0(){
  ACT=new Set(D.suscripciones.filter(s=>['activa','por cancelar'].includes(s.estado)).map(s=>s.cliente_id));CBO.length=0;tbar();tbadge();$('#main').className=!CFG&&['cuentas','config','gastos','clientes','suscripciones','pagos','deudas','retiros'].includes(cur)?'wide':'';
  $('#q').hidden=!CFG&&['suscripciones','pagos','gastos','deudas','retiros'].includes(cur);   // estos módulos tienen su propio buscador junto a "Añadir"
  if(CFG&&MCFG[cur])return $('#main').innerHTML=`<h2>Configuración · ${tabs[cur]||MCFG[cur].t}</h2><p class="mu" style="margin:4px 0 24px">${MCFG[cur].d}</p>`+MCFG[cur].h();
- if(cur==='resumen')return $('#main').innerHTML=resumen();
+ if(cur==='resumen')return $('#main').innerHTML=panel();
  if(cur==='guia')return $('#main').innerHTML=guia();
  if(cur==='config')return $('#main').innerHTML=eqpage();
  if(cur==='clientes'&&UT!=='lista')return $('#main').innerHTML=informe(UT);
- if(cur==='horas')return $('#main').innerHTML=hpage();
+ if(cur==='horas')return $('#main').innerHTML=panel();
  const m=M[cur];
  $('#main').innerHTML=(cur==='cuentas'?cuentas():cur==='suscripciones'?subs():cur==='pagos'?ipage():XP[cur]?xpage(cur):cur==='gastos'?gpage():tbl(cur))+(m.sub?`<div style="margin-top:36px">${tbl(m.sub)}</div>`:'');
  document.querySelectorAll('.qf form').forEach(pf);if(cur==='gastos'&&GN&&$('#gnw'))gchg($('#gnw'));
@@ -1595,14 +1608,14 @@ const ATJ=[
  ['Ctrl+;','También pone la fecha de hoy en un campo de fecha'],
  ['↓','En un campo con buscador o de fecha, abre la lista o el calendario']];
 const GUIA=[
- {ic:'resumen',t:'Resumen',d:'Tu tablero del mes de un vistazo.',p:['Elige el mes arriba y compáralo con el anterior.','Las alertas te dicen qué atender hoy: cuentas por pagar, mora y cobros cercanos.','Abajo ves ingresos contra gastos de los últimos 6 meses.']},
+ {ic:'resumen',t:'Panel',d:'Lo del día para todo el equipo. Reemplaza al Resumen.',p:['Arriba: clientes activos, suscripciones activas, en mora y cuentas por pagar. Haz clic en cada cifra para ir al módulo.','Novedades: pulsa "+ Publicar novedad" para compartir un comunicado importante. "Fijar" lo deja siempre arriba.','Tareas: crea la tarea con responsable y fecha límite. Quien la hace pulsa "Empezar" (queda la fecha y hora de inicio) y luego "Terminar".','Abajo están las Horas trabajadas (ya no están en el menú lateral).','La pestaña Finanzas tiene el antiguo Resumen: balance del mes, comparación con el mes anterior y gráficas.']},
  {ic:'clientes',t:'Usuarios',d:'Tus clientes y sus datos de contacto.',p:['Busca por nombre, documento o WhatsApp.','Las pestañas de arriba muestran informes: activos, por plataforma y antigüedad.','Importa muchos usuarios a la vez desde un archivo CSV.']},
  {ic:'cuentas',t:'Cuentas',d:'Las cuentas de cada plataforma y sus perfiles.',demo:'<span class="ptag" style="background:#fde8e9;color:#7a0a10;border-color:#f6b8bc"><b>N101</b></span> <span class="ptag" style="background:#e7ecfb;color:#0a2273;border-color:#b5c3f1"><b>D104</b></span>',p:['El ID de la cuenta lleva el color de su plataforma.','La pestaña Correos separa las cuentas de Gmail.','El plan de la cuenta define cuántos perfiles tiene.','El buscador de la barra de arriba busca cuentas desde cualquier módulo. En Gastos, Suscripciones e Ingresos no aparece: ahí usas el buscador que está junto a "Añadir".']},
  {ic:'suscripciones',t:'Suscripciones',d:'Qué cliente usa qué cuenta, su plan y su estado.',demo:'<span class="pill sle ok">A</span> Activa · <span class="pill sle warn">C</span> Por cancelar · <span class="pill sle mu">G</span> Gratis · <span class="pill sle mu">P</span> Pausada · <span class="pill sle bad">X</span> Cancelada',p:['El estado se muestra con una letra; pasa el mouse para ver el nombre.','Cada suscripción puede tener su propia versión del plan (de la misma plataforma).','Arriba, en una sola fila: título, "+ Añadir suscripción", el buscador, Tareas y Editar vista.','Las columnas van en grupos de color: Cliente (ámbar, con las Notas), Perfil (verde), Cuenta (gris: Email, 🔑 la contraseña y 🗝️ Datos de acceso, que copia el mensaje con correo, contraseña y perfil listo para enviar), Renovación (lila: Día, Precio y Mora: el día de pago, el precio y los días en mora) y Regla (azul).','Los datos de la regla están agrupados en azul al final: N (nombre), A (asuntos), @ (un botón que copia el email principal del usuario, tomado de Usuarios; pasa el mouse para verlo) y ✓ (estado). N, A y @ son botones: un clic copia el dato para pegarlo. En ✓ marca la casilla cuando la regla quede creada: se pone verde; si la suscripción está activa y falta marcarla, la celda se ve roja tenue.','Se calculan solos: Precio (el PVP Mes del plan, en Configuración → Planes), Día de pago (hasta cuándo cubre su último ingreso), Días en mora y Fecha de inicio (el día en que se crea).']},
  {ic:'pagos',t:'Ingresos',d:'Lo que te pagan los clientes.',p:['Pulsa "+ Añadir ingreso": se abre una fila nueva arriba de la tabla (sin ventana emergente). Llénala en orden: documento del cliente, fecha del comprobante, valor, cuenta de destino y suscripción; luego "Guardar" o Enter.','Al elegir el documento, la columna ID lista solo las suscripciones de ese cliente con su próximo pago; si tiene una sola activa, queda elegida.','Al guardar, el próximo cobro de la suscripción se mueve solo.','Funciona como Suscripciones: buscador, filtros bajo cada título, Editar vista y el lápiz para corregir. Arriba ves el total de lo que estás filtrando.']},
  {ic:'gastos',t:'Gastos',d:'Lo que pagas por las cuentas.',demo:'<span class="pill mu">Borrador</span> → <button type="button" class="grb" tabindex="-1">Confirmar gasto</button> → <span class="pill ok">Registrado</span> 🔒',p:['Pulsa "+ Añadir gasto": se abre una fila arriba y se guarda sola como borrador.','Cuando esté completo pulsa "Confirmar gasto" (o Enter).','Un gasto registrado ya no se puede editar ni eliminar.','Para corregir una fila (un gasto en borrador o una suscripción) pulsa el lápiz al final de la fila.','La pestaña "Cuentas por pagar ahora" te dice qué renovar.']},
  {ic:'deudas',t:'Deudas y Retiros',d:'Lo que te deben, lo que debes y lo que retiras.',p:['Funcionan como Suscripciones: fila compacta arriba, buscador, filtros (con casillas), Editar vista, el lápiz para corregir y el total de lo que filtras.','Marca los abonos a medida que te pagan.','Los retiros restan de tu dinero disponible en el Resumen.']},
- {ic:'horas',t:'Horas trabajadas',d:'Horas de tu equipo y pago por quincena.',p:['Haz clic en un día del calendario para anotar las horas.','El pago de cada quincena se calcula con el valor por hora.']},
+ {ic:'horas',t:'Horas trabajadas',d:'Horas de tu equipo y pago por quincena. Están al final del Panel.',p:['Haz clic en un día del calendario para anotar las horas.','El pago de cada quincena se calcula con el valor por hora.']},
  {ic:'config',t:'Configuración',d:'Los ajustes de cada módulo, en pestañas.',p:['Equipo: invita personas y apruébalas; elige su rol.','Planes: versiones, perfiles y precios (mes, día, por perfil).','Importaciones de gastos y suscripciones, medios de pago y empleados.']}];
 function guia(){return `<div class="top gtop"><h2>Guía de uso</h2></div><p class="mu gdi">Todo lo que necesitas para usar la app, en pocas palabras. Vuelve aquí cuando quieras.</p>
  <h3 class="gdh">⌨️ Atajos de teclado y mouse</h3><div class="gdk">${ATJ.map(([k,t])=>`<div class="gdr"><span class="gdkk">${k.includes('clic')||k==='Clic'?`<kbd class="ms">🖱 ${k}</kbd>`:K(k)}</span><span>${t}</span></div>`).join('')}</div>
@@ -1619,6 +1632,38 @@ function guia(){return `<div class="top gtop"><h2>Guía de uso</h2></div><p clas
 let RMES='';
 const rmk=(y,m)=>{const d=new Date(y,m,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 function rmov(n){const[y,m]=(RMES||today().slice(0,7)).split('-').map(Number);RMES=n===0?'':rmk(y,m-1+n);if(RMES===today().slice(0,7))RMES='';view()}
+// Panel: lo del día para todo el equipo (conteos, novedades, tareas y horas). La pestaña Finanzas guarda el antiguo Resumen.
+let PT='inicio',NVN=0,ACN=0,ACV=0;
+const hora=t=>t?new Date(t).toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'}):'',fh=t=>t?`${fdate(new Date(t).toLocaleDateString('en-CA'))} ${hora(t)}`:'';
+function panel(){const we=canEdit();
+ return `<div class="top rtop"><h2>Panel</h2><div class="ptb" role="tablist">${[['inicio','Inicio'],['finanzas','Finanzas']].map(([k,l])=>`<button class="${PT===k?'on':''}" onclick="PT='${k}';view()">${l}</button>`).join('')}</div></div>`+(PT==='finanzas'?resumen():pinicio(we))}
+function pinicio(we){const t=today(),act=D.suscripciones.filter(s=>s.estado==='activa'),mora=D.suscripciones.filter(x=>dias(x)>0),TA=tareas(),tv=TA.filter(x=>x.d<=0).length,
+  K=[['Clientes activos',ACT.size,"go('clientes')",'clientes'],['Suscripciones activas',act.length,"go('suscripciones')",'suscripciones'],['En mora',mora.length,"go('suscripciones')",mora.length?'bad':''],['Cuentas por pagar hoy o vencidas',tv,'tpanel(1)',tv?'warn':'']];
+ return `<div class="pk">${K.map(([l,v,on,c])=>`<button class="pkc ${c}" onclick="${on}"><span>${l}</span><b>${v}</b></button>`).join('')}</div>
+ <div class="pg2"><section class="pn3 pnv">${pnov(we)}</section><section class="pn3 pac">${pact(we)}</section></div>
+ <section class="phr">${hpage()}</section>`}
+// Novedades: comunicados para el equipo. Las fijadas van primero.
+function pnov(we){const L=[...D.novedades].sort((a,b)=>(b.fijada-a.fijada)||(a.created_at<b.created_at?1:-1));
+ return `<div class="pnh"><h3>Novedades</h3>${we&&!NVN?'<button class="g" onclick="NVN=1;view();setTimeout(()=>$(\'#nvf input\').focus())">+ Publicar novedad</button>':''}</div>
+ ${we&&NVN?`<form id="nvf" class="pfm" onsubmit="nvadd(event)"><input name="titulo" placeholder="Título del comunicado" required maxlength="120" autocomplete="off"><textarea name="texto" rows="3" placeholder="Escribe el comunicado…"></textarea><div class="row"><label class="pck"><input type="checkbox" name="fijada"> Fijar arriba</label><button type="button" class="g" onclick="NVN=0;view()">Cancelar</button><button>Publicar</button></div></form>`:''}
+ ${L.length?`<ul class="pnl">${L.map(n=>`<li class="${n.fijada?'fij':''}"><div class="pnt"><b>${n.fijada?'📌 ':''}${esc(n.titulo)}</b>${we?`<span class="pna"><button class="g" onclick="nvfij('${n.id}')" title="${n.fijada?'Desfijar':'Fijar arriba'}">${n.fijada?'Desfijar':'Fijar'}</button><button class="g d" onclick="del('${n.id}','novedades')" title="Eliminar">✕</button></span>`:''}</div>${n.texto?`<p>${esc(n.texto).replace(/\n/g,'<br>')}</p>`:''}<small class="mu">${fh(n.created_at)}${n.autor?' · '+esc(n.autor):''}</small></li>`).join('')}</ul>`:'<p class="mu" style="margin:0">Aún no hay novedades. Publica aquí los comunicados importantes para el equipo.</p>'}`}
+async function nvadd(e){e.preventDefault();const f=new FormData(e.target),o={titulo:f.get('titulo').trim(),texto:f.get('texto').trim()||null,fijada:!!f.get('fijada'),autor:UEM||null};
+ const{error}=await db.from('novedades').insert(o);if(error)return toast(emsg(error));NVN=0;await rl('novedades');view();toast('Novedad publicada')}
+async function nvfij(id){const n=D.novedades.find(x=>x.id===id);if(!n)return;const{error}=await db.from('novedades').update({fijada:!n.fijada}).eq('id',id);if(error)return toast(emsg(error));await rl('novedades');view()}
+// Tareas del equipo: Pendiente → En curso (al pulsar "Empezar" queda la fecha y hora de inicio) → Terminada
+function pact(we){const E=D.empleados.filter(e=>e.estado==='activo'),en=id=>(D.empleados.find(e=>e.id===id)||{}).nombre,t=today(),
+  A=D.actividades,P=A.filter(a=>a.estado==='pendiente').sort((a,b)=>(a.vence||'9')<(b.vence||'9')?-1:1),C=A.filter(a=>a.estado==='en curso').sort((a,b)=>a.inicio<b.inicio?-1:1),T=A.filter(a=>a.estado==='terminada').sort((a,b)=>(a.fin||'')<(b.fin||'')?1:-1),
+  it=a=>{const v=a.vence&&a.estado!=='terminada'?dd(t,a.vence):null;return `<li><div class="pnt"><b>${esc(a.titulo)}</b>${we?`<span class="pna">${a.estado==='pendiente'?`<button onclick="acst('${a.id}','en curso')">Empezar</button>`:a.estado==='en curso'?`<button onclick="acst('${a.id}','terminada')">Terminar</button>`:`<button class="g" onclick="acst('${a.id}','en curso')" title="Volver a En curso">Reabrir</button>`}<button class="g pen" onclick="edit('${a.id}','actividades')" title="Editar" aria-label="Editar">${PEN}</button><button class="g d" onclick="del('${a.id}','actividades')" title="Eliminar">✕</button></span>`:''}</div>
+   <small class="mu">${[a.responsable_id?esc(en(a.responsable_id)||''):'Sin responsable',a.vence&&a.estado!=='terminada'?`<span class="${v<0?'bad':v===0?'warn':''}">Fecha límite ${fdate(a.vence)}</span>`:'',a.inicio?'Empezó '+fh(a.inicio):'',a.fin&&a.estado==='terminada'?'Terminó '+fh(a.fin):''].filter(Boolean).join(' · ')}</small>${a.detalle?`<p>${esc(a.detalle)}</p>`:''}</li>`},
+  G=[['Pendientes',P],['En curso',C],['Terminadas',ACV?T:T.slice(0,3)]];
+ return `<div class="pnh"><h3>Tareas</h3>${we&&!ACN?'<button class="g" onclick="ACN=1;view();setTimeout(()=>$(\'#acf input\').focus())">+ Nueva tarea</button>':''}</div>
+ ${we&&ACN?`<form id="acf" class="pfm" onsubmit="acadd(event)"><input name="titulo" placeholder="¿Qué hay que hacer?" required maxlength="160" autocomplete="off"><div class="pfr"><label>Responsable<select name="responsable_id"><option value="">Sin responsable</option>${E.map(e=>`<option value="${e.id}">${esc(e.nombre)}</option>`).join('')}</select></label><label>Fecha límite${dp('vence','')}</label></div><textarea name="detalle" rows="2" placeholder="Detalle (opcional)"></textarea><div class="row"><button type="button" class="g" onclick="ACN=0;view()">Cancelar</button><button>Crear tarea</button></div></form>`:''}
+ ${A.length?G.map(([l,R])=>R.length?`<h4 class="pgh">${l} <span class="mu">· ${l==='Terminadas'?T.length:R.length}</span></h4><ul class="pnl">${R.map(it).join('')}</ul>${l==='Terminadas'&&T.length>3?`<button class="g rmore" onclick="ACV=!ACV;view()">${ACV?'Ver menos':'Ver todas'}</button>`:''}`:'').join(''):'<p class="mu" style="margin:0">Aún no hay tareas. Crea una y la persona pulsa "Empezar" cuando inicie la actividad.</p>'}`}
+async function acadd(e){e.preventDefault();const f=new FormData(e.target),o={titulo:f.get('titulo').trim(),responsable_id:f.get('responsable_id')||null,vence:f.get('vence')||null,detalle:f.get('detalle').trim()||null};
+ const{error}=await db.from('actividades').insert(o);if(error)return toast(emsg(error));ACN=0;await rl('actividades');view();toast('Tarea creada')}
+async function acst(id,st){if(!canEdit())return;const a=D.actividades.find(x=>x.id===id);if(!a)return;const now=new Date().toISOString(),o={estado:st};
+ if(st==='en curso'){if(!a.inicio)o.inicio=now;o.fin=null}if(st==='terminada'){o.fin=now;if(!a.inicio)o.inicio=now}
+ const{error}=await db.from('actividades').update(o).eq('id',id);if(error)return toast(emsg(error));await rl('actividades');view();toast(st==='en curso'?(a.estado==='terminada'?'Tarea reabierta':`Tarea en curso: inicio ${hora(o.inicio||a.inicio)}`):'Tarea terminada')}
 function resumen(){
  const MK=RMES||today().slice(0,7),[Y,Mo]=MK.split('-').map(Number),PK=rmk(Y,Mo-2),act0=MK===today().slice(0,7),
   inM=(k,f,mk,w=()=>1)=>D[k].filter(r=>String(r[f]||'').slice(0,7)===mk&&w(r)).reduce((a,r)=>a+Number(r.monto||0),0),
@@ -1637,7 +1682,7 @@ function resumen(){
   sus=s=>{const a=D.cuentas.find(x=>x.id===s.cuenta_id);return a?pn(pa(a)):''},
   AL=[[tv,`${tv} ${tv===1?'cuenta por pagar vencida':'cuentas por pagar vencidas'}`,'bad',"tpanel(1)"],[th,`${th} ${th===1?'cuenta vence':'cuentas vencen'} hoy`,'warn',"tpanel(1)"],[mora.length,`${mora.length} ${mora.length===1?'suscripción en mora':'suscripciones en mora'}`,'bad',"go('suscripciones')"],[gz,`${gz} ${gz===1?'gasto se cruza':'gastos se cruzan'} con otro (revisa reembolsos)`,'warn',"go('gastos')"],[ip,`${ip} ${ip===1?'persona espera':'personas esperan'} aprobación en el equipo`,'warn',"go('config')"]].filter(x=>x[0]),
   st=[['Ingresos del mes',money(I),vs(I,IP)],['Gastos del mes',money(G),vs(G,GP,1)],['Retiros del mes',money(R),''],['Por cobrar',money(deuda('por cobrar')),''],['Por pagar',money(deuda('por pagar')),''],['Ingreso mensual de suscripciones',money(mrr),'<small class="rvs">lo que dejan al mes las suscripciones activas</small>'],['Suscripciones activas',act.length,''],['Usuarios activos',D.clientes.filter(c=>cest(c)==='activo').length,'']];
- return `<div class="top rtop"><h2>Resumen</h2><div class="rnav"><button class="g" onclick="rmov(-1)" aria-label="Mes anterior">‹</button><b>${nom}</b><button class="g" onclick="rmov(1)" aria-label="Mes siguiente" ${act0?'disabled':''}>›</button>${act0?'':'<button class="g" onclick="rmov(0)">Este mes</button>'}</div></div>
+ return `<div class="top rtop"><span></span><div class="rnav"><button class="g" onclick="rmov(-1)" aria-label="Mes anterior">‹</button><b>${nom}</b><button class="g" onclick="rmov(1)" aria-label="Mes siguiente" ${act0?'disabled':''}>›</button>${act0?'':'<button class="g" onclick="rmov(0)">Este mes</button>'}</div></div>
  ${AL.length&&act0?`<div class="ral">${AL.map(([,txt,c,on])=>`<button class="${c}" onclick="${on}">${txt} ›</button>`).join('')}</div>`:''}
  <section class="hero"><p>Lo que quedó en ${nom}: ingresos menos gastos y retiros</p><div class="big">${money(B)}</div>
  <div class="bar"><i style="width:${pc(G)}%;background:var(--rd)"></i><i style="width:${pc(R)}%;background:#8b8f98"></i><i style="flex:1;background:var(--ac)"></i></div>
