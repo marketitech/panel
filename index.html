@@ -60,7 +60,7 @@ button.lk{background:none;padding:0;font-weight:600;color:var(--mu);text-decorat
  </form>
 </section>
 
-<!-- 2 · Crear contraseña (obligatorio la primera vez) -->
+<!-- 2 · Cambiar contraseña (opcional, desde Mis cuentas) -->
 <section id="v-clave" hidden>
  <img class="logo" src="logo.png" alt="Marketitech">
  <form class="card" id="f-clave" novalidate>
@@ -88,7 +88,7 @@ button.lk{background:none;padding:0;font-weight:600;color:var(--mu);text-decorat
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
 <script>
-// Portal de clientes (portada de app.marketitech.com). El cliente entra con su número de documento; por dentro su usuario es <cédula>@clientes.marketitech.com.
+// Portal de clientes (portada de app.marketitech.com). El cliente entra con su número de documento y la contraseña de 6 dígitos que le enviamos (puede cambiarla si quiere); por dentro su usuario es <cédula>@clientes.marketitech.com.
 // Solo puede pedir sus propios datos (función portal_datos en Supabase); no tiene acceso a las tablas del panel.
 const SUPABASE_URL='https://ejbvqateictyfycefjtc.supabase.co',SUPABASE_KEY='sb_publishable_lcFoyeo5pAL4sCb-x5OvUQ_IYSSCjMJ',DOMINIO='clientes.marketitech.com';
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'mkt-portal-clientes'}});
@@ -108,7 +108,6 @@ async function iniciar(){
  const{data,error}=await db.rpc('portal_datos');
  if(error||!data){await db.auth.signOut();ver('v-login');return fallo('e-login','Este ingreso es solo para clientes. Si eres del equipo, entra por app.marketitech.com/acceso.')}
  DAT=data;CED=CED||session.user.email.split('@')[0];
- if(DAT.debe_cambiar)return cambiar(true);
  mostrar()}
 
 function fallo(id,m){const e=$('#'+id);e.textContent=m;e.hidden=!m}
