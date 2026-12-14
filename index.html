@@ -307,7 +307,7 @@ const M={
   ['ua','Usuarios activos','calc',0,r=>nEst(r,'activa')],['uc','Usuarios a cancelar','calc',0,r=>nEst(r,'por cancelar')],['ug','Usuarios gratis','calc',0,r=>nEst(r,'gratis')],
   ['ud','Usuarios disponibles','calc',0,r=>NP(r)-OC(r).length],
   ['renovacion','Fecha de renovación','date'],['instr','Instrucción de pago','text'],['forma_pago','Forma de pago','text'],['no_renovar','No renovar','bool']]},
- suscripciones:{t:'Suscripciones',f:[['cliente_id','Usuario','@clientes.nombre',1],['cuenta_id','Cuenta','@cuentas.email',1],['monto','Monto','number',1],['periodicidad','Periodicidad',['mensual','trimestral','anual']],['proximo_cobro','Próximo cobro','date'],['estado','Estado',['activa','por cancelar','gratis','pausada','cancelada']]]},
+ suscripciones:{t:'Suscripciones',f:[['cliente_id','Usuario','@clientes.nombre',1],['cuenta_id','Cuenta','@cuentas.email',1],['plan_id','Plan','@planes.nombre'],['monto','Monto','number',1],['periodicidad','Periodicidad',['mensual','trimestral','anual']],['proximo_cobro','Próximo cobro','date'],['estado','Estado',['activa','por cancelar','gratis','pausada','cancelada']]]},
  pagos:{t:'Ingresos',sheet:[20,19,9,9,12,10,11,10],f:[['cliente_id','Usuario','@clientes.nombre'],['suscripcion_id','Suscripción','@suscripciones.id'],['monto','Monto','number',1],['fecha','Fecha','date',1],['cuenta_recaudo_id','Cuenta de recaudo','@cuentas_recaudo.nombre'],['metodo','Método',['transferencia','efectivo','tarjeta','otro']],['nota','Nota','text']]},
  gastos:{t:'Gastos',noadd:1,f:[['cuenta_id','Cuenta','@cuentas.email',1],['fecha','Fecha','date',1],['concepto','Concepto','text'],['categoria','Categoría','text'],['monto','Monto','number',1],['medio_pago_id','Medio de pago','@medios_pago.nombre'],['inicio','Inicio','date',1],['duracion','Duración','int',1],['unidad','Unidad',['meses','días','semanas','años']],['fin','Finaliza','calc',0,r=>{const e=fin(r.inicio,r.duracion,r.unidad);return e?fdate(e):'—'}]]},
  deudas:{t:'Deudas',sheet:[26,12,12,12,12,11,15],auto:'cliente_id',nn:['cliente_id','tipo','abonado'],def:()=>({tipo:'por cobrar',estado:'pendiente'}),uno:'deuda',f:[['cliente_id','Usuario','@clientes.nombre',1],['tipo','Tipo',['por cobrar','por pagar']],['monto','Monto','number',1],['abonado','Abonado','number'],['vencimiento','Vence','date'],['estado','Estado',['pendiente','pagada']]]},
@@ -472,9 +472,12 @@ function cbk(e,i){const p=i.nextElementSibling,L=[...p.querySelectorAll('.cbo')]
  else if(e.key==='Escape')p.hidden=true}
 addEventListener('scroll',e=>{if(e.target.closest&&e.target.closest('.cbp'))return;document.querySelectorAll('.cbp:not([hidden])').forEach(p=>p.hidden=true);document.querySelectorAll('.dpp:not([hidden])').forEach(p=>dpl(p.previousElementSibling))},true);
 
+// Opciones limitadas según la fila que se edita: el plan solo puede ser de la plataforma de la cuenta
+let CTLR=null;
+const OFL={plan_id:r=>{const pf=r.cuenta_id?pa(D.cuentas.find(a=>a.id===r.cuenta_id)||{}):r.plataforma_id;return pf?p=>p.plataforma_id===pf:null}};
 const ctl=([k,l,t,q],v,x='')=>{
  if(Array.isArray(t)){if(v===''||v==null)v=t[0];return t.length>3&&t[0]!==''?cb(k,t.map(o=>[o,cap(o)]),v,x,1):`<select name="${k}" ${x}>${t.map(o=>`<option value="${esc(o)}" ${v===o?'selected':''}>${o===''?'—':esc(cap(o))}</option>`).join('')}</select>`}
- if(t[0]==='@'){const[tb,c]=t.slice(1).split('.'),o=D[tb].map(r=>[r.id,lab(tb,r,c)]).sort((a,b)=>String(a[1]).localeCompare(String(b[1]),'es'));
+ if(t[0]==='@'){const[tb,c]=t.slice(1).split('.'),fl=CTLR&&OFL[k]?OFL[k](CTLR):null,o=D[tb].filter(r=>!fl||fl(r)||r.id===v).map(r=>[r.id,lab(tb,r,c)]).sort((a,b)=>String(a[1]).localeCompare(String(b[1]),'es'));
   return o.length>3?cb(k,q?o:[['','Ninguno'],...o],v,x,q):`<select name="${k}" ${q?'required':''} ${x}><option value="">Ninguno</option>${o.map(r=>`<option value="${r[0]}" ${v===r[0]?'selected':''}>${esc(r[1])}</option>`).join('')}</select>`}
  if(t==='date')return dp(k,v,x,q);
  return `<input name="${k}" type="${{int:'number',secret:'text'}[t]||t}" ${t==='number'?'step="any" min="0"':t==='int'?'step="1" min="1"':''} ${q?'required':''} value="${esc(v)}" ${x}>`};
@@ -895,7 +898,7 @@ let CFG=false,CT=false;
 const MCFG={
  cuentas:{d:'Plataformas. Cada cuenta toma de su plan la cantidad de perfiles. La letra del ID indica la plataforma al importar (por ejemplo N para Netflix), y las plataformas de tipo Correo (como Gmail) se ven en la pestaña Correos.',h:()=>tbl('plataformas')+`<p class="mu" style="margin-top:24px">Los planes de cada plataforma se manejan en <a href="#/configuracion/planes" onclick="event.preventDefault();go('planes',true)">Configuración → Planes</a>.</p>`},
  planes:{t:'Planes',d:'Cada plan (por ejemplo Fantasía) puede tener varias versiones (Fantasía2, Fantasía3…), una por fila, cada una con sus precios de venta: PVP del mes y del día por cuenta completa, y precio por perfil al mes y por día (para cobrar por días en vez de por mes). En las cuentas se ve la versión. Cada cuenta toma de su plan la cantidad de perfiles.',h:()=>tbl('planes')},
- suscripciones:{d:'Importación de suscripciones.',h:()=>canEdit()?`<div class="pn3"><h4>Importar suscripciones desde un archivo</h4><p class="mu" style="margin:0 0 10px">Sube un archivo de Excel guardado como CSV con: ID de cuenta, Documento del usuario, Monto, Periodicidad, Próximo cobro y Estado. Si el usuario ya tiene una suscripción en esa cuenta, se actualiza.</p><button onclick="imp('suscripciones')">Importar suscripciones</button> <button class="g" onclick="sfmt()">Descargar formato</button></div>`:'<p class="mu">Tu rol es de solo lectura: no puedes importar.</p>'},
+ suscripciones:{d:'Importación de suscripciones.',h:()=>canEdit()?`<div class="pn3"><h4>Importar suscripciones desde un archivo</h4><p class="mu" style="margin:0 0 10px">Sube un archivo de Excel guardado como CSV con: ID de cuenta, Documento del usuario, Monto, Periodicidad, Próximo cobro, Estado y Plan (versión). Si el usuario ya tiene una suscripción en esa cuenta, se actualiza.</p><button onclick="imp('suscripciones')">Importar suscripciones</button> <button class="g" onclick="sfmt()">Descargar formato</button></div>`:'<p class="mu">Tu rol es de solo lectura: no puedes importar.</p>'},
  pagos:{d:'Cuentas de recaudo: donde pagan los clientes. Se eligen al registrar un ingreso.',h:()=>tbl('cuentas_recaudo')},
  horas:{d:'Empleados y su valor por hora. Los inactivos no aparecen en Horas trabajadas, pero se conservan sus horas.',h:()=>tbl('empleados')},
  gastos:{d:'Medios de pago e importación de gastos.',h:()=>(canEdit()?`<div class="pn3" style="margin-bottom:28px"><h4>Importar gastos desde un archivo</h4><p class="mu" style="margin:0 0 10px">Sube un archivo de Excel guardado como CSV con: ID de cuenta, Monto, Fecha, Cubre desde, Días y Medio de pago.</p><button onclick="imp('gastos')">Importar gastos</button> <button class="g" onclick="gfmt()">Descargar formato</button></div>`:'')+tbl('medios_pago')}};
@@ -994,7 +997,7 @@ $('#main').addEventListener('mouseover',e=>{const c=e.target.closest&&e.target.c
 function ce(td,k,id,fk){
  if(!canEdit())return;
  const f=M[k].f.find(x=>x[0]===fk);if(!f||td.querySelector('[name]'))return;
- const r=id==='new'?NW:D[k].find(x=>x.id===id);td.classList.add('ed');td.innerHTML=ctl(f,r[fk]??'',`data-id="${id}"`);
+ const r=id==='new'?NW:D[k].find(x=>x.id===id);td.classList.add('ed');CTLR=r;td.innerHTML=ctl(f,r[fk]??'',`data-id="${id}"`);CTLR=null;
  const el=td.querySelector('[name]'),fo=td.querySelector('.cbi,.dpi')||el;let done=0;
  const save=async()=>{if(done)return;done=1;if(id==='new')NW[fk]=el.value===''?null:el.value;else if(String(r[fk]??'')!==el.value)await sv(el,k);view()};
  if(fo!==el){el.onchange=save;fo.addEventListener('keydown',e=>{if(e.key==='Escape'){done=1;view()}});fo.addEventListener('blur',()=>setTimeout(()=>{if(!done){done=1;view()}},150))}
@@ -1006,7 +1009,8 @@ function cp(b){const t=b.dataset.t,o=b.dataset.o||(b.dataset.o=b.textContent),ok
 
 // Suscripciones: mismo diseño que Gastos (título compacto, botón para añadir junto a la búsqueda, tabla tipo hoja con orden y filtros por columna)
 const CA=s=>D.cuentas.find(a=>a.id===s.cuenta_id)||{}, CL=s=>D.clientes.find(c=>c.id===s.cliente_id)||{};
-const planof=s=>{const p=D.planes.find(x=>x.id===CA(s).plan_id);return p?pvn(p):''};
+// Plan (versión) de la suscripción: el suyo propio o, si no tiene, el de la cuenta
+const splan=s=>D.planes.find(x=>x.id===(s.plan_id||CA(s).plan_id)),planof=s=>{const p=splan(s);return p?pvn(p):''};
 const scap=x=>x?x[0].toUpperCase()+x.slice(1):'';
 const SLET={activa:'A','por cancelar':'C',gratis:'G',pausada:'P',cancelada:'X'};
 const SCOL={cuenta:{t:s=>CA(s).id?cid(CA(s)):''},plan:{t:planof},estado:{t:s=>(SLET[s.estado]||'')+' '+scap(s.estado)},doc:{t:s=>CL(s).documento||''},nombre:{t:s=>CL(s).nombre||''},wa:{t:s=>CL(s).whatsapp||''}};
@@ -1014,7 +1018,7 @@ const SK=['cuenta','plan','estado','doc','nombre','wa'],SH=['Cuenta','Plan','Est
 let SQ='';
 const slist=()=>{const w=nrm(SQ).split(/\s+/).filter(Boolean);return tfa('suscripciones',D.suscripciones.filter(s=>{if(!w.length)return true;const h=nrm(SK.map(k=>SCOL[k].t(s)).join(' '));return w.every(x=>h.includes(x))}),SCOL)};
 function srows(L){const we=canEdit(),E=(t,id,f)=>we?`data-e="${t}|${id}|${f}"`:'';
- return L.map(s=>{const c=CL(s),w=c.whatsapp;return `<tr><td ${E('suscripciones',s.id,'cuenta_id')}>${CA(s).id?ctag(CA(s)):'—'}</td><td>${esc(planof(s))||'—'}</td>
+ return L.map(s=>{const c=CL(s),w=c.whatsapp;return `<tr><td ${E('suscripciones',s.id,'cuenta_id')}>${CA(s).id?ctag(CA(s)):'—'}</td><td ${E('suscripciones',s.id,'plan_id')}>${esc(planof(s))||'—'}</td>
  <td ${E('suscripciones',s.id,'estado')}><span class="pill sle ${BG[s.estado]||'mu'}" title="${esc(scap(s.estado))}">${SLET[s.estado]||'?'}</span></td>
  <td ${E('clientes',s.cliente_id,'documento')}>${esc(c.documento)||'—'}</td><td ${E('clientes',s.cliente_id,'nombre')}>${esc(c.nombre)||'—'}</td>
  <td ${E('clientes',s.cliente_id,'whatsapp')}>${w?`<span title="Doble clic para copiar">${esc(w)}</span>`:'—'}</td>
@@ -1186,7 +1190,7 @@ function gimp(t){const ok=[],bad=[],cru=[],N=x=>String(x||'').replace(/\s+/g,' '
   if(N(c[5])&&!m)sinm++;ok.push(o)});
  return{ok,bad,sinm,cru}}
 // Suscripciones. Columnas: ID de cuenta, Documento del usuario, Monto, Periodicidad, Próximo cobro y Estado
-const SFH=['ID de cuenta','Documento del usuario','Monto','Periodicidad','Próximo cobro','Estado'];
+const SFH=['ID de cuenta','Documento del usuario','Monto','Periodicidad','Próximo cobro','Estado','Plan (versión)'];
 function simp(t){const ok=[],bad=[],N=x=>String(x||'').replace(/\s+/g,' ').trim(),byc=new Map(D.cuentas.map(a=>[LL(cid(a)),a])),
   byd=new Map(D.clientes.filter(c=>c.documento).map(c=>[LL(c.documento),c])),seen=new Map(),
   num=x=>{x=N(x).replace(/[^\d.,]/g,'');return x===''?NaN:Number(/^\d+\.\d{1,2}$/.test(x)?x:x.replace(/\./g,'').replace(',','.'))},
@@ -1200,11 +1204,12 @@ function simp(t){const ok=[],bad=[],N=x=>String(x||'').replace(/\s+/g,' ').trim(
   if(!pe)return bad.push(`fila ${f}: periodicidad "${N(c[3])}" no válida (Mensual, Trimestral o Anual)`);
   if(N(c[4])&&!fc)return bad.push(`fila ${f}: no se entiende la fecha de próximo cobro`);
   if(!es)return bad.push(`fila ${f}: estado "${N(c[5])}" no válido`);
+  const pv=N(c[6]),pl=pv?D.planes.find(p=>p.plataforma_id===pa(a)&&LL(pvn(p))===LL(pv)):null;if(pv&&!pl)return bad.push(`fila ${f}: el plan "${pv}" no existe en ${pn(pa(a))}`);
   const k=u.id+'|'+a.id;if(seen.has(k))ok.splice(ok.indexOf(seen.get(k)),1);   // si se repite en el archivo, vale la última fila
-  const ex=D.suscripciones.find(x=>x.cliente_id===u.id&&x.cuenta_id===a.id),o={...(ex?{id:ex.id}:{}),cliente_id:u.id,cuenta_id:a.id,monto,periodicidad:pe,proximo_cobro:fc,estado:es};
+  const ex=D.suscripciones.find(x=>x.cliente_id===u.id&&x.cuenta_id===a.id),o={...(ex?{id:ex.id}:{}),cliente_id:u.id,cuenta_id:a.id,monto,periodicidad:pe,proximo_cobro:fc,estado:es,...(pl?{plan_id:pl.id}:{})};
   seen.set(k,o);ok.push(o)});
  upd=ok.filter(o=>o.id).length;return{ok,bad,upd}}
-function sfmt(){const E=['N101','1020304050','15.000','Mensual','05/01/27','Activa'],a=document.createElement('a');
+function sfmt(){const E=['N101','1020304050','15.000','Mensual','05/01/27','Activa','Azul2'],a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob(['﻿'+[SFH,E].map(r=>r.join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='formato_suscripciones.csv';a.click()}
 function gfmt(){const E=['N101','30.000','05/12/26','05/12/26','30','Nequi'],a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob(['\ufeff'+[GFH,E].map(r=>r.join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='formato_gastos.csv';a.click()}
@@ -1212,7 +1217,7 @@ const IM={
  gastos:{t:'gastos',fmt:'gfmt',help:'Columnas, en este orden: ID de cuenta, Monto, Fecha, Cubre desde, Días (30 si se deja vacío) y Medio de pago (abreviatura o nombre; opcional). Fechas como dd/mm/aa. Entran como gastos registrados. No entran las filas de cuentas que no existen. Las que se cruzan con otro gasto de la misma cuenta entran con alerta ⚠.',parse:gimp,n:P=>P.ok.length,
   msg:P=>P.ok.length||P.bad.length?`${P.ok.length} ${P.ok.length===1?'gasto listo':'gastos listos'}${P.sinm?`; ${P.sinm} sin medio de pago porque no se reconoció`:''}${P.cru&&P.cru.length?`; ⚠ ${P.cru.length} se cruzan con otro pago de la misma cuenta y entran con alerta (${P.cru.slice(0,6).join('; ')}${P.cru.length>6?'…':''})`:''}${P.bad.length?`; ${P.bad.length} ${P.bad.length===1?'fila omitida':'filas omitidas'}: ${P.bad.slice(0,6).join('; ')}${P.bad.length>6?'…':''}`:''}.`:'No se encontraron gastos.',
   run:async P=>{for(let i=0;i<P.ok.length;i+=500){const{error}=await db.from('gastos').insert(P.ok.slice(i,i+500));if(error)return error}}},
- suscripciones:{t:'suscripciones',fmt:'sfmt',help:'Columnas, en este orden: ID de cuenta, Documento del usuario, Monto, Periodicidad (Mensual, Trimestral o Anual; Mensual si se deja vacía), Próximo cobro (dd/mm/aa; opcional) y Estado (Activa, Por cancelar, Gratis, Pausada o Cancelada; Activa si se deja vacío). La cuenta y el usuario deben existir. Si el usuario ya tiene una suscripción en esa cuenta, se actualiza con los datos del archivo.',parse:simp,n:P=>P.ok.length,
+ suscripciones:{t:'suscripciones',fmt:'sfmt',help:'Columnas, en este orden: ID de cuenta, Documento del usuario, Monto, Periodicidad (Mensual, Trimestral o Anual; Mensual si se deja vacía), Próximo cobro (dd/mm/aa; opcional) Estado (Activa, Por cancelar, Gratis, Pausada o Cancelada; Activa si se deja vacío) y Plan (la versión, por ejemplo Fantasía2; opcional, debe ser de la misma plataforma de la cuenta; si se deja vacío se usa el de la cuenta). La cuenta y el usuario deben existir. Si el usuario ya tiene una suscripción en esa cuenta, se actualiza con los datos del archivo.',parse:simp,n:P=>P.ok.length,
   msg:P=>P.ok.length||P.bad.length?`${P.ok.length-P.upd} ${P.ok.length-P.upd===1?'suscripción nueva':'suscripciones nuevas'}${P.upd?` y ${P.upd} que ya existen y se actualizarán`:''}${P.bad.length?`; ${P.bad.length} ${P.bad.length===1?'fila omitida':'filas omitidas'}: ${P.bad.slice(0,6).join('; ')}${P.bad.length>6?'…':''}`:''}.`:'No se encontraron suscripciones.',
   run:async P=>{const U=P.ok.filter(o=>o.id),Nw=P.ok.filter(o=>!o.id);
    for(let i=0;i<U.length;i+=500){const{error}=await db.from('suscripciones').upsert(U.slice(i,i+500),{onConflict:'id'});if(error)return error}
