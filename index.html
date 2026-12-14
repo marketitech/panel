@@ -1451,7 +1451,7 @@ const cokey=t=>{const b=t.querySelector('tbody[id]');return COLK+cur+(CFG?'/cfg'
 const coraw=k=>{try{return JSON.parse(localStorage.getItem(colk(k)))}catch{return null}};
 const coget=k=>{const d=coraw(k);return JSON.parse(JSON.stringify(d||VS[k]||VE[k]||{}).replaceAll('"Fecha de pago"','"Fecha"'))},   // la columna se llamaba "Fecha de pago"
  coset=(k,v)=>{try{localStorage.setItem(colk(k),JSON.stringify(v))}catch{}};
-const cohas=P=>!!((P.o&&P.o.length)||(P.w&&Object.keys(P.w).length)||P.f);
+const cohas=P=>!!((P.o&&P.o.length)||(P.w&&Object.keys(P.w).length)||P.f||(P.g&&Object.keys(P.g).length));
 async function cosave(k){const P=coget(k),{error}=await db.from('vistas').upsert({user_id:UID,clave:k,cfg:P,actualizado:new Date().toISOString()},{onConflict:'user_id,clave'});
  if(error)return toast('No se pudo guardar la vista: '+emsg(error));VS[k]=P;localStorage.removeItem(colk(k));toast('Vista guardada. La verás así en cualquier equipo donde entres con tu usuario.');view()}
 // Vista por defecto para todos (solo administradores): se usa cuando la persona no tiene una vista propia
@@ -1475,8 +1475,10 @@ function costr(t){const H=[...t.tHead.rows],G=[];
 function colay(t){if(!t.tHead||t.closest('.hcal')||t.classList.contains('hcal'))return;const k=cokey(t),P=coget(k),S=costr(t);if(!S.n)return;
  // orden
  let ord=S.units;if(P.o&&P.o.length){const by=new Map(S.units.map(u=>[u.name,u]));ord=P.o.map(x=>by.get(x)).filter(Boolean);S.units.forEach((u,i)=>{if(!ord.includes(u))ord.splice(Math.min(i,ord.length),0,u)})}
- const pos=[];let q=0;ord.forEach(u=>u.cols.forEach(c=>pos[c]=q++));const sig=JSON.stringify([ord.map(u=>u.name),P.w||{}]);
- const ok=tr=>[...tr.cells].every(td=>(td.colSpan||1)===1||ord.some(u=>u.cols.length===td.colSpan&&u.cols[0]===+td.dataset.oc));
+ // orden dentro de cada grupo (P.g: grupo → nombres de sus columnas en orden)
+ if(P.g)ord.forEach(u=>{const o=u.cols.length>1&&P.g[u.name];if(!o)return;const by=new Map(u.cols.map(c=>[S.nm[c],c])),nc=o.map(n=>by.get(n)).filter(x=>x!=null);u.cols.forEach(c=>{if(!nc.includes(c))nc.push(c)});u.c0=Math.min(...u.cols);u.cols=nc});
+ const pos=[];let q=0;ord.forEach(u=>u.cols.forEach(c=>pos[c]=q++));const sig=JSON.stringify([ord.map(u=>u.name),P.w||{},P.g||{}]);
+ const ok=tr=>[...tr.cells].every(td=>(td.colSpan||1)===1||ord.some(u=>u.cols.length===td.colSpan&&Math.min(...u.cols)===+td.dataset.oc));
  const re=tr=>{if(tr.dataset.cs===sig)return;let c=0;[...tr.cells].forEach(td=>{if(td.dataset.oc==null)td.dataset.oc=c;c=+td.dataset.oc+(td.colSpan||1)});
   if(ok(tr)){const C=[...tr.cells].sort((a,b)=>pos[+a.dataset.oc]-pos[+b.dataset.oc]);if(C.some((td,i)=>td!==tr.cells[i]))C.forEach(td=>tr.appendChild(td))}tr.dataset.cs=sig};
  [...t.tHead.rows].forEach(re);[...t.tBodies].forEach(b=>[...b.rows].forEach(re));
@@ -1504,12 +1506,21 @@ function colay(t){if(!t.tHead||t.closest('.hcal')||t.classList.contains('hcal'))
  S.leaf.forEach((th,c)=>{if(th&&!th.querySelector('.crh')){const h=document.createElement('span');h.className='crh';h.title='Arrastra para cambiar el ancho · doble clic para volver al ancho original';h.onmousedown=e=>cores(e,t,c);h.ondblclick=e=>{e.stopPropagation();const P=coget(k);if(P.w){delete P.w[S.nm[c]];if(!Object.keys(P.w).length)delete P.w;coset(k,P)}view()};h.onclick=e=>e.stopPropagation();th.appendChild(h)}});
  S.units.forEach(u=>{const th=u.th;if(!th||th.draggable)return;th.draggable=true;th.classList.add('cdr');th.title=th.title||'Arrastra el título para cambiar el orden de las columnas';
   th.ondragstart=e=>{if(e.target.closest&&e.target.closest('input,.crh'))return e.preventDefault();e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',u.name);CDRAG={t,name:u.name}};
-  th.ondragover=e=>{if(!CDRAG||CDRAG.t!==t)return;e.preventDefault();const r=th.getBoundingClientRect(),R=e.clientX>r.left+r.width/2;th.classList.toggle('dr',R);th.classList.toggle('dl',!R)};
+  th.ondragover=e=>{if(!CDRAG||CDRAG.t!==t||CDRAG.grp)return;e.preventDefault();const r=th.getBoundingClientRect(),R=e.clientX>r.left+r.width/2;th.classList.toggle('dr',R);th.classList.toggle('dl',!R)};
   th.ondragleave=()=>th.classList.remove('dl','dr');
-  th.ondrop=e=>{if(!CDRAG||CDRAG.t!==t)return;e.preventDefault();const R=th.classList.contains('dr');th.classList.remove('dl','dr');const src=CDRAG.name;CDRAG=null;if(src===u.name)return;
+  th.ondrop=e=>{if(!CDRAG||CDRAG.t!==t||CDRAG.grp)return;e.preventDefault();const R=th.classList.contains('dr');th.classList.remove('dl','dr');const src=CDRAG.name;CDRAG=null;if(src===u.name)return;
    const P=coget(k),cur0=costr(t);let o=(P.o&&P.o.length?P.o:[]).filter(x=>cur0.units.some(v=>v.name===x));cur0.units.forEach((v,i)=>{if(!o.includes(v.name))o.splice(Math.min(i,o.length),0,v.name)});
    o=o.filter(x=>x!==src);o.splice(o.indexOf(u.name)+(R?1:0),0,src);P.o=o;coset(k,P);colay(t);cobtn(t)};
   th.ondragend=()=>{CDRAG=null;t.querySelectorAll('th.dl,th.dr').forEach(x=>x.classList.remove('dl','dr'))}});
+ // columnas de un grupo: se arrastran solo dentro de su mismo grupo
+ S.units.forEach(u=>{if(u.cols.length<2)return;u.cols.forEach(c=>{const th=S.leaf[c];if(!th||th.draggable)return;th.draggable=true;th.classList.add('cdr');th.title=th.title||'Arrastra para cambiar el orden dentro del grupo';
+  th.ondragstart=e=>{if(e.target.closest&&e.target.closest('input,.crh'))return e.preventDefault();e.stopPropagation();e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',S.nm[c]);CDRAG={t,name:S.nm[c],grp:u.name}};
+  th.ondragover=e=>{if(!CDRAG||CDRAG.t!==t||CDRAG.grp!==u.name)return;e.preventDefault();e.stopPropagation();const r=th.getBoundingClientRect(),R=e.clientX>r.left+r.width/2;th.classList.toggle('dr',R);th.classList.toggle('dl',!R)};
+  th.ondragleave=()=>th.classList.remove('dl','dr');
+  th.ondrop=e=>{if(!CDRAG||CDRAG.t!==t||CDRAG.grp!==u.name)return;e.preventDefault();e.stopPropagation();const R=th.classList.contains('dr');th.classList.remove('dl','dr');const src=CDRAG.name,me=S.nm[c];CDRAG=null;if(src===me)return;
+   const P=coget(k),c0=costr(t),uu=c0.units.find(x=>x.name===u.name);if(!uu)return;const base=uu.cols.map(i=>c0.nm[i]);let o=((P.g&&P.g[u.name])||[]).filter(n=>base.includes(n));base.forEach(n=>{if(!o.includes(n))o.push(n)});
+   o=o.filter(x=>x!==src);o.splice(o.indexOf(me)+(R?1:0),0,src);P.g=P.g||{};P.g[u.name]=o;coset(k,P);colay(t);cobtn(t)};
+  th.ondragend=()=>{CDRAG=null;t.querySelectorAll('th.dl,th.dr').forEach(x=>x.classList.remove('dl','dr'))}})});
  }
  cobtn(t);hfit(t)}
 // Títulos que no caben en el ancho de su columna se muestran en vertical (y vuelven a horizontal si caben)
@@ -1577,7 +1588,7 @@ const GUIA=[
 function guia(){return `<div class="top gtop"><h2>Guía de uso</h2></div><p class="mu gdi">Todo lo que necesitas para usar la app, en pocas palabras. Vuelve aquí cuando quieras.</p>
  <h3 class="gdh">⌨️ Atajos de teclado y mouse</h3><div class="gdk">${ATJ.map(([k,t])=>`<div class="gdr"><span class="gdkk">${k.includes('clic')||k==='Clic'?`<kbd class="ms">🖱 ${k}</kbd>`:K(k)}</span><span>${t}</span></div>`).join('')}</div>
  <h3 class="gdh">✏️ Tablas</h3><div class="gdg">
-  <div class="gdc"><b>Editar vista</b><p>Pulsa <span class="gdb">Editar vista</span> arriba de la tabla: arrastra los títulos para cambiar el orden, arrastra el borde (o escribe los píxeles en la fila amarilla) para el ancho y elige el tamaño de la letra (botones Aa o un número). Guarda <i>tu</i> vista o, si eres administrador, la de <i>todos</i>.</p></div>
+  <div class="gdc"><b>Editar vista</b><p>Pulsa <span class="gdb">Editar vista</span> arriba de la tabla: arrastra los títulos para cambiar el orden (las columnas de un grupo se mueven dentro de su mismo grupo), arrastra el borde (o escribe los píxeles en la fila amarilla) para el ancho y elige el tamaño de la letra (botones Aa o un número). Guarda <i>tu</i> vista o, si eres administrador, la de <i>todos</i>.</p></div>
   <div class="gdc"><b>Filtrar y ordenar</b><p>Escribe bajo cada título para filtrar. En columnas con pocas opciones (Estado, Plan, Cuenta…) pulsa ▾ en el filtro y marca varias casillas, como en Excel; en números puedes usar &gt; o &lt; (por ejemplo <code>&gt;10000</code>). Haz clic en el título para ordenar; ⟲ quita filtros y orden.</p></div>
   <div class="gdc"><b>Fechas</b><p>Siempre en formato <code>dd/mm/aa</code>, por ejemplo <code>05/01/27</code>.</p></div></div>
  <h3 class="gdh">🧭 Módulos</h3><div class="gdg">${GUIA.map(g=>`<div class="gdc"><div class="gdt">${ico(g.ic)}<b>${g.t}</b></div><p class="mu">${g.d}</p>${g.demo?`<div class="gdd">${g.demo}</div>`:''}<ol>${g.p.map(x=>`<li>${x}</li>`).join('')}</ol></div>`).join('')}</div>
