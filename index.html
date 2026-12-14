@@ -545,6 +545,8 @@ function cell(f,v,r){const[k,,t]=f;
  if(t==='date'&&v)return fdate(v);
  if(['estado','tipo','revision'].includes(k)&&v)return pill(v);
  if(t==='number')return money(v);
+ // Plan: solo su nombre (la plataforma ya está en su propia columna)
+ if(k==='plan_id'){const o=D.planes.find(x=>x.id===v);return o?esc(pvn(o)):'<span class="mu">Sin plan</span>'}
  if(typeof t==='string'&&t[0]==='@'){const[tb,c]=t.slice(1).split('.'),o=D[tb].find(x=>x.id===v);return o?esc(lab(tb,o,c)):'—'}
  return esc(Array.isArray(t)?cap(v):v)||'—';
 }
