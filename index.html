@@ -1297,8 +1297,8 @@ function cuentas(){
   H2=Object.keys(SUB).map(k=>`<th class="sub" title="${TT[k]}">${tfh('cuentas',k,SUB[k])}</th>`).join(''),
   H3=m.f.map(f=>`<th>${CC[f[0]]?tfi('cuentas',f[0],TT[f[0]]||ST[f[0]]||SH[f[0]]||f[1],1):''}</th>`).join('')+`<th>${tfb('cuentas')}</th>`,
   td=(r,f)=>{const k=f[0],t=f[2];
-   if(k==='codigo'){const c=pa(r)?pcol(pa(r)):'';return `<td class="idc${we?' c':''}" ${c?`style="box-shadow:inset 3px 0 0 ${c}"`:''} ${we?`data-e="cuentas|${r.id}|codigo"`:''}><b>${esc(cid(r))}</b></td>`}
-   if(k==='plataforma_id'&&pa(r)){const c=pcol(pa(r)),o=D.plataformas.find(x=>x.id===pa(r));return `<td class="${we?'c':''}" ${we?`data-e="cuentas|${r.id}|${k}"`:''}>${c?`<span class="pdot" style="background:${c}"></span>`:''}${r[k]?cv(f,r[k]):`<span class="mu">${esc(o?o.nombre:'')}</span>`}</td>`}
+   if(k==='codigo'){return `<td class="idc${we?' c':''}" ${we?`data-e="cuentas|${r.id}|codigo"`:''}><b>${esc(cid(r))}</b></td>`}
+   if(k==='plataforma_id'&&pa(r)){const o=D.plataformas.find(x=>x.id===pa(r)),[bg,fg,bd]=ptone(pcol(pa(r)));return `<td class="${we?'c':''}" ${we?`data-e="cuentas|${r.id}|${k}"`:''}><span class="ptag" style="background:${bg};color:${fg};border-color:${bd}"><b>${esc(o?o.nombre:'')}</b></span></td>`}   // etiqueta de color de la plataforma, como en Suscripciones
    if(t==='bool')return `<td class="ck"><input type="checkbox" ${r[k]?'checked':''} ${we?'':'disabled'} onchange="cnr('${r.id}',this.checked)" title="${ST[k]}" aria-label="No renovar"></td>`;
    if(t==='calc'){const v=f[4](r),c=['dm','cm'].includes(k)?(v>0?' bad':' zero'):k==='ud'?(v<0?' bad':v>0?' ok':' zero'):(v?'':' zero');return `<td class="n${c}">${v}</td>`}
    return `<td class="${we?'c':''}" ${we?`data-e="cuentas|${r.id}|${k}"`:''}>${cv(f,r[k])}</td>`},
