@@ -601,6 +601,8 @@ const pa=a=>a.plataforma_id||(D.planes.find(x=>x.id===a.plan_id)||{}).plataforma
 // Cuentas de correo (plataformas de tipo Correo, como Gmail): se ven en la pestaña Correos de Cuentas
 const escorreo=a=>(D.plataformas.find(p=>p.id===pa(a))||{}).tipo==='correo';
 const gf2=g=>fin(g.inicio,g.duracion,g.unidad);
+// Consecutivo de gasto con 4 dígitos (0001)
+const gno=n=>n==null||n===''?'':String(n).padStart(4,'0');
 const GR=()=>D.gastos.filter(g=>g.registrado!==false);   // registrados; los borradores (casilla sin marcar) no cuentan
 const dd=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);
 const short=n=>n>=1e6?'$'+(n/1e6).toFixed(1).replace('.',',')+' M':n>=1e3?'$'+Math.round(n/1e3)+' mil':'$'+Math.round(n);
@@ -611,7 +613,7 @@ const vig=()=>D.cuentas.map(a=>{const f=GR().filter(g=>g.cuenta_id===a.id).map(g
 let GFT='todos',GQ='',GA=0,GFL={};
 const gst=g=>{const t=today(),f=gf2(g);if(!f||f<t)return 'fin';if(g.inicio>t)return 'prog';return dd(t,f)<=7?'ren':'cur'};
 const GLB={cur:['En curso','ok'],ren:['Por renovar','warn'],fin:['Finalizado','mu'],prog:['Programado','mu']};
-const gok=g=>{const a=D.cuentas.find(x=>x.id===g.cuenta_id)||{},h=nrm([g.num,cid(a),a.email,g.concepto,g.categoria,gmed(g.medio_pago_id),pn(pa(a))].join(' '));
+const gok=g=>{const a=D.cuentas.find(x=>x.id===g.cuenta_id)||{},h=nrm([g.num,gno(g.num),cid(a),a.email,g.concepto,g.categoria,gmed(g.medio_pago_id),pn(pa(a))].join(' '));
  if(GQ&&!nrm(GQ).split(/\s+/).filter(Boolean).every(w=>h.includes(w)))return false;
  if(GFL.medio&&g.medio_pago_id!==GFL.medio)return false;if(GFL.plat&&pa(a)!==GFL.plat)return false;
  if(GFL.desde&&g.fecha<GFL.desde)return false;if(GFL.hasta&&g.fecha>GFL.hasta)return false;
@@ -681,7 +683,7 @@ function gchg(c,e){if(!GN||!c)return;
  c.querySelector('.gac').innerHTML=a?`<span class="it">${ptag(a)}<b>${esc(cid(a))}</b><span class="mu">${esc(pl?RL.planes(pl):'')}</span></span>${cf('Correo',a.email,a.email,'el correo')}${cf('Contraseña','••••••',a.clave,'la contraseña')}<span class="it"><span class="lb">Clientes activos</span><b class="gua${nEst(a,'activa')?'':' z'}">${nEst(a,'activa')}</b></span>${med&&med.tipo!=='Otro'?cf('Tarjeta','••••',med.numero,'el número de tarjeta')+cf('Vence',med.vence,med.vence,'el vencimiento')+cf('CVC','•••',med.codigo,'el CVC'):''}`:'<span class="mu">Elige la cuenta para ver sus datos.</span>';
  c.querySelector('.ginfo').textContent=!a?'':(last?`Último pago: ${money(last.monto)}${gmed(last.medio_pago_id)?' con '+gmed(last.medio_pago_id):''}; cubría hasta el ${fdate(gf2(last))}.`:'Primer pago registrado de esta cuenta.')+(a.forma_pago||a.instr?` Forma de pago: ${[a.forma_pago,a.instr].filter(Boolean).join(' · ')}.`:'');
  GN.v={cuenta_id:id,monto:q('monto').value,fecha:q('fecha').value,inicio:ini.value,duracion:q('duracion').value,unidad:q('unidad').value,medio_pago_id:q('medio_pago_id').value};
- const fa=gfalta(GN.v);c.querySelector('.gst').textContent=!id?'Empieza por el ID de la cuenta.':fa.length?`Para guardarlo falta ${fa.join(', ')}.`:GN.ed?'Editando el gasto: pulsa "Guardar cambios" (o Enter), o "Cancelar" para dejarlo como estaba.':'Completo: pulsa "Registrar pago" (o Enter).';
+ const fa=gfalta(GN.v);c.querySelector('.gst').textContent=!id?'Empieza por el ID de la cuenta.':fa.length?`Para guardarlo falta ${fa.join(', ')}.`:'Completo: pulsa "Confirmar gasto" (o Enter). Mientras no lo confirmes queda como borrador.';
  if(e){if(n==='cuenta_id'&&id)setTimeout(()=>{const m=c.querySelector('.mon');m&&m.focus()},0);gauto()}}
 // Guarda el borrador con cada campo que se edita (empieza a guardar en cuanto tiene cuenta)
 async function gauto(){const G=GN;if(!G||!G.v.cuenta_id||G.ed)return;   // al editar un gasto registrado no se guarda hasta "Guardar cambios"
@@ -690,27 +692,28 @@ async function gauto(){const G=GN;if(!G||!G.v.cuenta_id||G.ed)return;   // al ed
  G.busy=0;if(r.error)return;
  gkeep(r.data);G.id=r.data.id;G.num=r.data.num;
  if(GN!==G){if(cur==='gastos')view();return}
- const c=$('#gnw');if(c){c.querySelector('.gnn').textContent=r.data.num??'';gres()}
+ const c=$('#gnw');if(c){c.querySelector('.gnn').textContent=gno(r.data.num);gres()}
  if(G.again){G.again=0;gauto()}}
 // Casilla de la fila en registro: con todos los datos obligatorios, el gasto queda registrado
 // Otro gasto registrado de la misma cuenta cuyo periodo se cruza con este (el día final de uno puede ser el inicial del siguiente)
 const gcruce=(v,id)=>{if(!v.cuenta_id||!v.inicio||!(Number(v.duracion)>0))return null;const a=v.inicio,b=fin(v.inicio,v.duracion,v.unidad||'días');
  return GR().find(g=>{if(g.id===id||g.cuenta_id!==v.cuenta_id||!g.inicio)return false;const f=gf2(g);return !!f&&g.inicio<b&&a<f})||null};
 // Se permite registrar gastos que se cruzan (por ejemplo, cuando hubo un reembolso y la cuenta se volvió a pagar), pero se avisa
-const gcmsg=g=>`⚠ Atención: este periodo se cruza con el gasto N.º ${g.num??''} de la misma cuenta (${fdate(g.inicio)} a ${fdate(gf2(g))}). Revisa si hubo un reembolso.`;
+const gcmsg=g=>`⚠ Atención: este periodo se cruza con el gasto N.º ${gno(g.num)} de la misma cuenta (${fdate(g.inicio)} a ${fdate(gf2(g))}). Revisa si hubo un reembolso.`;
 async function gchk(el){const G=GN;if(!G)return;const fa=gfalta(G.v);
  if(fa.length){el.checked=false;return toast(`Para registrarlo falta ${fa.join(', ')}.`)}
  const cz=gcruce(G.v,G.id);if(cz)toast(gcmsg(cz));
  el.disabled=true;while(G.busy)await new Promise(r=>setTimeout(r,60));G.busy=1;
  const o={...gdat(G.v),registrado:true},r=await gput(()=>G.id?db.from('gastos').update(o).eq('id',G.id).select().single():db.from('gastos').insert(o).select().single(),gauto);
  G.busy=0;if(r.error){el.checked=false;el.disabled=false;return}
- gkeep(r.data);if(GN===G)GN=null;view();if(!cz)toast(G.ed?`Cambios guardados en el gasto ${r.data.num??''}`:`Gasto ${r.data.num??''} registrado`);const b=$('#gaddb');b&&b.focus()}
+ gkeep(r.data);if(GN===G)GN=null;view();if(!cz)toast(`Gasto ${gno(r.data.num)} confirmado`);const b=$('#gaddb');b&&b.focus()}
 // Casilla de una fila de la tabla: registra (si está completo) o lo deja pendiente
 async function greg(id,on){const g=D.gastos.find(x=>x.id===id);if(!g||!canEdit())return view();
+ if(!on&&g.registrado!==false){toast('Un gasto confirmado no se puede volver a borrador.');return view()}
  if(on){const fa=gfalta(g);if(fa.length){toast(`Para registrarlo falta ${fa.join(', ')}.`);return view()}const cz=gcruce(g,id);if(cz)toast(gcmsg(cz))}
  const r=await gput(()=>db.from('gastos').update({registrado:on}).eq('id',id).select().single(),()=>greg(id,on));
  if(r.error)return view();
- gkeep(r.data);view();toast(on?`Gasto ${r.data.num??''} registrado`:`Gasto ${r.data.num??''} quedó pendiente de registrar`)}
+ gkeep(r.data);view();toast(on?`Gasto ${gno(r.data.num)} confirmado`:`Gasto ${gno(r.data.num)} quedó como borrador`)}
 function gadd(){if(!canEdit())return toast('Tu rol es de solo lectura: no puedes registrar gastos.');
  if(GN&&!GN.id&&GN.v.cuenta_id)return toast('El gasto de la primera fila todavía no se ha guardado. Revisa la conexión antes de añadir otro.');
  if(!GN||GN.id){GN={id:null,num:null,m:0,v:{fecha:today(),duracion:30,unidad:'días'}};GT='lista';view()}
@@ -719,12 +722,10 @@ function gadd(){if(!canEdit())return toast('Tu rol es de solo lectura: no puedes
 // Vuelve a abrir en la primera fila un gasto pendiente de registrar
 function gcont(id){const g=D.gastos.find(x=>x.id===id);if(!g)return;
  GN={id:g.id,num:g.num,m:g.inicio?1:0,v:{cuenta_id:g.cuenta_id,monto:g.monto==null?'':String(Math.round(Number(g.monto))),fecha:g.fecha,inicio:g.inicio||'',duracion:g.duracion,unidad:g.unidad,medio_pago_id:g.medio_pago_id||''}};view();scrollTo({top:0})}
-// Editar un gasto ya registrado en la misma fila de captura (arriba de la tabla), sin ventana emergente
-function gedit(id){if(GN&&!GN.id&&GN.v.cuenta_id)return toast('Termina o descarta primero el gasto que estás añadiendo.');gcont(id);if(GN)GN.ed=1;GT='lista';view();scrollTo({top:0});const m=$('#gnw .mon');m&&m.focus()}
 function gdel(){if(GN&&GN.ed){GN=null;return view()}const id=GN&&GN.id;GN=null;if(id)del(id,'gastos');else view()}
 // Acepta el medio de pago sugerido (el de la última vez en esa cuenta)
 function gsmed(b){const h=b.previousElementSibling.firstElementChild;h.value=b.dataset.v;h.nextElementSibling.value=b.dataset.l;h.dispatchEvent(new Event('change',{bubbles:true}))}
-// Enter pasa a la celda siguiente de la fila nueva: cuenta → monto → fecha de pago → cubre desde → días → medio de pago → Registrar pago
+// Enter pasa a la celda siguiente de la fila nueva: cuenta → monto → fecha de pago → cubre desde → días → medio de pago → Confirmar gasto
 const gord=()=>[...document.querySelectorAll('#gnw tr.gn:first-child .cbi,#gnw tr.gn:first-child .mon,#gnw tr.gn:first-child .dpi,#gnw tr.gn:first-child [name=duracion],#gnw tr.gn:first-child .grb')].filter(x=>!x.disabled&&!x.readOnly);
 function gnext(t){const F=gord(),i=F.indexOf(t),n=i<0?null:F[i+1];if(n){n.focus();if(n.select&&!n.classList.contains('cbi'))n.select()}}
 function gent(e){const t=e.target;if(e.key!=='Enter'||t.tagName==='BUTTON'||!t.closest('tr.gn'))return;
@@ -735,7 +736,7 @@ function gent(e){const t=e.target;if(e.key!=='Enter'||t.tagName==='BUTTON'||!t.c
 function gnew(){const v=GN.v,m=String(v.monto||''),u=v.unidad||'días',
   ops=D.cuentas.map(a=>[a.id,cid(a)]).sort((a,b)=>String(a[1]).localeCompare(String(b[1]),'es',{numeric:true})),
   meds=D.medios_pago.map(x=>[x.id,x.nombre]).sort((a,b)=>String(a[1]).localeCompare(String(b[1]),'es'));
- return `<tr class="gn"><td class="mu gnn">${GN.num??'Nuevo'}</td>
+ return `<tr class="gn"><td class="mu gnn">${GN.num!=null?gno(GN.num):'Nuevo'}</td>
  <td>${cb('cuenta_id',ops,v.cuenta_id||'','',1)}</td><td class="gpl"><span class="mu">—</span></td>
  <td class="r"><input class="mon" type="text" inputmode="numeric" placeholder="$ 0" value="${m?'$ '+m.replace(/\B(?=(\d{3})+(?!\d))/g,'.'):''}" oninput="gmon(this)" onkeydown="if(event.key==='Enter'&&!this.value){const s=this.parentNode.querySelector('.gsg');if(!s.hidden)gsug(s)}"><input type="hidden" name="monto" value="${esc(m)}"><button type="button" class="gsg" hidden onclick="gsug(this)" title="Último monto pagado en esta cuenta"></button></td>
  <td>${dp('fecha',v.fecha,'',1,today())}</td>
@@ -743,7 +744,7 @@ function gnew(){const v=GN.v,m=String(v.monto||''),u=v.unidad||'días',
  <td><input type="number" name="duracion" min="1" step="1" value="${esc(v.duracion||30)}">${u!=='días'?`<span class="mu">${esc(u)}</span>`:''}<input type="hidden" name="unidad" value="${esc(u)}"></td>
  <td class="gh">—</td><td><span class="pill ${GN.ed?'warn':'mu'}">${GN.ed?'Editando':'Borrador'}</span></td>
  <td>${cb('medio_pago_id',[['','Ninguno'],...meds],v.medio_pago_id||'','',0)}<button type="button" class="gsg gsm" hidden onclick="gsmed(this)" title="Medio de pago usado la última vez en esta cuenta"></button></td>
- <td class="ck"><button type="button" class="grb" onclick="gchk(this)" title="${GN.ed?'Guardar los cambios (también con Enter)':'Registrar el pago (también con Enter)'}">${GN.ed?'Guardar cambios':'Registrar pago'}</button></td>
+ <td class="ck"><button type="button" class="grb" onclick="gchk(this)" title="Confirmar el gasto (también con Enter). Después de confirmado no se puede editar ni eliminar">Confirmar gasto</button></td>
  <td class="a">${GN.ed?'<button class="g" onclick="gdel()" title="Dejar el gasto como estaba">Cancelar</button>':`<button class="g d" onclick="gdel()" title="${GN.id?'Eliminar este gasto pendiente':'Descartar'}">✕</button>`}</td></tr>
  <tr class="gn gi"><td colspan="12"><div class="gni"><b class="gst"></b><span class="gac"></span><span class="ginfo mu"></span></div></td></tr>`}
 // Historial: último pago por cuenta (discreto)
@@ -764,7 +765,7 @@ function gpan(){
  <div class="pn3"><h4>Gasto por mes</h4><div class="mbs">${M6.map(([k,l,v],i)=>`<div class="mb"><span class="mv">${v?short(v):''}</span><div class="mbi"><i class="${i===5?'cur':''}" style="height:${v?Math.max(v/mx*100,4):0}%"></i></div><span>${l}</span></div>`).join('')}</div></div>
  <div class="pn3"><h4>Por plataforma · 6 meses</h4>${P.size?[...P].sort((a,b)=>b[1]-a[1]).map(([p,v])=>`<div class="pb"><span class="pn"><i style="background:${pcol(p)}"></i>${esc(pn(p))}</span><div class="pbar"><b style="width:${v/tot*100}%;background:${pcol(p)}"></b></div><span class="pv">${short(v)} <small>${Math.round(v/tot*100)}%</small></span></div>`).join(''):'<p class="mu" style="margin:0">Aún no hay gastos.</p>'}</div></div>`}
 const UNI={meses:'mes','días':'día',semanas:'semana','años':'año'};
-const GCOL={plat:{t:g=>{const a=D.cuentas.find(x=>x.id===g.cuenta_id),p=a&&D.plataformas.find(x=>x.id===pa(a));return p?p.nombre:''}},num:{t:g=>String(g.num??''),n:g=>g.num??null},cuenta:{t:g=>{const a=D.cuentas.find(x=>x.id===g.cuenta_id);return a?cid(a):''}},monto:{t:g=>g.monto==null?'':String(g.monto),n:g=>g.monto==null?null:Number(g.monto)},
+const GCOL={plat:{t:g=>{const a=D.cuentas.find(x=>x.id===g.cuenta_id),p=a&&D.plataformas.find(x=>x.id===pa(a));return p?p.nombre:''}},num:{t:g=>gno(g.num),n:g=>g.num??null},cuenta:{t:g=>{const a=D.cuentas.find(x=>x.id===g.cuenta_id);return a?cid(a):''}},monto:{t:g=>g.monto==null?'':String(g.monto),n:g=>g.monto==null?null:Number(g.monto)},
  fecha:{t:g=>g.fecha?fdate(g.fecha):'',n:g=>g.fecha||null},inicio:{t:g=>g.inicio?fdate(g.inicio):'',n:g=>g.inicio||null},dias:{t:g=>String(gdia(g)??''),n:g=>g.duracion==null?null:Number(g.duracion)},
  fin:{t:g=>{const f=gf2(g);return f?fdate(f):''},n:g=>gf2(g)},vig:{t:g=>g.registrado!==false?GLB[gst(g)][0]:'Borrador'},medio:{t:g=>{const m=D.medios_pago.find(x=>x.id===g.medio_pago_id);return m?`${m.abreviatura||''} ${m.nombre||''}`:''}},reg:{t:g=>g.registrado!==false?'sí':'no'}},
  GK=['num','cuenta','plat','monto','fecha','inicio','dias','fin','vig','medio','reg'];
@@ -772,15 +773,15 @@ const glist=()=>tfa('gastos',[...D.gastos].filter(gpass).sort((a,b)=>(b.num||0)-
 const gcnt=L=>{const p=L.filter(g=>g.registrado===false).length;return `· ${L.length}${p?` · ${p} ${p===1?'pendiente':'pendientes'} de registrar`:''}`},gtotal=L=>`<b>${money(sum(L.filter(g=>g.registrado!==false),g=>g.monto))}</b>`;
 const gcn2=L=>gcnt(L).replace(/^· (\d+)/,(x,n)=>`${n} ${n==='1'?'gasto':'gastos'}`);
 function grows(L){const we=canEdit(),R=L.filter(g=>!GN||g.id!==GN.id);
- return R.map(g=>{const a=D.cuentas.find(x=>x.id===g.cuenta_id),md=D.medios_pago.find(x=>x.id===g.medio_pago_id),f=gf2(g),reg=g.registrado!==false,s=gst(g),E=k=>we?`data-e="gastos|${g.id}|${k}"`:'';
-  const cz=reg&&gcruce(g,g.id);return `<tr class="${reg?'':'pd'}"><td class="mu">${g.num??''}${cz?`<span class="gcz" title="Se cruza con el gasto N.º ${cz.num??''} de la misma cuenta (${fdate(cz.inicio)} a ${fdate(gf2(cz))}). Puede ser un reembolso.">⚠</span>`:''}</td><td ${E('cuenta_id')}>${a?`<b>${esc(cid(a))}</b>`:'—'}${g.concepto?`<div class="mu sm">${esc(g.concepto)}${g.categoria?' · '+esc(g.categoria):''}</div>`:''}</td><td class="gpl">${a?ptag(a):'—'}</td>
+ return R.map(g=>{const a=D.cuentas.find(x=>x.id===g.cuenta_id),md=D.medios_pago.find(x=>x.id===g.medio_pago_id),f=gf2(g),reg=g.registrado!==false,s=gst(g),E=k=>we&&!reg?`data-e="gastos|${g.id}|${k}"`:'';
+  const cz=reg&&gcruce(g,g.id);return `<tr class="${reg?'':'pd'}"><td class="mu">${gno(g.num)}${cz?`<span class="gcz" title="Se cruza con el gasto N.º ${gno(cz.num)} de la misma cuenta (${fdate(cz.inicio)} a ${fdate(gf2(cz))}). Puede ser un reembolso.">⚠</span>`:''}</td><td ${E('cuenta_id')}>${a?`<b>${esc(cid(a))}</b>`:'—'}${g.concepto?`<div class="mu sm">${esc(g.concepto)}${g.categoria?' · '+esc(g.categoria):''}</div>`:''}</td><td class="gpl">${a?ptag(a):'—'}</td>
   <td class="r" ${E('monto')}>${g.monto==null?'—':`<b>${money(g.monto)}</b>`}</td><td ${E('fecha')}>${g.fecha?fdate(g.fecha):'—'}</td><td ${E('inicio')}>${g.inicio?fdate(g.inicio):'—'}</td>
   <td ${E('duracion')}>${esc(gdia(g))}</td><td>${f?fdate(f):'—'}</td><td>${reg?`<span class="pill ${GLB[s][1]}">${GLB[s][0]}</span>`:'<span class="pill mu">Borrador</span>'}</td>
   <td ${E('medio_pago_id')} title="${esc(md?md.nombre:'')}">${md?esc(md.abreviatura||md.nombre):'—'}</td>
-  <td class="ck"><input type="checkbox" ${reg?'checked':''} ${we?'':'disabled'} onchange="greg('${g.id}',this.checked)" title="${reg?'Registrado: desmarca para dejarlo pendiente':'Marcar como registrado'}" aria-label="Registrado"></td>
-  <td class="a">${we?`${reg?`<button class="g" onclick="gedit('${g.id}')">Editar</button>`:`<button class="g" onclick="gcont('${g.id}')">Continuar</button>`}<button class="g d" onclick="del('${g.id}','gastos')">✕</button>`:''}</td></tr>`}).join('')
+  <td class="ck"><input type="checkbox" ${reg?'checked disabled':''} ${we?'':'disabled'} onchange="greg('${g.id}',this.checked)" title="${reg?'Confirmado: ya no se puede cambiar ni eliminar':'Confirmar el gasto'}" aria-label="Confirmado"></td>
+  <td class="a">${we?`${reg?`<span class="mu sm" title="Un gasto confirmado no se puede editar ni eliminar">🔒 Confirmado</span>`:`<button class="g" onclick="gcont('${g.id}')">Continuar</button><button class="g d" onclick="del('${g.id}','gastos')">✕</button>`}`:''}</td></tr>`}).join('')
   ||(GN?'':`<tr><td colspan="12" class="mu">${D.gastos.length?'Sin resultados.':'Aún no hay gastos.'+(we?' Usa "Añadir gasto" para registrar el primero.':'')}</td></tr>`)}
-function gtab(){const L=glist(),we=canEdit(),W=[4,7,9,8,8.5,8.5,5,8.5,9.5,12,10,10],H=['N.º','Cuenta','Plataforma','Monto','Fecha','Cubre desde','Días','Cubre hasta','Vigencia','Medio de pago','Registrado',''];
+function gtab(){const L=glist(),we=canEdit(),W=[4,7,9,8,8.5,8.5,5,8.5,9.5,12,10,10],H=['N.º','Cuenta','Plataforma','Monto','Fecha','Cubre desde','Días','Cubre hasta','Vigencia','Medio de pago','Confirmado',''];
  return ` <div class="sheetw"><table class="sheet gsh"><colgroup>${W.map(w=>`<col style="width:${w}%">`).join('')}</colgroup><thead><tr>${H.map((x,i)=>`<th${i===3?' class="r"':i===10?' class="ck"':''}>${GK[i]?tfh('gastos',GK[i],x):x}</th>`).join('')}</tr><tr class="fr">${H.map((x,i)=>`<th>${GK[i]?tfi('gastos',GK[i],x,i===0||i===6||i===10):tfb('gastos')}</th>`).join('')}</tr></thead>
  <tbody id="gnw" onchange="gchg(this,event)" onkeydown="gent(event)">${GN?gnew():''}</tbody><tbody id="gbody">${grows(L)}</tbody>
  <tfoot><tr><td colspan="3" class="r mu">Total registrado</td><td class="r" id="gtot">${gtotal(L)}</td><td colspan="8"></td></tr></tfoot></table></div>`}
@@ -935,11 +936,12 @@ function preg(tit,det,ok='Aceptar'){return new Promise(res=>{let g=$('#cdlg');if
  g.innerHTML=`<form method="dialog"><h3>${esc(tit)}</h3>${det?`<div class="cdd">${det}</div>`:''}<p class="mu">Esta acción no se puede deshacer.</p><div class="row"><button type="button" class="g" data-r="0" autofocus>Cancelar</button><button type="button" class="d2" data-r="1">${esc(ok)}</button></div></form>`;
  const fin=v=>{g.close();res(v)};g.onclick=e=>{const b=e.target.closest('[data-r]');if(b)fin(b.dataset.r==='1');else if(e.target===g)fin(false)};g.oncancel=e=>{e.preventDefault();fin(false)};g.showModal()})}
 // Resumen del registro que se va a eliminar, para que se vea qué se borra
-function rdesc(tk,r){if(tk==='gastos'){const a=D.cuentas.find(x=>x.id===r.cuenta_id);return `<b>Gasto N.º ${esc(r.num??'')}</b> · ${esc(a?cid(a):'sin cuenta')} · ${money(r.monto)}${r.fecha?' · '+fdate(r.fecha):''}`}
+function rdesc(tk,r){if(tk==='gastos'){const a=D.cuentas.find(x=>x.id===r.cuenta_id);return `<b>Gasto N.º ${gno(r.num)}</b> · ${esc(a?cid(a):'sin cuenta')} · ${money(r.monto)}${r.fecha?' · '+fdate(r.fecha):''}`}
  const m=M[tk];if(!m)return '';return m.f.filter(f=>!['calc','secret'].includes(f[2])).slice(0,3).map(f=>{const v=r[f[0]];return v==null||v===''?'':`<b>${esc(f[1])}:</b> ${esc(typeof f[2]==='string'&&f[2][0]==='@'?(()=>{const[tb,c]=f[2].slice(1).split('.'),o=(D[tb]||[]).find(x=>x.id===v);return o?lab(tb,o,c):''})():f[2]==='date'?fdate(v):String(v))}`}).filter(Boolean).join(' · ')}
 async function del(id,tk=cur){
  if(!canEdit())return toast('Tu rol es de solo lectura: no puedes eliminar.');
  if(tk==='clientes')return toast('Los usuarios no se eliminan: se conservan con su historial.');
+ if(tk==='gastos'){const g=D.gastos.find(x=>x.id===id);if(g&&g.registrado!==false)return toast('Un gasto confirmado no se puede eliminar.')}
  if(tk==='equipo'&&!isAdmin())return toast('Solo un administrador puede gestionar el equipo.');
  const r=(D[tk]||[]).find(x=>x.id===id)||{};
  if(!await preg(tk==='gastos'?'¿Eliminar este gasto?':'¿Eliminar este registro?',rdesc(tk,r),'Sí, eliminar'))return;
@@ -1156,7 +1158,7 @@ function gimp(t){const ok=[],bad=[],cru=[],N=x=>String(x||'').replace(/\s+/g,' '
   if(!(dur>0))return bad.push(`fila ${f}: días inválidos`);
   const o={cuenta_id:a.id,monto,fecha:fe,inicio:ini,duracion:dur,unidad:'días',medio_pago_id:m?m.id:null,registrado:true},b=fin(ini,dur,'días');
   const cz=gcruce(o,null),cf=ok.find(x=>x.cuenta_id===o.cuenta_id&&x.inicio<b&&ini<fin(x.inicio,x.duracion,'días'));
-  if(cz)cru.push(`fila ${f}: ${cid(a)} con el gasto N.º ${cz.num??''}`);else if(cf)cru.push(`fila ${f}: ${cid(a)} con otra fila del archivo`);
+  if(cz)cru.push(`fila ${f}: ${cid(a)} con el gasto N.º ${gno(cz.num)}`);else if(cf)cru.push(`fila ${f}: ${cid(a)} con otra fila del archivo`);
   if(N(c[5])&&!m)sinm++;ok.push(o)});
  return{ok,bad,sinm,cru}}
 function gfmt(){const E=['N101','30.000','05/12/26','05/12/26','30','Nequi'],a=document.createElement('a');
