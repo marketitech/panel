@@ -300,7 +300,7 @@ const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const M={
  clientes:{t:'Usuarios',f:[['documento','Documento','text'],['nombre','Nombre','text',1],['whatsapp','WhatsApp','text'],['email','Email principal','email'],['email2','Email secundario','email'],['fecha_registro','Fecha de registro','date'],['estado','Estado','calc',0,c=>pill(cest(c))]]},
  plataformas:{t:'Plataformas',hide:1,f:[['nombre','Plataforma','text',1],['prefijo','Letra del ID','text'],['tipo','Tipo',['streaming','correo']],['color','Color','color'],['detalles','Notas','text']]},
- planes:{t:'Planes',hide:1,f:[['plataforma_id','Plataforma','@plataformas.nombre',1],['nombre','Tipo de plan','text',1],['perfiles','Perfiles','int',1],['precio','Precio sugerido','number']]},
+ planes:{t:'Planes',hide:1,sheet:[16,17,15,9,14,14,15],f:[['plataforma_id','Plataforma','@plataformas.nombre',1],['nombre','Plan','text',1],['version','Versión','text'],['perfiles','Perfiles','int',1],['costo','Costo de la cuenta','number'],['precio','Tarifa por perfil','number']]},
  cuentas:{t:'Cuentas',f:[['codigo','ID','text'],['estado','Estado',['activa','inactiva','no aplica']],['plataforma_id','Plataforma','@plataformas.nombre',1],['plan_id','Plan','@planes.nombre'],['email','Email','email',1],['clave','Contraseña','secret'],['clave_cambio','Último cambio de contraseña','date'],['detalles','Detalles','text'],['revision','Revisión','text'],['fecha_creacion','Fecha de creación','date'],
   ['dm','Días en mora','calc',0,r=>SC(r).reduce((a,x)=>a+dias(x),0)],
   ['cm','Clientes en mora','calc',0,r=>new Set(SC(r).filter(x=>dias(x)>0).map(x=>x.cliente_id)).size],
@@ -383,7 +383,7 @@ const MSLUG={clientes:'usuarios',pagos:'ingresos',horas:'horas-trabajadas',confi
   if(h==='configuracion'&&c){const m=Object.keys(MCFG).find(x=>mslug(x)===c);if(m)return{k:m,c:true,ct:false}}
   const k=Object.keys(tabs).find(k=>mslug(k)===h);return k?{k,c:c==='configuracion'&&!!MCFG[k],ct:k==='cuentas'&&c==='correos'}:null},
  mhash=()=>(mroute()||{}).k||null;
-function msync(){if(CFG&&!MCFG[cur])CFG=0;if(cur!=='cuentas'||CFG)CT=false;const h=CFG?'#/configuracion/'+mslug(cur):'#/'+mslug(cur)+(CT?'/correos':'');if(location.hash!==h)history[mhash()?'pushState':'replaceState'](null,'',h);document.title=(CFG?'Configuración · '+tabs[cur]:(tabs[cur]||'Gestión')+(CT?' · Correos':''))+' · Marketitech'}
+function msync(){if(CFG&&!MCFG[cur])CFG=0;if(cur!=='cuentas'||CFG)CT=false;const h=CFG?'#/configuracion/'+mslug(cur):'#/'+mslug(cur)+(CT?'/correos':'');if(location.hash!==h)history[mhash()?'pushState':'replaceState'](null,'',h);document.title=(CFG?'Configuración · '+(tabs[cur]||MCFG[cur].t):(tabs[cur]||'Gestión')+(CT?' · Correos':''))+' · Marketitech'}
 function mpop(){const R=mroute();if(R&&(R.k!==cur||R.c!==!!CFG||R.ct!==!!CT)&&!$('#app').hidden)go(R.k,R.c,R.ct)}
 addEventListener('popstate',mpop);addEventListener('hashchange',mpop);
 
@@ -891,13 +891,14 @@ const UTABS=[['lista','Usuarios'],['informe','Informe de clientes'],['activos','
 // Ajustes de cada módulo: los catálogos que usa cada uno se configuran dentro del mismo módulo (pestaña Configuración, enlace #/módulo/configuracion)
 let CFG=false,CT=false;
 const MCFG={
- cuentas:{d:'Plataformas y planes. Cada cuenta toma de su plan la cantidad de perfiles. La letra del ID indica la plataforma al importar (por ejemplo N para Netflix), y las plataformas de tipo Correo (como Gmail) se ven en la pestaña Correos.',h:()=>tbl('plataformas')+`<div style="margin-top:36px">${tbl('planes')}</div>`},
+ cuentas:{d:'Plataformas. Cada cuenta toma de su plan la cantidad de perfiles. La letra del ID indica la plataforma al importar (por ejemplo N para Netflix), y las plataformas de tipo Correo (como Gmail) se ven en la pestaña Correos.',h:()=>tbl('plataformas')+`<p class="mu" style="margin-top:24px">Los planes de cada plataforma se manejan en <a href="#/configuracion/planes" onclick="event.preventDefault();go('planes',true)">Configuración → Planes</a>.</p>`},
+ planes:{t:'Planes',d:'Planes de cada plataforma: versión, cantidad de perfiles y tarifas. El costo de la cuenta es lo que pagas a la plataforma; la tarifa por perfil es lo que cobras a cada cliente. Cada cuenta toma de su plan la cantidad de perfiles.',h:()=>tbl('planes')},
  suscripciones:{d:'Importación de suscripciones.',h:()=>canEdit()?`<div class="pn3"><h4>Importar suscripciones desde un archivo</h4><p class="mu" style="margin:0 0 10px">Sube un archivo de Excel guardado como CSV con: ID de cuenta, Documento del usuario, Monto, Periodicidad, Próximo cobro y Estado. Si el usuario ya tiene una suscripción en esa cuenta, se actualiza.</p><button onclick="imp('suscripciones')">Importar suscripciones</button> <button class="g" onclick="sfmt()">Descargar formato</button></div>`:'<p class="mu">Tu rol es de solo lectura: no puedes importar.</p>'},
  pagos:{d:'Cuentas de recaudo: donde pagan los clientes. Se eligen al registrar un ingreso.',h:()=>tbl('cuentas_recaudo')},
  horas:{d:'Empleados y su valor por hora. Los inactivos no aparecen en Horas trabajadas, pero se conservan sus horas.',h:()=>tbl('empleados')},
  gastos:{d:'Medios de pago e importación de gastos.',h:()=>(canEdit()?`<div class="pn3" style="margin-bottom:28px"><h4>Importar gastos desde un archivo</h4><p class="mu" style="margin:0 0 10px">Sube un archivo de Excel guardado como CSV con: ID de cuenta, Monto, Fecha, Cubre desde, Días y Medio de pago.</p><button onclick="imp('gastos')">Importar gastos</button> <button class="g" onclick="gfmt()">Descargar formato</button></div>`:'')+tbl('medios_pago')}};
 // Pestañas del módulo Configuración: Equipo y los ajustes de cada módulo
-const CTABS=()=>[['config','Equipo'],...Object.keys(MCFG).map(k=>[k,tabs[k]])];
+const CTABS=()=>[['config','Equipo'],...Object.keys(MCFG).map(k=>[k,tabs[k]||MCFG[k].t])];
 const tbar=()=>{$('#tabs').innerHTML=cur==='config'||CFG?CTABS().map(([k,t])=>`<button class="${(k==='config'?cur==='config':CFG&&cur===k)?'on':''}" onclick="go('${k}',${k!=='config'})">${t}</button>`).join(''):cur==='clientes'&&!CFG?UTABS.map(([k,t])=>`<button class="${k===UT?'on':''}" onclick="UT='${k}';view()">${t}</button>`).join(''):
  cur==='cuentas'&&!CFG?`<button class="${CT?'':'on'}" onclick="go('cuentas')">Cuentas</button><button class="${CT?'on':''}" onclick="go('cuentas',false,true)">Correos</button>`:''};
 // Estado de un usuario: activo si tiene alguna suscripción activa o por cancelar; si no, inactivo
@@ -909,7 +910,7 @@ function view(){const q='#main .sheetw,#main .tw',k=cur+'|'+(cur==='gastos'?GT:c
 const sup=()=>document.querySelectorAll('#main .sheetw').forEach(e=>e.scrollTop=0);   // sube la tabla para ver la fila nueva
 function view0(){
  ACT=new Set(D.suscripciones.filter(s=>['activa','por cancelar'].includes(s.estado)).map(s=>s.cliente_id));CBO.length=0;tbar();tbadge();$('#main').className=!CFG&&['cuentas','config','gastos','clientes','suscripciones'].includes(cur)?'wide':'';
- if(CFG&&MCFG[cur])return $('#main').innerHTML=`<h2>Configuración · ${tabs[cur]}</h2><p class="mu" style="margin:4px 0 24px">${MCFG[cur].d}</p>`+MCFG[cur].h();
+ if(CFG&&MCFG[cur])return $('#main').innerHTML=`<h2>Configuración · ${tabs[cur]||MCFG[cur].t}</h2><p class="mu" style="margin:4px 0 24px">${MCFG[cur].d}</p>`+MCFG[cur].h();
  if(cur==='resumen')return $('#main').innerHTML=resumen();
  if(cur==='config')return $('#main').innerHTML=eqpage();
  if(cur==='clientes'&&UT!=='lista')return $('#main').innerHTML=informe(UT);
