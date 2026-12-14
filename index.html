@@ -589,6 +589,8 @@ const PBR=[['netflix','#E50914'],['disney','#113CCF'],['prime','#00A8E1'],['amaz
  ['paramount','#0064FF'],['apple','#555555'],['star','#C724B1'],['deezer','#A238FF'],['canva','#00C4CC'],['chatgpt','#10A37F'],['openai','#10A37F'],['microsoft','#0078D4'],['office','#D83B01'],['duolingo','#58CC02'],['tidal','#111111'],['mubi','#001489'],['plex','#E5A00D']];
 const pcol=id=>{const i=D.plataformas.findIndex(p=>p.id===id);if(i>=0&&/^#[0-9a-f]{6}$/i.test(D.plataformas[i].color||'')&&D.plataformas[i].color!=='#000000')return D.plataformas[i].color;const n=i<0?'':nrm(D.plataformas[i].nombre),b=PBR.find(([k])=>n.split(/[^a-z0-9]+/).some(w=>w.startsWith(k)));return b?b[1]:PAL[Math.max(0,i)%PAL.length]};
 const ptx=c=>{const[r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b>.26?'#111':'#fff'};
+// Etiqueta con el ID de la cuenta y el color de su plataforma
+const ctag=a=>{const id=pa(a),c=pcol(id);const[bg,fg,bd]=ptone(c);return `<span class="ptag" style="background:${bg};color:${fg};border-color:${bd}"><b>${esc(cid(a))}</b></span>`};
 const ptag=a=>{const id=pa(a),p=D.plataformas.find(x=>x.id===id);if(!p)return '<span class="mu">—</span>';const c=pcol(id);const[bg,fg,bd]=ptone(c);return `<span class="ptag" style="background:${bg};color:${fg};border-color:${bd}">${esc(p.nombre)}</span>`};
 // Etiqueta clara y legible a partir del color de la plataforma: fondo muy claro (tinte), letra oscura del mismo tono
 // y contraste mínimo de 7:1 (más que el 4.5:1 recomendado), sin importar qué color se elija en Configuración.
@@ -992,7 +994,7 @@ const SK=['cuenta','plan','estado','doc','nombre','wa'],SH=['Cuenta','Plan','Est
 let SQ='';
 const slist=()=>{const w=nrm(SQ).split(/\s+/).filter(Boolean);return tfa('suscripciones',D.suscripciones.filter(s=>{if(!w.length)return true;const h=nrm(SK.map(k=>SCOL[k].t(s)).join(' '));return w.every(x=>h.includes(x))}),SCOL)};
 function srows(L){const we=canEdit(),E=(t,id,f)=>we?`data-e="${t}|${id}|${f}"`:'';
- return L.map(s=>{const c=CL(s),w=c.whatsapp;return `<tr><td ${E('suscripciones',s.id,'cuenta_id')}>${CA(s).id?`<b>${esc(cid(CA(s)))}</b>`:'—'}</td><td>${esc(planof(s))||'—'}</td>
+ return L.map(s=>{const c=CL(s),w=c.whatsapp;return `<tr><td ${E('suscripciones',s.id,'cuenta_id')}>${CA(s).id?ctag(CA(s)):'—'}</td><td>${esc(planof(s))||'—'}</td>
  <td ${E('suscripciones',s.id,'estado')}><span class="pill ${BG[s.estado]||'mu'}">${esc(scap(s.estado))||'—'}</span></td>
  <td ${E('clientes',s.cliente_id,'documento')}>${esc(c.documento)||'—'}</td><td ${E('clientes',s.cliente_id,'nombre')}>${esc(c.nombre)||'—'}</td>
  <td ${E('clientes',s.cliente_id,'whatsapp')}>${w?`${esc(w)}<button class="cp" data-t="${esc(w)}" onclick="cp(this)">Copiar</button>`:'—'}</td>
