@@ -99,7 +99,7 @@ nav button{display:flex;align-items:center;gap:10px;background:none;color:#2b334
 nav button svg{flex:none;opacity:.85}
 nav button:hover{background:#eef0f3;color:var(--tx)}
 nav button.on{background:var(--soft);color:var(--tx);font-weight:600;box-shadow:none}
-.nvr{display:flex;align-items:center;gap:2px}.nvr>button:first-child{flex:1;min-width:0}nav .ncfg{padding:6px;opacity:.45;flex:none}nav .nvr:hover .ncfg,nav .nvr.cur .ncfg,nav .ncfg.on{opacity:1}nav .ncfg.on{background:var(--soft)}nav .ncfg svg{width:16px;height:16px}nav button.on svg{opacity:1}
+.nvr{display:flex;align-items:center;gap:2px}.nvr>button:first-child{flex:1;min-width:0}nav .ncfg{padding:6px;opacity:0;flex:none;transition:opacity .15s}nav .nvr:hover .ncfg,nav .ncfg:focus-visible,nav .ncfg.on{opacity:1}@media(hover:none){nav .nvr.cur .ncfg{opacity:1}}nav .ncfg.on{background:var(--soft)}nav .ncfg svg{width:16px;height:16px}nav button.on svg{opacity:1}
 nav button.g{border:0;background:none;color:#4b5563}nav button.g:hover{background:#eef0f3}
 @media(min-width:761px){.app{grid-template-columns:220px 1fr}}
 button{padding:8px 16px}
