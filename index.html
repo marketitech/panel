@@ -243,7 +243,7 @@ td.a button{padding:4px 10px;font-size:13px}.pill{padding:1px 10px;font-size:12p
 .sheet td.r input{text-align:right}.tsh tr.ni td{overflow:visible;vertical-align:middle}.tsh tr.ni td:focus-within{background:#fff;box-shadow:inset 0 0 0 2px var(--ac)}
 .tsh td,.gpt td{vertical-align:middle}.gpv{margin:4px 0 0}.gpd{margin-top:10px}.gpd summary{cursor:pointer;font-weight:600;font-size:13px;margin-bottom:8px}#gpg{margin-bottom:26px}
 .tabs.gtb{margin:0 0 14px;border-bottom:1px solid var(--bd)}
-.gtop{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:12px!important}.gtop h2{font-size:22px}.gtop .gtb{margin:0;border:0;flex:1;min-width:0}.gtop .gtr{margin-left:auto}#gres,#sres{position:relative}.ssh{min-width:0;table-layout:fixed}.ssh th.sgh{text-align:center;background:#eef2ff!important;color:#3730a3;letter-spacing:.02em}.ssh th.sgr{background:#f3f5ff!important}.ssh td.sgr{background:#f7f8ff}.ssh tr:hover td.sgr{background:#eef1ff}.ssh th.sgh,.ssh .sgr:first-of-type{}.sheet .pill.sle{min-width:22px;text-align:center;font-weight:700;cursor:help}#sres>.cvt:not(.ced){position:absolute;right:0;top:-52px;margin:0;height:42px}.gtop .sct{font-size:14px;font-weight:500;margin-left:6px}#main .gsr{margin-bottom:10px;padding-right:110px}#gres>.cvt:not(.ced){position:absolute;right:0;top:-52px;margin:0;height:42px}.gtb button{display:inline-flex;align-items:center;gap:8px;border-radius:8px 8px 0 0;padding:9px 16px}.gtb .tn{min-width:20px;height:20px;font-size:11px}.hint.gh1{margin:0 0 10px}.sh3.gp1{margin-top:4px}#gult>.sh3:first-child{margin-top:4px}
+.gtop{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:12px!important}.gtop h2{font-size:22px}.gtop .gtb{margin:0;border:0;flex:1;min-width:0}.gtop .gtr{margin-left:auto}#gres,#sres{position:relative}.gdi{margin:-4px 0 18px}.gdh{margin:26px 0 12px;font-size:17px}.gdk{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:8px}.gdr{display:flex;align-items:center;gap:12px;background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;font-size:13.5px}.gdkk{flex:0 0 130px;display:flex;align-items:center;flex-wrap:wrap;gap:2px}kbd{display:inline-block;min-width:24px;text-align:center;padding:3px 7px;border:1px solid #cfd5dd;border-bottom-width:3px;border-radius:6px;background:#fff;font:600 12px/1.2 inherit;color:var(--tx)}kbd.ms{background:var(--soft)}.kpl{color:var(--mu);font-size:11px;margin:0 3px}.gdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.gdc{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:16px 18px;font-size:13.5px;line-height:1.5}.gdc p{margin:6px 0}.gdc ol{margin:8px 0 0;padding-left:20px}.gdc li{margin:3px 0}.gdt{display:flex;align-items:center;gap:8px;font-size:15px}.gdt svg{color:var(--ac)}.gdd{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0;padding:10px;background:var(--bg);border-radius:8px}.gdd .svs{padding:5px 9px}.gdb{border:1px solid var(--bd);border-radius:6px;padding:1px 6px;font-weight:600;background:#fff}.gdc code{background:var(--bg);padding:1px 5px;border-radius:4px}.ssh{min-width:0;table-layout:fixed}.ssh th.sgh{text-align:center;background:#eef2ff!important;color:#3730a3;letter-spacing:.02em}.ssh th.sgr{background:#f3f5ff!important}.ssh td.sgr{background:#f7f8ff}.ssh tr:hover td.sgr{background:#eef1ff}.ssh th.sgh,.ssh .sgr:first-of-type{}.sheet .pill.sle{min-width:22px;text-align:center;font-weight:700;cursor:help}#sres>.cvt:not(.ced){position:absolute;right:0;top:-52px;margin:0;height:42px}.gtop .sct{font-size:14px;font-weight:500;margin-left:6px}#main .gsr{margin-bottom:10px;padding-right:110px}#gres>.cvt:not(.ced){position:absolute;right:0;top:-52px;margin:0;height:42px}.gtb button{display:inline-flex;align-items:center;gap:8px;border-radius:8px 8px 0 0;padding:9px 16px}.gtb .tn{min-width:20px;height:20px;font-size:11px}.hint.gh1{margin:0 0 10px}.sh3.gp1{margin-top:4px}#gult>.sh3:first-child{margin-top:4px}
 .inf{position:relative;display:inline-block;vertical-align:middle;margin-left:8px;line-height:1}
 button.infb{display:grid;place-items:center;width:22px;height:22px;padding:0;border-radius:50%;border:1.5px solid #6b7280;background:#fff;color:#374151;font:italic 700 13px/1 Georgia,'Times New Roman',serif}
 button.infb:hover,button.infb[aria-expanded=true]{background:var(--soft);border-color:var(--tx);color:var(--tx)}button.infb:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
@@ -377,7 +377,7 @@ function vivo(){if(RT)return;
  addEventListener('focus',todo);document.addEventListener('visibilitychange',todo);setInterval(()=>{if(Date.now()-SYNC>120000)todo()},15000)}
 
 // Navegación
-const tabs={resumen:'Resumen',...Object.fromEntries(Object.entries(M).filter(([,m])=>!m.hide).map(([k,m])=>[k,m.t])),horas:'Horas trabajadas',config:'Configuración'};
+const tabs={resumen:'Resumen',...Object.fromEntries(Object.entries(M).filter(([,m])=>!m.hide).map(([k,m])=>[k,m.t])),horas:'Horas trabajadas',config:'Configuración',guia:'Guía'};
 const IC={resumen:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
  horas:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/><path d="M8 2v4"/><path d="M16 2v4"/><path d="M12 13v3l2 1"/>',
  clientes:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
@@ -387,6 +387,7 @@ const IC={resumen:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y
  gastos:'<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
  deudas:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
  retiros:'<path d="M7 17 17 7"/><path d="M7 7h10v10"/>',
+ guia:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7"/><path d="M9 11h5"/>',
  config:'<path d="M4 6h10"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><path d="M4 12h2"/><path d="M10 12h10"/><circle cx="8" cy="12" r="2"/><path d="M4 18h12"/><path d="M20 18h0"/><circle cx="18" cy="18" r="2"/>',
  tareas:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
  salir:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'};
@@ -935,6 +936,7 @@ function view0(){
  ACT=new Set(D.suscripciones.filter(s=>['activa','por cancelar'].includes(s.estado)).map(s=>s.cliente_id));CBO.length=0;tbar();tbadge();$('#main').className=!CFG&&['cuentas','config','gastos','clientes','suscripciones'].includes(cur)?'wide':'';
  if(CFG&&MCFG[cur])return $('#main').innerHTML=`<h2>Configuración · ${tabs[cur]||MCFG[cur].t}</h2><p class="mu" style="margin:4px 0 24px">${MCFG[cur].d}</p>`+MCFG[cur].h();
  if(cur==='resumen')return $('#main').innerHTML=resumen();
+ if(cur==='guia')return $('#main').innerHTML=guia();
  if(cur==='config')return $('#main').innerHTML=eqpage();
  if(cur==='clientes'&&UT!=='lista')return $('#main').innerHTML=informe(UT);
  if(cur==='horas')return $('#main').innerHTML=hpage();
@@ -1388,6 +1390,40 @@ function cores(e,t,c){e.preventDefault();e.stopPropagation();const k=cokey(t),S=
 // Se aplica cada vez que cambia el contenido de la página
 let COBS=false;const coall=()=>{if(COBS)return;COBS=true;try{document.querySelectorAll('#main table').forEach(colay)}catch(e){console.error(e)}finally{COBO.takeRecords();COBS=false}};
 const COBO=new MutationObserver(()=>{if(!COBS)queueMicrotask(coall)});COBO.observe($('#main'),{childList:true,subtree:true});
+// Guía de uso. Para actualizarla basta con editar GUIA (una tarjeta por módulo) o ATJ (atajos de teclado)
+const K=x=>/^[↑↓←→]+$/.test(x)?[...x].map(k=>`<kbd>${k}</kbd>`).join(''):x.split('+').map(k=>`<kbd>${k}</kbd>`).join('<span class="kpl">+</span>');
+const ATJ=[
+ ['Clic','Marca una celda de la tabla (queda con borde amarillo)'],
+ ['↑↓←→','Con una celda marcada, te mueves por la tabla'],
+ ['Control','Suelta la tecla Control sola: copia la celda marcada'],
+ ['Ctrl+C','También copia la celda marcada'],
+ ['Doble clic','Copia el dato de la celda (por ejemplo un WhatsApp)'],
+ ['Triple clic','Edita la celda; Enter guarda y Esc cancela'],
+ ['Esc','Quita la marca de la celda o cancela lo que editas'],
+ ['Enter','En la fila de un gasto nuevo pasa al siguiente campo; al final confirma'],
+ ['Ctrl+;','En un campo de fecha, pone la fecha de hoy'],
+ ['↓','En un campo con buscador o de fecha, abre la lista o el calendario']];
+const GUIA=[
+ {ic:'resumen',t:'Resumen',d:'Tu tablero del mes de un vistazo.',p:['Elige el mes arriba y compáralo con el anterior.','Las alertas te dicen qué atender hoy: cuentas por pagar, mora y cobros cercanos.','Abajo ves ingresos contra gastos de los últimos 6 meses.']},
+ {ic:'clientes',t:'Usuarios',d:'Tus clientes y sus datos de contacto.',p:['Busca por nombre, documento o WhatsApp.','Las pestañas de arriba muestran informes: activos, por plataforma y antigüedad.','Importa muchos usuarios a la vez desde un archivo CSV.']},
+ {ic:'cuentas',t:'Cuentas',d:'Las cuentas de cada plataforma y sus perfiles.',demo:'<span class="ptag" style="background:#fde8e9;color:#7a0a10;border-color:#f6b8bc"><b>N101</b></span> <span class="ptag" style="background:#e7ecfb;color:#0a2273;border-color:#b5c3f1"><b>D104</b></span>',p:['El ID de la cuenta lleva el color de su plataforma.','La pestaña Correos separa las cuentas de Gmail.','El plan de la cuenta define cuántos perfiles tiene.']},
+ {ic:'suscripciones',t:'Suscripciones',d:'Qué cliente usa qué cuenta, su plan y su estado.',demo:'<span class="pill sle ok">A</span> Activa · <span class="pill sle warn">C</span> Por cancelar · <span class="pill sle mu">G</span> Gratis · <span class="pill sle mu">P</span> Pausada · <span class="pill sle bad">X</span> Cancelada',p:['El estado se muestra con una letra; pasa el mouse para ver el nombre.','Cada suscripción puede tener su propia versión del plan (de la misma plataforma).','Los datos de la regla de reenvío están agrupados en azul al final.','Días en mora se calcula solo con el próximo cobro.']},
+ {ic:'pagos',t:'Ingresos',d:'Lo que te pagan los clientes.',p:['Registra el pago y el próximo cobro de la suscripción se mueve solo.','Elige en qué cuenta de recaudo entró el dinero.']},
+ {ic:'gastos',t:'Gastos',d:'Lo que pagas por las cuentas.',demo:'<span class="pill mu">Borrador</span> → <button type="button" class="grb" tabindex="-1">Confirmar gasto</button> → <span class="pill ok">Registrado</span> 🔒',p:['Pulsa "+ Añadir gasto": se abre una fila arriba y se guarda sola como borrador.','Cuando esté completo pulsa "Confirmar gasto" (o Enter).','Un gasto registrado ya no se puede editar ni eliminar.','La pestaña "Cuentas por pagar ahora" te dice qué renovar.']},
+ {ic:'deudas',t:'Deudas y Retiros',d:'Lo que te deben, lo que debes y lo que retiras.',p:['Marca los abonos a medida que te pagan.','Los retiros restan de tu dinero disponible en el Resumen.']},
+ {ic:'horas',t:'Horas trabajadas',d:'Horas de tu equipo y pago por quincena.',p:['Haz clic en un día del calendario para anotar las horas.','El pago de cada quincena se calcula con el valor por hora.']},
+ {ic:'config',t:'Configuración',d:'Los ajustes de cada módulo, en pestañas.',p:['Equipo: invita personas y apruébalas; elige su rol.','Planes: versiones, perfiles y precios (mes, día, por perfil).','Importaciones de gastos y suscripciones, medios de pago y empleados.']}];
+function guia(){return `<div class="top gtop"><h2>Guía de uso</h2></div><p class="mu gdi">Todo lo que necesitas para usar la app, en pocas palabras. Vuelve aquí cuando quieras.</p>
+ <h3 class="gdh">⌨️ Atajos de teclado y mouse</h3><div class="gdk">${ATJ.map(([k,t])=>`<div class="gdr"><span class="gdkk">${k.includes('clic')||k==='Clic'?`<kbd class="ms">🖱 ${k}</kbd>`:K(k)}</span><span>${t}</span></div>`).join('')}</div>
+ <h3 class="gdh">✏️ Tablas</h3><div class="gdg">
+  <div class="gdc"><b>Editar vista</b><p>Pulsa <span class="gdb">Editar vista</span> arriba de la tabla: arrastra los títulos para cambiar el orden, arrastra el borde para el ancho y elige el tamaño de la letra (botones Aa o un número). Guarda <i>tu</i> vista o, si eres administrador, la de <i>todos</i>.</p></div>
+  <div class="gdc"><b>Filtrar y ordenar</b><p>Escribe bajo cada título para filtrar; en números puedes usar &gt; o &lt; (por ejemplo <code>&gt;10000</code>). Haz clic en el título para ordenar; ⟲ quita filtros y orden.</p></div>
+  <div class="gdc"><b>Fechas</b><p>Siempre en formato <code>dd/mm/aa</code>, por ejemplo <code>05/01/27</code>.</p></div></div>
+ <h3 class="gdh">🧭 Módulos</h3><div class="gdg">${GUIA.map(g=>`<div class="gdc"><div class="gdt">${ico(g.ic)}<b>${g.t}</b></div><p class="mu">${g.d}</p>${g.demo?`<div class="gdd">${g.demo}</div>`:''}<ol>${g.p.map(x=>`<li>${x}</li>`).join('')}</ol></div>`).join('')}</div>
+ <h3 class="gdh">☁️ Guardado e internet</h3><div class="gdg">
+  <div class="gdc"><div class="gdd"><div class="svs ok">✓ Todo guardado</div><div class="svs ing"><span class="spn"></span>Guardando…</div><div class="svs off">⚠ Sin conexión</div></div><p>Mira la barra lateral: te dice si tus cambios están guardados. Si se cae internet, los cambios esperan y se guardan solos al volver. <b>No cierres la pestaña</b> mientras diga "Sin conexión".</p></div>
+  <div class="gdc"><b>📲 Instalar como aplicación</b><p>En Chrome, pulsa el ícono de instalar en la barra de dirección (o menú ⋮ → "Instalar app"). Se abre en su propia ventana, como un programa.</p></div>
+  <div class="gdc"><b>📥 Importar desde Excel</b><p>En Configuración, cada módulo que permite importar tiene "Descargar formato". Llénalo en Excel, guárdalo como CSV y súbelo: antes de importar verás cuántas filas entran y cuáles no, y por qué.</p></div></div>`}
 // Resumen: mes elegido (RMES = 'aaaa-mm'), comparación con el mes anterior, 6 meses de ingresos y gastos, mora, cobros próximos, cupos libres y alertas
 let RMES='';
 const rmk=(y,m)=>{const d=new Date(y,m,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
