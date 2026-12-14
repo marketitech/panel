@@ -453,7 +453,7 @@ function dpr(i){const p=dpq(i),[y,m]=i.dataset.ym.split('-').map(Number),t=today
  for(let d=1;d<=dn;d++){const f=`${y}-${p2(m)}-${p2(d)}`;c+=`<button type="button" class="${f===sel?'sel':''}${f===t?' td':''}" ${mx&&f>mx?'disabled':''} onclick="dps(this,'${f}')">${d}</button>`}
  p.innerHTML=`<div class="dph"><button type="button" onclick="dpn(this,-12)" title="Año anterior">«</button><button type="button" onclick="dpn(this,-1)" title="Mes anterior">‹</button><b>${MESL[m-1]} ${y}</b><button type="button" onclick="dpn(this,1)" title="Mes siguiente">›</button><button type="button" onclick="dpn(this,12)" title="Año siguiente">»</button></div>
  <div class="dpw">${['L','M','X','J','V','S','D'].map(d=>`<span>${d}</span>`).join('')}</div><div class="dpd">${c}</div>
- <div class="dpf"><button type="button" onclick="dps(this,'${t}')">Hoy</button><span>O escríbela: 5/12 · 051226 · 5 dic</span>${i.required?'':`<button type="button" onclick="dps(this,'')">Borrar</button>`}</div>`;
+ <div class="dpf"><button type="button" onclick="dps(this,'${t}')">Hoy</button><span>O escríbela: 5/12 · 051226 · 5 dic · H = hoy</span>${i.required?'':`<button type="button" onclick="dps(this,'')">Borrar</button>`}</div>`;
  p.hidden=false;dpl(i)}
 // Ubica el calendario junto a su campo (debajo, o encima si no cabe); al desplazar la página lo acompaña
 function dpl(i){const p=dpq(i),r=i.getBoundingClientRect(),W=p.offsetWidth,H=p.offsetHeight;
@@ -468,6 +468,7 @@ function dpc(i){const h=dph(i),mx=i.dataset.max;let v=pdate(i.value);
  i.value=v?fdate(v):'';if(v!==h.value){h.value=v;h.dispatchEvent(new Event('change',{bubbles:true}))}}
 function dpx(i){if(i.readOnly)return;dpq(i).hidden=true;dpc(i)}
 function dpk(e,i){if(i.readOnly)return;const p=dpq(i);
+ if((e.key==='h'||e.key==='H')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();dps(i,today());return}   // h = hoy
  if(e.key==='Enter'){if(!p.hidden){e.preventDefault();p.hidden=true}dpc(i)}
  else if(e.key==='Escape'&&!p.hidden){e.preventDefault();p.hidden=true;const v=dph(i).value;i.value=v?fdate(v):''}
  else if(e.key==='ArrowDown'&&p.hidden){e.preventDefault();dpo(i)}
@@ -1418,7 +1419,8 @@ const ATJ=[
  ['Triple clic','Edita la celda; Enter guarda y Esc cancela'],
  ['Esc','Quita la marca de la celda o cancela lo que editas'],
  ['Enter','En la fila de un gasto nuevo pasa al siguiente campo; al final confirma'],
- ['Ctrl+;','En un campo de fecha, pone la fecha de hoy'],
+ ['H','En un campo de fecha, pone la fecha de hoy'],
+ ['Ctrl+;','También pone la fecha de hoy en un campo de fecha'],
  ['↓','En un campo con buscador o de fecha, abre la lista o el calendario']];
 const GUIA=[
  {ic:'resumen',t:'Resumen',d:'Tu tablero del mes de un vistazo.',p:['Elige el mes arriba y compáralo con el anterior.','Las alertas te dicen qué atender hoy: cuentas por pagar, mora y cobros cercanos.','Abajo ves ingresos contra gastos de los últimos 6 meses.']},
