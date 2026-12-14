@@ -158,6 +158,7 @@ td.a button{padding:4px 10px;font-size:13px}.pill{padding:1px 10px;font-size:12p
 .ral{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.ral button{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--bd);background:var(--sf)}.ral .bad{color:var(--rd);border-color:#f3c1c3;background:#fef2f2}.ral .warn{color:#92400e;border-color:#fde68a;background:#fffbeb}
 .rvs{display:block;font-size:12px;color:var(--mu);margin-top:4px}.rvs.ok{color:#15803d}.rvs.bad{color:var(--rd)}
 .gp3.rgp{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:20px}@media(max-width:760px){.gp3.rgp{grid-template-columns:1fr}}.rmb{gap:3px}.rmb i{max-width:16px!important}.rmb .ri{background:var(--ac)!important}.rmb .rg{background:var(--rd)!important;opacity:.8}.rcur{font-weight:700;color:var(--tx)}.rleg{color:var(--mu);margin:10px 0 0;font-size:12px}.rmore{margin-top:8px;font-size:12px;padding:4px 10px}
+#main th:has(> .sh){cursor:pointer}
 .gp3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0 0 28px}
 .pn3{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:16px 18px}.pn3 h4{margin:0 0 12px;font-size:13px;color:var(--mu);font-weight:600}
 .chip{display:inline-flex;align-items:center;gap:6px;font-weight:600}.chip i{width:9px;height:9px;border-radius:50%;background:var(--c)}
@@ -496,6 +497,8 @@ function tfa(k,L,C){const s=tfs(k),F=Object.entries(s.f).filter(([c,v])=>v&&v.tr
   L=[...L].sort((a,b)=>{const x=val(a),y=val(b),ex=x==null||x==='',ey=y==null||y==='';if(ex||ey)return ex&&ey?0:ex?1:-1;
    return (typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),'es',{numeric:true}))*s.d})}
  return L}
+// Clic en cualquier parte de la celda del título (no solo en el texto) ordena la columna
+document.addEventListener('click',e=>{const th=e.target.closest&&e.target.closest('#main th');if(!th||e.target.closest('button,input,select,a,label'))return;const b=th.querySelector(':scope > button.sh, :scope > .sh');if(b)b.click()});
 const tfh=(k,c,l)=>{const s=tfs(k);return `<button type="button" class="sh" onclick="tfo('${k}','${c}')" title="Ordenar por esta columna">${l}${s.c===c?(s.d>0?' ▲':' ▼'):''}</button>`};
 const tfi=(k,c,l,mini)=>`<input type="${mini?'text':'search'}" class="tfi" data-k="${k}" aria-label="Filtrar ${esc(l)}" title="Filtrar ${esc(l)}" placeholder="${mini?'':'Filtrar'}" value="${esc(tfs(k).f[c]||'')}" oninput="tff('${k}','${c}',this.value)">`;
 const tfb=k=>`<button type="button" class="g tfx" onclick="tfx('${k}')" title="Quitar filtros y orden" aria-label="Quitar filtros y orden">⟲</button>`;
