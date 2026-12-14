@@ -141,3 +141,7 @@ Al editar la vista de una tabla, un administrador puede pulsar **Guardar para to
 ## Actualización: importar suscripciones
 
 En Configuración → Suscripciones se pueden importar suscripciones desde un CSV (ID de cuenta, Documento del usuario, Monto, Periodicidad, Próximo cobro, Estado). Si el usuario ya tiene una suscripción en esa cuenta, se actualiza. No requiere cambios en la base de datos.
+
+## Actualización: Configuración → Planes
+
+Los planes tienen ahora su propia pestaña en Configuración, con Plataforma, Plan, Versión, Perfiles, Costo de la cuenta (lo que se paga a la plataforma) y Tarifa por perfil (lo que se cobra al cliente). Se añadieron las columnas `version` y `costo` a `planes` (ya aplicado).
