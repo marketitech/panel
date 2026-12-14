@@ -1142,7 +1142,8 @@ $('#main').addEventListener('mouseover',e=>{const c=e.target.closest&&e.target.c
 // Edición de una celda (Enter o clic fuera guarda, Esc cancela)
 function ce(td,k,id,fk){
  if(!canEdit())return;
- const f=M[k].f.find(x=>x[0]===fk);if(!f||td.querySelector('[name]'))return;
+ if(k==='cuentas'&&fk==='clave'&&id!=='new')return cclave(id);   // la contraseña siempre se cambia en su ventana, que luego muestra a quién avisar
+const f=M[k].f.find(x=>x[0]===fk);if(!f||td.querySelector('[name]'))return;
  const r=id==='new'?NW:D[k].find(x=>x.id===id);td.classList.add('ed');CTLR=r;td.innerHTML=ctl(f,r[fk]??'',`data-id="${id}"`);CTLR=null;
  const el=td.querySelector('[name]'),fo=td.querySelector('.cbi,.dpi')||el;let done=0;
  const save=async()=>{if(done)return;done=1;if(id==='new')NW[fk]=el.value===''?null:el.value;else if(String(r[fk]??'')!==el.value)await sv(el,k);view()};
