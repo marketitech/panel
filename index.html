@@ -1515,8 +1515,9 @@ const XP={
 // el día que vence lo pagado pasa sola a Por cancelar (C = darla de baja ya).
 const CPEN=s=>(D.cancelaciones||[]).find(c=>c.suscripcion_id===s.id&&c.estado==='por cancelar'),cvig=s=>{const f=spc(s);return !!f&&f>today()},
  cdest=(s,v)=>v==='por cancelar'?(s&&cvig(s)?'activa':'por cancelar'):CSE[v];
-async function cauto(){if(!canEdit())return;const L=D.suscripciones.filter(s=>s.estado==='activa'&&!cvig(s)&&CPEN(s));if(!L.length)return;
- const{error}=await db.from('suscripciones').update({estado:'por cancelar'}).in('id',L.map(s=>s.id));if(error)return;L.forEach(s=>s.estado='por cancelar');rview()}
+// También corrige al revés: si una con cancelación pendiente quedó en C pero aún tiene pago vigente (por ejemplo, registrada desde una pestaña con una versión vieja), vuelve a A*.
+async function cauto(){if(!canEdit())return;const P=D.suscripciones.filter(s=>CPEN(s)),L=P.filter(s=>s.estado==='activa'&&!cvig(s)),V=P.filter(s=>s.estado==='por cancelar'&&cvig(s));if(!L.length&&!V.length)return;
+ let ok=0;for(const[G,e]of[[L,'por cancelar'],[V,'activa']])for(const s of G){const{error}=await db.from('suscripciones').update({estado:e}).eq('id',s.id);if(!error){s.estado=e;ok=1}}if(ok)rview()}
 const CSU=r=>D.suscripciones.find(x=>x.id===r.suscripcion_id),CES={'por cancelar':'warn',cancelada:'bad',recuperada:'ok'},CSE={'por cancelar':'por cancelar',cancelada:'cancelada',recuperada:'activa'};
 // Al cambiar el estado de la cancelación, la suscripción se ajusta: Por cancelar → por cancelar; Cancelada → cancelada; Recuperada → activa
 async function canest(id,v){if(!canEdit())return;const r=D.cancelaciones.find(x=>x.id===id);const{error}=await db.from('cancelaciones').update({estado:v}).eq('id',id);if(error){toast(emsg(error));return xres('cancelaciones')}
