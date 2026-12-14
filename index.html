@@ -681,10 +681,10 @@ function gchg(c,e){if(!GN||!c)return;
  c.querySelector('.gac').innerHTML=a?`<span class="it">${ptag(a)}<b>${esc(cid(a))}</b><span class="mu">${esc(pl?RL.planes(pl):'')}</span></span>${cf('Correo',a.email,a.email,'el correo')}${cf('Contraseña','••••••',a.clave,'la contraseña')}<span class="it"><span class="lb">Clientes activos</span><b class="gua${nEst(a,'activa')?'':' z'}">${nEst(a,'activa')}</b></span>${med&&med.tipo!=='Otro'?cf('Tarjeta','••••',med.numero,'el número de tarjeta')+cf('Vence',med.vence,med.vence,'el vencimiento')+cf('CVC','•••',med.codigo,'el CVC'):''}`:'<span class="mu">Elige la cuenta para ver sus datos.</span>';
  c.querySelector('.ginfo').textContent=!a?'':(last?`Último pago: ${money(last.monto)}${gmed(last.medio_pago_id)?' con '+gmed(last.medio_pago_id):''}; cubría hasta el ${fdate(gf2(last))}.`:'Primer pago registrado de esta cuenta.')+(a.forma_pago||a.instr?` Forma de pago: ${[a.forma_pago,a.instr].filter(Boolean).join(' · ')}.`:'');
  GN.v={cuenta_id:id,monto:q('monto').value,fecha:q('fecha').value,inicio:ini.value,duracion:q('duracion').value,unidad:q('unidad').value,medio_pago_id:q('medio_pago_id').value};
- const fa=gfalta(GN.v);c.querySelector('.gst').textContent=!id?'Empieza por el ID de la cuenta.':fa.length?`Para registrarlo falta ${fa.join(', ')}.`:'Completo: pulsa "Registrar pago" (o Enter).';
+ const fa=gfalta(GN.v);c.querySelector('.gst').textContent=!id?'Empieza por el ID de la cuenta.':fa.length?`Para guardarlo falta ${fa.join(', ')}.`:GN.ed?'Editando el gasto: pulsa "Guardar cambios" (o Enter), o "Cancelar" para dejarlo como estaba.':'Completo: pulsa "Registrar pago" (o Enter).';
  if(e){if(n==='cuenta_id'&&id)setTimeout(()=>{const m=c.querySelector('.mon');m&&m.focus()},0);gauto()}}
 // Guarda el borrador con cada campo que se edita (empieza a guardar en cuanto tiene cuenta)
-async function gauto(){const G=GN;if(!G||!G.v.cuenta_id)return;
+async function gauto(){const G=GN;if(!G||!G.v.cuenta_id||G.ed)return;   // al editar un gasto registrado no se guarda hasta "Guardar cambios"
  if(G.busy){G.again=1;return}G.busy=1;
  const o={...gdat(G.v),registrado:false},r=await gput(()=>G.id?db.from('gastos').update(o).eq('id',G.id).select().single():db.from('gastos').insert(o).select().single(),gauto);
  G.busy=0;if(r.error)return;
@@ -704,7 +704,7 @@ async function gchk(el){const G=GN;if(!G)return;const fa=gfalta(G.v);
  el.disabled=true;while(G.busy)await new Promise(r=>setTimeout(r,60));G.busy=1;
  const o={...gdat(G.v),registrado:true},r=await gput(()=>G.id?db.from('gastos').update(o).eq('id',G.id).select().single():db.from('gastos').insert(o).select().single(),gauto);
  G.busy=0;if(r.error){el.checked=false;el.disabled=false;return}
- gkeep(r.data);if(GN===G)GN=null;view();if(!cz)toast(`Gasto ${r.data.num??''} registrado`);const b=$('#gaddb');b&&b.focus()}
+ gkeep(r.data);if(GN===G)GN=null;view();if(!cz)toast(G.ed?`Cambios guardados en el gasto ${r.data.num??''}`:`Gasto ${r.data.num??''} registrado`);const b=$('#gaddb');b&&b.focus()}
 // Casilla de una fila de la tabla: registra (si está completo) o lo deja pendiente
 async function greg(id,on){const g=D.gastos.find(x=>x.id===id);if(!g||!canEdit())return view();
  if(on){const fa=gfalta(g);if(fa.length){toast(`Para registrarlo falta ${fa.join(', ')}.`);return view()}const cz=gcruce(g,id);if(cz)toast(gcmsg(cz))}
@@ -719,7 +719,9 @@ function gadd(){if(!canEdit())return toast('Tu rol es de solo lectura: no puedes
 // Vuelve a abrir en la primera fila un gasto pendiente de registrar
 function gcont(id){const g=D.gastos.find(x=>x.id===id);if(!g)return;
  GN={id:g.id,num:g.num,m:g.inicio?1:0,v:{cuenta_id:g.cuenta_id,monto:g.monto==null?'':String(Math.round(Number(g.monto))),fecha:g.fecha,inicio:g.inicio||'',duracion:g.duracion,unidad:g.unidad,medio_pago_id:g.medio_pago_id||''}};view();scrollTo({top:0})}
-function gdel(){const id=GN&&GN.id;GN=null;if(id)del(id,'gastos');else view()}
+// Editar un gasto ya registrado en la misma fila de captura (arriba de la tabla), sin ventana emergente
+function gedit(id){if(GN&&!GN.id&&GN.v.cuenta_id)return toast('Termina o descarta primero el gasto que estás añadiendo.');gcont(id);if(GN)GN.ed=1;GT='lista';view();scrollTo({top:0});const m=$('#gnw .mon');m&&m.focus()}
+function gdel(){if(GN&&GN.ed){GN=null;return view()}const id=GN&&GN.id;GN=null;if(id)del(id,'gastos');else view()}
 // Acepta el medio de pago sugerido (el de la última vez en esa cuenta)
 function gsmed(b){const h=b.previousElementSibling.firstElementChild;h.value=b.dataset.v;h.nextElementSibling.value=b.dataset.l;h.dispatchEvent(new Event('change',{bubbles:true}))}
 // Enter pasa a la celda siguiente de la fila nueva: cuenta → monto → fecha de pago → cubre desde → días → medio de pago → Registrar pago
@@ -739,10 +741,10 @@ function gnew(){const v=GN.v,m=String(v.monto||''),u=v.unidad||'días',
  <td>${dp('fecha',v.fecha,'',1,today())}</td>
  <td>${dp('inicio',v.inicio,'',0)}</td>
  <td><input type="number" name="duracion" min="1" step="1" value="${esc(v.duracion||30)}">${u!=='días'?`<span class="mu">${esc(u)}</span>`:''}<input type="hidden" name="unidad" value="${esc(u)}"></td>
- <td class="gh">—</td><td><span class="pill mu">Borrador</span></td>
+ <td class="gh">—</td><td><span class="pill ${GN.ed?'warn':'mu'}">${GN.ed?'Editando':'Borrador'}</span></td>
  <td>${cb('medio_pago_id',[['','Ninguno'],...meds],v.medio_pago_id||'','',0)}<button type="button" class="gsg gsm" hidden onclick="gsmed(this)" title="Medio de pago usado la última vez en esta cuenta"></button></td>
- <td class="ck"><button type="button" class="grb" onclick="gchk(this)" title="Registrar el pago (también con Enter)">Registrar pago</button></td>
- <td class="a"><button class="g d" onclick="gdel()" title="${GN.id?'Eliminar este gasto pendiente':'Descartar'}">✕</button></td></tr>
+ <td class="ck"><button type="button" class="grb" onclick="gchk(this)" title="${GN.ed?'Guardar los cambios (también con Enter)':'Registrar el pago (también con Enter)'}">${GN.ed?'Guardar cambios':'Registrar pago'}</button></td>
+ <td class="a">${GN.ed?'<button class="g" onclick="gdel()" title="Dejar el gasto como estaba">Cancelar</button>':`<button class="g d" onclick="gdel()" title="${GN.id?'Eliminar este gasto pendiente':'Descartar'}">✕</button>`}</td></tr>
  <tr class="gn gi"><td colspan="12"><div class="gni"><b class="gst"></b><span class="gac"></span><span class="ginfo mu"></span></div></td></tr>`}
 // Historial: último pago por cuenta (discreto)
 function gult(){const t=today(),R=D.cuentas.map(a=>{const g=GR().filter(x=>x.cuenta_id===a.id).sort((x,y)=>String(y.fecha)>String(x.fecha)?1:String(y.fecha)<String(x.fecha)?-1:0)[0];return g&&gpass(g)?{a,g,f:gf2(g)}:null}).filter(Boolean).sort((x,y)=>(x.f||'')<(y.f||'')?-1:1);
@@ -776,7 +778,7 @@ function grows(L){const we=canEdit(),R=L.filter(g=>!GN||g.id!==GN.id);
   <td ${E('duracion')}>${esc(gdia(g))}</td><td>${f?fdate(f):'—'}</td><td>${reg?`<span class="pill ${GLB[s][1]}">${GLB[s][0]}</span>`:'<span class="pill mu">Borrador</span>'}</td>
   <td ${E('medio_pago_id')} title="${esc(md?md.nombre:'')}">${md?esc(md.abreviatura||md.nombre):'—'}</td>
   <td class="ck"><input type="checkbox" ${reg?'checked':''} ${we?'':'disabled'} onchange="greg('${g.id}',this.checked)" title="${reg?'Registrado: desmarca para dejarlo pendiente':'Marcar como registrado'}" aria-label="Registrado"></td>
-  <td class="a">${we?`${reg?`<button class="g" onclick="edit('${g.id}','gastos')">Editar</button>`:`<button class="g" onclick="gcont('${g.id}')">Continuar</button>`}<button class="g d" onclick="del('${g.id}','gastos')">✕</button>`:''}</td></tr>`}).join('')
+  <td class="a">${we?`${reg?`<button class="g" onclick="gedit('${g.id}')">Editar</button>`:`<button class="g" onclick="gcont('${g.id}')">Continuar</button>`}<button class="g d" onclick="del('${g.id}','gastos')">✕</button>`:''}</td></tr>`}).join('')
   ||(GN?'':`<tr><td colspan="12" class="mu">${D.gastos.length?'Sin resultados.':'Aún no hay gastos.'+(we?' Usa "Añadir gasto" para registrar el primero.':'')}</td></tr>`)}
 function gtab(){const L=glist(),we=canEdit(),W=[4,7,9,8,8.5,8.5,5,8.5,9.5,12,10,10],H=['N.º','Cuenta','Plataforma','Monto','Fecha','Cubre desde','Días','Cubre hasta','Vigencia','Medio de pago','Registrado',''];
  return ` <div class="sheetw"><table class="sheet gsh"><colgroup>${W.map(w=>`<col style="width:${w}%">`).join('')}</colgroup><thead><tr>${H.map((x,i)=>`<th${i===3?' class="r"':i===10?' class="ck"':''}>${GK[i]?tfh('gastos',GK[i],x):x}</th>`).join('')}</tr><tr class="fr">${H.map((x,i)=>`<th>${GK[i]?tfi('gastos',GK[i],x,i===0||i===6||i===10):tfb('gastos')}</th>`).join('')}</tr></thead>
