@@ -143,6 +143,7 @@ td.a button{padding:4px 10px;font-size:13px}.pill{padding:1px 10px;font-size:12p
 .cvt{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:0 0 6px}.cvt button{padding:4px 10px;font-size:12px}.cvt .mu{font-size:12px}
 .cedm{outline:2px dashed var(--ac);outline-offset:2px}.cedm thead th{background:var(--soft)!important}
 .cvt.ced{flex-wrap:wrap;justify-content:space-between;background:var(--soft);border:1px solid var(--ac);border-radius:12px;padding:8px 12px;gap:10px 16px}.cedt{display:flex;flex-direction:column;font-size:13px}.cedt .mu{font-size:12px}.cedf,.ceda{display:flex;align-items:center;gap:6px}.cedf button{padding:2px 8px;min-width:38px;font-weight:700;line-height:1.3}.cedf button.on{box-shadow:inset 0 0 0 2px var(--ac);background:#fff}
+#main table.cfs th{font-size:.88em!important}#main table.cfs th .sh,#main table.cfs th input,#main table.cfs th select,#main table.cfs th button{font-size:inherit!important}#main table.cfs th input{height:auto;padding-top:.3em;padding-bottom:.3em}
 .crb{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:6px 0 0}.crb .mu{font-size:12px}.crb button{padding:4px 10px;font-size:12px}
 .sheet td.x .vd{padding:2px 8px;font-size:12px;font-weight:600;margin-right:4px;white-space:nowrap}.sheet td.x .vd.on{background:var(--soft)}
 .plus{background:none;color:var(--tx);border:1px dashed #aab3c0;border-radius:8px;width:100%;padding:4px;font-size:20px;line-height:1.2}.plus:hover{background:var(--soft)}
@@ -1225,7 +1226,7 @@ function colay(t){if(!t.tHead||t.closest('.hcal')||t.classList.contains('hcal'))
   let tw=0;[...cg.children].forEach(c=>{const w=P.w[S.nm[+c.dataset.oc]]||Math.round((S.leaf[+c.dataset.oc]||{}).offsetWidth||100);c.style.width=w+'px';tw+=w});
   t.style.tableLayout='fixed';t.style.width=tw+'px';t.style.minWidth='0'}
  // tamaño de la letra
- t.style.fontSize=P.f?P.f+'px':'';
+ t.style.fontSize=P.f?P.f+'px':'';t.classList.toggle('cfs',!!P.f);   // con letra propia, también crecen títulos y filtros
  // El orden y el ancho solo se cambian en "modo edición" (botón "Editar vista"): ahí se arrastran títulos y bordes
  t.classList.toggle('cedm',CED===k);
  if(CED===k){
