@@ -3,7 +3,7 @@
   "short_name": "Marketitech",
   "description": "Gestión de cuentas, usuarios, ingresos y gastos",
   "lang": "es",
-  "start_url": "./",
+  "start_url": "./acceso/",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f5f6f7",
