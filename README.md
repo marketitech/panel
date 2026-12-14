@@ -149,3 +149,7 @@ Los planes tienen ahora su propia pestaña en Configuración, con Plataforma, Pl
 ## Actualización: plan propio en cada suscripción
 
 `suscripciones.plan_id` (ya aplicado): cada suscripción puede tener su propia versión de plan, siempre de la misma plataforma de la cuenta. Si no tiene, se muestra el plan de la cuenta. La importación de suscripciones acepta una 7.ª columna "Plan (versión)".
+
+## Actualización: más columnas en Suscripciones
+
+Columnas nuevas en `suscripciones` (ya aplicado): notas, dia_pago, perfil, perfil_id, inicio, regla_nombre, regla_asuntos, regla_destinatario, regla_estado. En la tabla también se ven Email y Contraseña de acceso (de la cuenta), Precio (monto) y Días en mora (calculado). Las columnas de la regla van agrupadas bajo "Regla".
