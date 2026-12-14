@@ -129,3 +129,7 @@ Una vez aprobada, la persona ve toda la información según su rol.
 Ejecuta `supabase/13_vistas_por_usuario.sql`. Debajo de cada tabla está "Editar vista" (orden, ancho y tamaño de letra),
 "Guardar vista" y "Restablecer columnas". Las vistas se guardan por usuario en la tabla `vistas`.
 En Cuentas cada cuenta muestra el color de su plataforma; se puede cambiar en Cuentas → Configuración → Plataformas.
+
+## Actualización: gastos confirmados
+
+Mientras se registra un gasto se guarda solo como borrador. Al pulsar **Confirmar gasto** queda en firme y desde ese momento no se puede editar ni eliminar (ni desde la app ni desde la base de datos). Archivo: `supabase/14_gastos_confirmados_bloqueados.sql` (ya aplicado).
