@@ -1365,7 +1365,7 @@ async function nmulti(o){const v=NI.v,SS=v.subs.map(id=>D.suscripciones.find(x=>
  const{data:ins,error}=await db.from('pagos').insert(R.map(x=>x.row)).select();if(error)return toast(emsg(error));
  let bad=0;for(const x of R){const{error:e2}=await db.from('suscripciones').update({proximo_cobro:x.row.cubre_hasta}).eq('id',x.s.id);if(e2)bad++}
  nloc('pagos',ins,bad?[]:R.map(x=>[x.s.id,x.row.cubre_hasta]));NI=nini('pagos');view();nbg('pagos','suscripciones');toast(bad?`Ingresos registrados, pero no se pudo mover el próximo cobro de ${bad} suscripción(es).`:`✓ ${R.length} ingresos registrados, uno por suscripción.`);nfoc();
- cmsgd(R.map(x=>cmsgl(x.s,x.row.monto,x.row.cubre_desde,x.row.cubre_hasta)).join('\n'))}
+ cmsgd(R.map(x=>cmsgl(x.s,x.row.monto,x.row.cubre_desde,x.row.cubre_hasta)).join('\n\n'))}
 // Mensaje para confirmarle al cliente que su pago quedó registrado (una línea por suscripción), listo para copiar
 const fdl=d=>{if(!d)return '';const[y,m,dd]=String(d).slice(0,10).split('-');return `${+dd} de ${MESL[m-1]}`},
  mpl=n=>'$'+String(Math.round(Number(n)||0)).replace(/\B(?=(\d{3})+(?!\d))/g,'.'),
