@@ -55,6 +55,7 @@ language sql stable security definer set search_path = public as $$
           'plataforma', p.nombre, 'color', p.color,
           'id', coalesce(a.codigo, upper(left(p.nombre,1)) || coalesce(substring(split_part(a.email,'@',1) from '\d+'), a.num::text)) || coalesce(s.perfil_id,''),
           'perfil', s.perfil, 'plan', pl.nombre, 'estado', s.estado, 'proximo_cobro', s.proximo_cobro,
+          'monto', s.monto, 'periodicidad', s.periodicidad,
           'acceso', not coalesce(pl.portal_oculto, false),
           'propia', coalesce(pl.portal_propia, false),
           'email', case when not coalesce(pl.portal_oculto, false) then a.email end,
