@@ -19,6 +19,9 @@ create policy "equipo ve accesos" on portal_clientes for select using (owner_id 
 -- Por plan: planes donde el portal NO muestra el correo ni la contraseña de la cuenta (al inicio Oro, Econo y Plan Z)
 alter table planes add column if not exists portal_oculto boolean not null default false;
 update planes set portal_oculto = true where lower(nombre) in ('oro','econo','plan z');
+-- Planes que son la cuenta propia del cliente: no tenemos sus datos y el portal lo explica (al inicio Oro, Plan Y y Plus)
+alter table planes add column if not exists portal_propia boolean not null default false;
+update planes set portal_propia = true, portal_oculto = true where lower(nombre) in ('oro','plan y','plus');
 
 -- Un cliente del portal no pertenece a ninguna cuenta del panel: no ve ni cambia nada de las tablas internas
 create or replace function cuenta_id() returns uuid
@@ -54,6 +57,7 @@ language sql stable security definer set search_path = public as $$
           'id', coalesce(a.codigo, upper(left(p.nombre,1)) || coalesce(substring(split_part(a.email,'@',1) from '\d+'), a.num::text)) || coalesce(s.perfil_id,''),
           'perfil', s.perfil, 'plan', pl.nombre, 'estado', s.estado, 'proximo_cobro', s.proximo_cobro,
           'acceso', not coalesce(pl.portal_oculto, false),
+          'propia', coalesce(pl.portal_propia, false),
           'email', case when not coalesce(pl.portal_oculto, false) then a.email end,
           'clave', case when not coalesce(pl.portal_oculto, false) then a.clave end) x
         from suscripciones s
