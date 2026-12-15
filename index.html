@@ -42,6 +42,11 @@ button.lk{background:none;padding:0;font-weight:600;color:var(--mu);text-decorat
 .vac{text-align:center;padding:30px 16px}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1f2937;color:#fff;border-radius:10px;padding:10px 16px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.2);z-index:9}
 .spn{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spn .8s linear infinite;vertical-align:-2px;margin-right:8px}@keyframes spn{to{transform:rotate(360deg)}}
+.sec{font-size:17px;margin:22px 0 10px}.sec:first-child{margin-top:4px}
+.pl{padding:6px 16px}.pr{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f0f1f3}.pr:last-of-type{border-bottom:0}
+.pn{flex:1;min-width:0}.pn b{display:block;font-size:15px}.pn small,.pv small{display:block;color:var(--mu);font-size:12.5px}.pn .pill{margin-left:4px;padding:1px 8px;font-size:11px}
+.pv{text-align:right;flex:none}.pv b{font-size:15px;font-variant-numeric:tabular-nums}.pv b small{display:inline;font-weight:500}
+.pt{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--bd);padding:12px 0 10px;font-size:14px}.pt span{color:var(--mu);font-weight:600}.pt b{font-size:16px}
 </style></head>
 <body>
 <div class="wrap">
@@ -95,6 +100,7 @@ const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'mkt-
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const usuario=c=>String(c||'').replace(/[^0-9A-Za-z]/g,'').toLowerCase();
 const fecha=s=>{if(!s)return '';const[y,m,d]=String(s).slice(0,10).split('-');return `${d}/${m}/${y.slice(-2)}`};
+const DIN=new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}),dinero=n=>DIN.format(+n||0);
 const cap=s=>{s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1)};
 const COL={netflix:'#e50914',disney:'#113ccf',hbo:'#5b2bd6',max:'#5b2bd6',prime:'#00a8e1',spotify:'#1db954',youtube:'#ff0000',crunchyroll:'#f47521',paramount:'#0064ff',vix:'#ff5a00',universal:'#1a1a1a'};
 const color=(n,c)=>/^#[0-9a-f]{6}$/i.test(c||'')&&c!=='#000000'?c:(Object.entries(COL).find(([k])=>String(n||'').toLowerCase().includes(k))||[,'#475569'])[1];
@@ -140,13 +146,18 @@ $('#f-clave').onsubmit=async e=>{e.preventDefault();
 function mostrar(){if(!DAT)return iniciar();const L=DAT.suscripciones||[],n=L.length;
  $('#hola').textContent='Hola, '+cap(String(DAT.nombre||'').trim().split(/\s+/)[0].toLowerCase());
  $('#cuantas').textContent=n?`Tienes ${n} ${n===1?'suscripción activa':'suscripciones activas'}`:'';
- $('#lista').innerHTML=n?L.map((s,i)=>`<div class="s"><div class="st"><div class="lg" style="background:${color(s.plataforma,s.color)}">${esc(String(s.plataforma||'?')[0].toUpperCase())}</div>
-  <div><b>${esc(s.plataforma||'Suscripción')} · ${esc(s.id)}</b><small>${[s.perfil?'Perfil: '+esc(s.perfil):'',s.plan?'Plan: '+esc(s.plan):''].filter(Boolean).join(' · ')}</small></div>
-  <span class="pill ${s.estado==='gratis'?'g':''}">${esc(cap(s.estado))}</span></div>
+ const ico=s=>`<div class="lg" style="background:${color(s.plataforma,s.color)}">${esc(String(s.plataforma||'?')[0].toUpperCase())}</div>`,
+  per={mensual:'al mes',trimestral:'al trimestre',anual:'al año'},
+  val=s=>s.estado==='gratis'||!(+s.monto)?'Gratis':`${dinero(s.monto)} <small>${per[s.periodicidad]||'al mes'}</small>`,
+  tot=L.filter(s=>s.estado!=='gratis'&&(s.periodicidad||'mensual')==='mensual').reduce((a,s)=>a+(+s.monto||0),0);
+ $('#lista').innerHTML=n?`<h2 class="sec">Datos de acceso</h2>`+L.map((s,i)=>`<div class="s"><div class="st">${ico(s)}
+  <div><b>${esc(s.plataforma||'Suscripción')} · ${esc(s.id)}</b><small>${s.perfil?'Perfil: '+esc(s.perfil):''}</small></div></div>
   ${s.acceso?`<div class="f"><span>Correo</span><span class="v"><code>${esc(s.email)}</code><button class="cp" onclick="copiar(${i},'email')">Copiar</button></span></div>
   <div class="f"><span>Contraseña</span><span class="v"><code id="k${i}">••••••••</code><button class="cp" id="vk${i}" onclick="verk(${i})">Ver</button><button class="cp" onclick="copiar(${i},'clave')">Copiar</button></span></div>`
-  :s.propia?`<div class="nota">No tenemos los datos de acceso de esta suscripción, porque es tu propia cuenta: solo tú los conoces.</div>`:`<div class="nota">Para esta suscripción te ayudamos directamente. Si necesitas ingresar o tienes algún problema, escríbenos.</div>`}
-  ${s.proximo_cobro?`<div class="f"><span>Próximo pago</span><span class="v">${fecha(s.proximo_cobro)}</span></div>`:''}</div>`).join('')
+  :s.propia?`<div class="nota">No tenemos los datos de acceso de esta suscripción, porque es tu propia cuenta: solo tú los conoces.</div>`:`<div class="nota">Para esta suscripción te ayudamos directamente. Si necesitas ingresar o tienes algún problema, escríbenos.</div>`}</div>`).join('')
+  +`<h2 class="sec">Planes contratados</h2><div class="s pl">${L.map(s=>`<div class="pr">${ico(s)}<div class="pn"><b>${esc(s.plataforma||'Suscripción')}${s.plan?' · '+esc(s.plan):''}</b><small>${esc(s.id)} <span class="pill ${s.estado==='gratis'?'g':''}">${esc(cap(s.estado))}</span></small></div>
+   <div class="pv"><b>${val(s)}</b><small>${s.proximo_cobro?'Próximo pago: '+fecha(s.proximo_cobro):'Sin fecha de pago'}</small></div></div>`).join('')}
+   ${tot?`<div class="pt"><span>Total al mes</span><b>${dinero(tot)}</b></div>`:''}</div>`
  :'<div class="s vac"><b>No tienes suscripciones activas.</b><p class="mu" style="margin:6px 0 0">Si crees que es un error, escríbenos.</p></div>';
  ver('v-cuentas')}
 function verk(i){const c=$('#k'+i),b=$('#vk'+i),on=b.textContent==='Ver';c.textContent=on?DAT.suscripciones[i].clave||'—':'••••••••';b.textContent=on?'Ocultar':'Ver'}
