@@ -403,7 +403,7 @@ async function rl(...ks){let ch=false;await Promise.all([...new Set(ks)].filter(
 // Datos en vivo: los cambios de otras personas llegan por Supabase Realtime; como respaldo se revisa al volver a la ventana y cada 2 minutos.
 // Mientras se está escribiendo en un campo o hay una ventana abierta, la actualización espera para no interrumpir.
 let RT=null,RQ=new Set(),RTT=0,RP=0;
-const ocup=()=>{const a=document.activeElement;return $('#dlg').open||!!(a&&a!==document.body&&a.id!=='q'&&a.matches('input:not([type=checkbox]):not(.tfi),textarea,select'))};
+const ocup=()=>{const a=document.activeElement;return $('#dlg').open||!!(a&&a!==document.body&&!a.matches('#q,#sq,#iq,[id^=xq_],input[type=search]')&&a.matches('input:not([type=checkbox]):not(.tfi),textarea,select'))};
 function rview(){const q='#main .sheetw,#main .tw',S=[...document.querySelectorAll(q)].map(e=>[e.scrollTop,e.scrollLeft]),a=document.activeElement,fi=a&&a.classList&&a.classList.contains('tfi')&&a.closest('#main');
  if(fi){ACT=new Set(D.suscripciones.filter(s=>['activa','por cancelar'].includes(s.estado)).map(s=>s.cliente_id));tbadge();tfr(a.dataset.k)}
  else if(cur==='gastos'&&GN&&$('#gtbs'))gres();else view();
@@ -414,7 +414,8 @@ async function vivor(){clearTimeout(RTT);if(!RQ.size&&!RP)return;if(ocup()){RTT=
  if(RP){if(ocup()){RTT=setTimeout(vivor,1500);return}RP=0;rview();cauto()}}
 function vivo(){if(RT)return;
  try{RT=db.channel('datos').on('postgres_changes',{event:'*',schema:'public'},p=>vivoq(p.table)).subscribe()}catch(e){RT=1}
- const todo=()=>{if(document.visibilityState==='visible'&&!$('#app').hidden&&Date.now()-SYNC>30000){SYNC=Date.now();TBS().forEach(k=>RQ.add(k));vivor()}};
+ // Al volver a esta página (por ejemplo desde otra pestaña del navegador) se traen los cambios hechos allá; basta con 5 segundos desde la última vez
+ const todo=()=>{if(document.visibilityState==='visible'&&!$('#app').hidden&&Date.now()-SYNC>5000){SYNC=Date.now();TBS().forEach(k=>RQ.add(k));vivor()}};
  addEventListener('focus',todo);document.addEventListener('visibilitychange',todo);setInterval(()=>{if(Date.now()-SYNC>120000)todo()},15000)}
 
 // Navegación
