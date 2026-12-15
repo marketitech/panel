@@ -16,9 +16,8 @@ alter table portal_clientes enable row level security;
 drop policy if exists "equipo ve accesos" on portal_clientes;
 create policy "equipo ve accesos" on portal_clientes for select using (owner_id = cuenta_id());
 
--- Por plan: planes donde el portal NO muestra el correo ni la contraseña de la cuenta (al inicio Oro, Econo y Plan Z)
+-- Por plan: planes donde el portal NO muestra el correo ni la contraseña de la cuenta (se marcan en Configuración → Portal de clientes)
 alter table planes add column if not exists portal_oculto boolean not null default false;
-update planes set portal_oculto = true where lower(nombre) in ('oro','econo','plan z');
 -- Planes que son la cuenta propia del cliente: no tenemos sus datos y el portal lo explica (al inicio Oro, Plan Y y Plus)
 alter table planes add column if not exists portal_propia boolean not null default false;
 update planes set portal_propia = true, portal_oculto = true where lower(nombre) in ('oro','plan y','plus');
