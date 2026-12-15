@@ -145,7 +145,7 @@ function mostrar(){if(!DAT)return iniciar();const L=DAT.suscripciones||[],n=L.le
   <span class="pill ${s.estado==='gratis'?'g':''}">${esc(cap(s.estado))}</span></div>
   ${s.acceso?`<div class="f"><span>Correo</span><span class="v"><code>${esc(s.email)}</code><button class="cp" onclick="copiar(${i},'email')">Copiar</button></span></div>
   <div class="f"><span>Contraseña</span><span class="v"><code id="k${i}">••••••••</code><button class="cp" id="vk${i}" onclick="verk(${i})">Ver</button><button class="cp" onclick="copiar(${i},'clave')">Copiar</button></span></div>`
-  :`<div class="nota">Para esta suscripción te ayudamos directamente. Si necesitas ingresar o tienes algún problema, escríbenos.</div>`}
+  :s.propia?`<div class="nota">No tenemos los datos de acceso de esta suscripción, porque es tu propia cuenta: solo tú los conoces.</div>`:`<div class="nota">Para esta suscripción te ayudamos directamente. Si necesitas ingresar o tienes algún problema, escríbenos.</div>`}
   ${s.proximo_cobro?`<div class="f"><span>Próximo pago</span><span class="v">${fecha(s.proximo_cobro)}</span></div>`:''}</div>`).join('')
  :'<div class="s vac"><b>No tienes suscripciones activas.</b><p class="mu" style="margin:6px 0 0">Si crees que es un error, escríbenos.</p></div>';
  ver('v-cuentas')}
