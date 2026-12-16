@@ -2167,11 +2167,18 @@ function ocum(o,c,X){const p=opar(o),f=X.f[c.id],t=today();
  switch(o.condicion){case 'aldia':return (X.na[c.id]||0)>0&&(X.mp[c.id]??-1e9)>=p;case 'riesgo':return X.ri.has(c.id);case 'mora':return X.mo.has(c.id);
   case 'nuevo':return !f||odd(f,t)<=p;case 'fiel':return !!f&&ames(f,p)<=t&&(X.na[c.id]||0)>0;
   case 'varias':return (X.na[c.id]||0)>=p;case 'excliente':return X.ca.has(c.id)&&!X.cs[c.id];default:return true}}
+// Por qué un cliente no cumple la condición: el requisito de la oferta y lo que tiene el cliente hoy
+function onot(o,c,X){const C=OCON[o.condicion]||OCON.todos,p=opar(o),n=X.na[c.id]||0,f=X.f[c.id],m=X.mp[c.id],
+  hoy={aldia:!n?'no tiene suscripciones activas':m==null||m<-1e8?'una de sus suscripciones no tiene fecha de próximo pago':m<0?'tiene una suscripción con el pago vencido':`su suscripción con menos días pagados tiene ${m} ${m===1?'día':'días'}`,
+   riesgo:'no tiene ninguna cancelación Por cancelar',mora:'tiene todos sus pagos al día',nuevo:f?`su primer ingreso fue el ${fdate(f)}`:'',
+   fiel:!f?'aún no tiene ingresos':!n?'no tiene suscripciones activas':`su primer ingreso fue el ${fdate(f)}`,varias:`tiene ${n} ${n===1?'suscripción activa':'suscripciones activas'}`,
+   excliente:X.ca.has(c.id)?'tiene una suscripción activa pagada':'nunca ha tenido una suscripción cancelada'}[o.condicion];
+ return `No cumple la condición «${C.t}». Requisito: ${ocd(o).charAt(0).toLowerCase()+ocd(o).slice(1)}${hoy?`; este cliente ${hoy}`:''}.`}
 // Vigencia de la oferta (sin mirar al cliente)
 const ovig=o=>{const t=today();return o.estado!=='activa'?'La oferta está Inactiva':o.desde&&t<o.desde?`La oferta empieza el ${fdate(o.desde)}`:o.hasta&&t>o.hasta?`La oferta venció el ${fdate(o.hasta)}`:''};
 // ¿Aplica este cliente a la oferta hoy? Devuelve {ok, cup: su cupón sin usar si ya lo tiene} o {ok:0, why: la razón}
 function oest(o,c,X){const v=ovig(o);if(v)return{ok:0,why:v};const k=o.id+'|'+c.id,cup=X.cd[k];
- if(!ocum(o,c,X))return{ok:0,why:'No cumple la condición: '+ocd(o)};
+ if(!ocum(o,c,X))return{ok:0,why:onot(o,c,X)};
  if(cup)return{ok:1,cup};
  const mx=Number(o.usos_por_cliente)||0,n=X.cl[k]||0;if(mx&&n>=mx)return{ok:0,why:n===1?'Ya recibió su cupón de esta oferta':`Ya recibió ${n} cupones de esta oferta`};
  if(Number(o.cupo)&&(X.ct[o.id]||0)>=Number(o.cupo))return{ok:0,why:`Se agotaron los cupones (máximo ${o.cupo})`};
