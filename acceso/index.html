@@ -3003,7 +3003,7 @@ async function odraw(o,c,u){const W=1080,H=1080,cv=document.createElement('canva
  x.textAlign='center';x.fillStyle='#6b7280';x.font=`500 34px ${F}`;x.fillText(ONM(c)?`¡${ONM(c)}, esta oferta es para ti!`:'¡Esta oferta es para ti!',W/2,222);
  // Logo(s) de la plataforma, grandes; si no hay logo, el nombre en una pastilla de su color
  const cpl=ocpl(o),P=[];for(const id of cpl){const im=await plimg((D.plataformas.find(p=>p.id===id)||{}).logo);P.push({id,im})}
- let top=252;if(P.length){const n=P.length,MW=(n>1?760/n-20:560),MH=n>1?110:130,G=40;x.font=`800 ${n>1?44:64}px ${F}`;
+ let top=252;if(P.length){const n=P.length,MW=(n>1?760/n-20:720),MH=n>1?110:130,G=40;x.font=`800 ${n>1?44:64}px ${F}`;
   const S=P.map(p=>{if(p.im){const k=Math.min(MW/p.im.width,MH/p.im.height);return{...p,w:p.im.width*k,h:p.im.height*k}}const t=pn(p.id);return{...p,t,w:Math.min(MW,x.measureText(t).width+(n>1?56:80)),h:n>1?80:110}});
   const tw=S.reduce((a,p)=>a+p.w,0)+G*(S.length-1);let X0=(W-tw)/2;const cy=top+MH/2;
   for(const p of S){if(p.im)x.drawImage(p.im,X0,cy-p.h/2,p.w,p.h);else{x.fillStyle=pcol(p.id);rr(X0,cy-p.h/2,p.w,p.h,p.h/2);x.fill();x.fillStyle='#fff';fit(p.t,p.w-40,n>1?44:64,800);x.textBaseline='middle';x.fillText(p.t,X0+p.w/2,cy+2);x.textBaseline='alphabetic'}X0+=p.w+G}
