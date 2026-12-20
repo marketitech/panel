@@ -54,6 +54,14 @@ button.g2{background:#eef0f3;margin-top:10px}button.g2:hover{background:#e2e5e9}
 .pst{text-align:center;font-size:20px;margin:0 0 4px;line-height:1.3}.psu{text-align:center;color:var(--mu);font-size:14px;margin:0 0 18px}
 .ps{display:flex;gap:12px;margin:0 0 16px;font-size:14.5px}.ps>i{font-style:normal;flex:none;width:24px;height:24px;border-radius:50%;background:var(--tx);color:#fff;font-size:12.5px;font-weight:700;display:grid;place-items:center}.ps small{display:block;color:var(--mu);font-size:13px;margin-top:2px}.ps .f:first-of-type{margin-top:6px}
 .ppf{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 6px;border-radius:8px;color:#fff;font-weight:800;margin-left:4px;vertical-align:middle}
+.h3{margin:0 0 12px;font-size:16px}
+.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid var(--bd);border-radius:11px;padding:10px 12px;margin-bottom:8px;font-weight:500;color:var(--tx);font-size:14.5px}.opt:hover{background:#fafafa}.opt.on{border-color:var(--ac);background:var(--soft)}
+.opt.rd>i{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #9ca3af}.opt.rd.on>i{border:6px solid var(--tx)}
+.lg.sm{width:30px;height:30px;border-radius:8px;font-size:13px}
+.alt{background:#fff7ed;border-radius:12px;padding:12px;margin-top:14px;font-size:14px}
+.cam{background:#111;border-radius:14px;overflow:hidden;position:relative;aspect-ratio:4/3;display:grid;place-items:center;margin-bottom:6px}.cam video,.cam img{width:100%;height:100%;object-fit:cover;display:block}
+.cmsg{position:absolute;inset:auto 14px 14px;color:#e5e7eb;font-size:13.5px;text-align:center;margin:0}
+.tabs button{white-space:normal;line-height:1.25}
 .okb{background:#e3f5ec;color:#11643f;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:14px}
 .dim{position:fixed;inset:0;background:rgba(17,24,39,.5);display:flex;align-items:flex-end;justify-content:center;z-index:8}
 .sh{background:#fff;border-radius:20px 20px 0 0;padding:22px 20px 26px;width:100%;max-width:560px}
@@ -163,17 +171,17 @@ function mostrar(){if(!DAT)return iniciar();if(PASOS)return verPasos();const L=D
   per={mensual:'al mes',trimestral:'al trimestre',anual:'al año'},
   val=s=>s.estado==='gratis'||!(+s.monto)?'Gratis':`${dinero(s.monto)} <small>${per[s.periodicidad]||'al mes'}</small>`,
   tot=L.filter(s=>s.estado!=='gratis'&&(s.periodicidad||'mensual')==='mensual').reduce((a,s)=>a+(+s.monto||0),0);
- $('#lista').innerHTML=(OK?`<div class="okb">✓ ${esc(OK)}</div>`:'')+(n?`<div class="tabs" role="tablist"><button role="tab" class="${TAB==='acceso'?'on':''}" aria-selected="${TAB==='acceso'}" onclick="pestana('acceso')">Datos de acceso</button><button role="tab" class="${TAB==='planes'?'on':''}" aria-selected="${TAB==='planes'}" onclick="pestana('planes')">Planes contratados</button></div>`+(TAB==='acceso'?L.map((s,i)=>`<div class="s"><div class="st">${ico(s)}
+ $('#lista').innerHTML=(OK?`<div class="okb">✓ ${esc(OK)}</div>`:'')+(n?`<div class="tabs" role="tablist"><button role="tab" class="${TAB==='acceso'?'on':''}" aria-selected="${TAB==='acceso'}" onclick="pestana('acceso')">Datos de acceso</button><button role="tab" class="${TAB==='planes'?'on':''}" aria-selected="${TAB==='planes'}" onclick="pestana('planes')">Planes contratados</button><button role="tab" class="${TAB==='inc'?'on':''}" aria-selected="${TAB==='inc'}" onclick="pestana('inc')">Reporte de incidencias</button></div>`+(TAB==='inc'?incid(L):TAB==='acceso'?L.map((s,i)=>`<div class="s"><div class="st">${ico(s)}
   <div><b>${esc(s.plataforma||'Suscripción')} · ${esc(s.id)}</b>${letra(s)?'<span class="nw">Nueva</span>':''}<small>${s.perfil?'Perfil: '+esc(s.perfil):''}</small></div></div>
   ${s.acceso?`<div class="f"><span>Correo</span><span class="v"><code>${esc(s.email)}</code><button class="cp" onclick="copiar(${i},'email')">Copiar</button></span></div>
   <div class="f"><span>Contraseña</span><span class="v"><code id="k${i}">••••••••</code><button class="cp" id="vk${i}" onclick="verk(${i})">Ver</button><button class="cp" onclick="copiar(${i},'clave')">Copiar</button></span></div>`
-  :s.propia?`<div class="nota">No tenemos los datos de acceso de esta suscripción, porque es tu propia cuenta: solo tú los conoces.</div>`:`<div class="nota">Para esta suscripción te ayudamos directamente. Si necesitas ingresar o tienes algún problema, escríbenos.</div>`}${letra(s)?`<div class="nota">Entra con el perfil <b>${esc(s.perfil)}</b>. Pronto le pondremos tu nombre.</div><button class="w g2" onclick="pasos('${esc(s.sid)}')">Ver los pasos otra vez</button>`:''}${otra(s,i)}</div>`).join('')
+  :s.propia?`<div class="nota">No tenemos los datos de acceso de esta suscripción, porque es tu propia cuenta: solo tú los conoces.</div>`:`<div class="nota">Para esta suscripción te ayudamos directamente. Si necesitas ingresar o tienes algún problema, escríbenos.</div>`}${letra(s)?`<div class="nota">Entra con el perfil <b>${esc(s.perfil)}</b>. Pronto le pondremos tu nombre.</div><button class="w g2" onclick="pasos('${esc(s.sid)}')">Ver los pasos otra vez</button>`:''}${otra(s)}</div>`).join('')
   :`<div class="s pl">${L.map(s=>`<div class="pr">${ico(s)}<div class="pn"><b>${esc(s.plataforma||'Suscripción')}${s.plan?' · '+esc(s.plan):''}</b><small>${esc(s.id)} <span class="pill ${s.estado==='gratis'?'g':''}">${esc(cap(s.estado))}</span></small></div>
    <div class="pv"><b>${val(s)}</b><small>${s.proximo_cobro?'Próximo pago: '+fecha(s.proximo_cobro):'Sin fecha de pago'}</small></div></div>`).join('')}
    ${tot?`<div class="pt"><span>Total al mes</span><b>${dinero(tot)}</b></div>`:''}</div>`)
  :'<div class="s vac"><b>No tienes suscripciones activas.</b><p class="mu" style="margin:6px 0 0">Si crees que es un error, escríbenos.</p></div>');
- ver('v-cuentas')}
-function pestana(t){TAB=t;OK='';mostrar();scrollTo(0,0)}
+ ver('v-cuentas');if(TAB==='inc'&&INC.paso==='foto'&&!INC.foto)camOn();else camOff()}
+function pestana(t){TAB=t;OK='';if(t!=='inc')INC={sid:null,av:null,paso:'elige',foto:null};mostrar();scrollTo(0,0)}
 // Pedir otra cuenta (solo Disney+ y HBO): si la cuenta falla, el cliente recibe al instante un perfil de otra cuenta del mismo plan.
 // Las reglas (al día con el pago, cada cuánto se puede pedir) las valida Supabase (portal_otra_cuenta). Al cliente no se le dice cada cuánto puede pedirlo.
 let OK='',PASOS=null;   // PASOS: {sid, old} mientras se muestra la pantalla de los 3 pasos
@@ -190,13 +198,59 @@ function verPasos(){const L=DAT.suscripciones||[],i=L.findIndex(x=>x.sid===PASOS
   <button class="w" onclick="PASOS=null;mostrar();scrollTo(0,0)">Listo, ya entré</button></div>`;
  $('#hola').textContent='';$('#cuantas').textContent='';ver('v-cuentas')}
 const letra=s=>!!s.perfil&&/disney|hbo/i.test(s.plataforma||'')&&String(s.id||'').endsWith(String(s.perfil))&&String(s.id).length>String(s.perfil).length&&/^[A-Z0-9]{1,2}$/.test(s.perfil);
-function otra(s,i){const e=(s.otra||{}).estado;
- if(e==='puede')return `<div class="otl"><button class="lk" onclick="pedir(${i})">¿Esta cuenta no te funciona? Pedir otra cuenta</button></div>`;
- if(e==='mora')return `<div class="nota">¿Esta cuenta no te funciona? Para pedir otra, ponte al día con tu pago o escríbenos.</div>`;
+// En Datos de acceso, Disney+ y HBO llevan un enlace a Reporte de incidencias (ahí se pide la cuenta nueva)
+function otra(s){const e=(s.otra||{}).estado;
+ if(!e||e==='no_aplica')return '';
  if(e==='pendiente')return `<div class="nota">Recibimos tu solicitud de otra cuenta. Te ayudamos apenas estemos en línea.</div>`;
- if(e==='reciente'&&!letra(s))return `<div class="nota">¿Esta cuenta no te funciona? Escríbenos y te ayudamos.</div>`;
- return ''}
-function pedir(i){const s=DAT.suscripciones[i],d=document.createElement('div');d.className='dim';d.id='dlg';
+ if(letra(s))return '';
+ return `<div class="otl"><button class="lk" onclick="reportar('${esc(s.sid)}')">¿Esta cuenta no te funciona? Reportar un problema</button></div>`}
+// ── Reporte de incidencias: el cliente elige la suscripción y el aviso que le sale; según el aviso ve la solución.
+// Si el aviso no tiene solución, puede pedir una cuenta nueva: antes toma una foto del aviso con la cámara (dentro del portal, sin adjuntar).
+let INC={sid:null,av:null,paso:'elige',foto:null},CAM=null;
+const AVI={
+ hbo:[{k:'h1',t:'Suscríbete para seguir disfrutando',p:['Presiona en <b>Estoy de viaje</b> o en <b>Estoy en casa</b>.','Un código se enviará al correo de la cuenta, el cual será redirigido a tu correo @.','Digita el código en la app.','Listo, ingresa.'],alt:'Has indicado… demasiadas veces'},
+  {k:'h2',t:'Has indicado… demasiadas veces',nueva:1}],
+ disney:[{k:'d1',t:'Este televisor no parece formar parte del hogar',p:['Presiona en <b>Estoy fuera de casa</b> o en <b>Cambiar hogar</b>.','Un código se enviará al correo de la cuenta, el cual será redirigido a tu correo @.','Digita el código en la app.','Listo, ingresa.'],alt:'No puedes indicar… más veces'},
+  {k:'d2',t:'No puedes indicar… más veces',nueva:1}]};
+const pkey=s=>/disney/i.test(s&&s.plataforma||'')?'disney':/hbo|max/i.test(s&&s.plataforma||'')?'hbo':'',
+ avis=s=>[...(AVI[pkey(s)]||[]),{k:'otro',t:'Otro problema',otro:1}],
+ incS=()=>(DAT.suscripciones||[]).find(x=>x.sid===INC.sid),incA=()=>{const s=incS();return s&&avis(s).find(a=>a.k===INC.av)};
+function reportar(sid){TAB='inc';INC={sid,av:null,paso:'elige',foto:null};OK='';mostrar();scrollTo(0,0)}
+function incSet(k,v){INC[k]=v;if(k==='sid')INC.av=null;mostrar()}
+function incPaso(p){INC.paso=p;if(p!=='foto')INC.foto=null;mostrar();scrollTo(0,0)}
+function incid(L){const s=incS(),a=incA(),ico=x=>`<div class="lg sm" style="background:${color(x.plataforma,x.color)}">${esc(String(x.plataforma||'?')[0].toUpperCase())}</div>`;
+ if(INC.paso==='sol'&&s&&a){const em=esc(DAT.email||'');
+  const sol=a.otro?`<p class="mu" style="margin:0">Escríbenos y cuéntanos qué te sale en la pantalla. Te ayudamos apenas estemos en línea.</p>`
+   :a.p?`<p class="mu" style="margin:0 0 12px">Sigue estos pasos en tu TV o celular:</p>${a.p.map((x,j)=>`<div class="ps"><i>${j+1}</i><div>${x.replace('@',em?`<b>${em}</b>`:'')}</div></div>`).join('')}
+     <button class="w g2" onclick="TAB='acceso';INC={sid:null,av:null,paso:'elige',foto:null};OK='¡Qué bien! Si vuelve a fallar, repórtalo aquí.';mostrar();scrollTo(0,0)">Listo, ya funciona</button>
+     <div class="alt">¿Te sale el aviso <b>"${esc(a.alt)}"</b>?${nueva(s)}</div>`
+   :`<p class="mu" style="margin:0 0 4px">Este aviso no tiene solución en la misma cuenta. Te damos una cuenta nueva del mismo plan.</p>${nueva(s)}`;
+  return `<div class="s"><div class="st">${ico(s)}<div><b>${esc(s.plataforma)} · ${esc(s.id)}</b><small>Aviso: "${esc(a.t)}"</small></div></div>${sol}</div><div class="help"><button class="lk" onclick="incPaso('elige')">← Cambiar el aviso</button></div>`}
+ if(INC.paso==='foto'&&s&&a)return `<div class="s"><h3 class="h3">Toma una foto del aviso en tu pantalla</h3><p class="mu" style="margin:0 0 12px;font-size:14px">Para pedir tu cuenta nueva necesitamos ver el aviso. La foto se toma aquí, con la cámara.</p>
+  <div class="cam">${INC.foto?`<img src="${INC.foto}" alt="Foto del aviso">`:`<video id="cv" autoplay playsinline muted></video><p id="cmsg" class="cmsg">Abriendo la cámara…</p>`}</div>
+  ${INC.foto?`<button class="w" onclick="pedir('${esc(s.sid)}')">Continuar</button><button class="w g2" onclick="INC.foto=null;mostrar()">Repetir la foto</button>`
+   :`<button class="w" id="b-foto" onclick="foto()" disabled>Tomar foto</button>`}</div><div class="help"><button class="lk" onclick="incPaso('sol')">← Volver</button></div>`;
+ return `<div class="s"><h3 class="h3">¿Qué suscripción falla?</h3>${L.map(x=>`<button class="opt${x.sid===INC.sid?' on':''}" onclick="incSet('sid','${esc(x.sid)}')">${ico(x)}<span><b>${esc(x.plataforma||'Suscripción')}</b> · ${esc(x.id)}</span></button>`).join('')}</div>
+  ${s?`<div class="s"><h3 class="h3">¿Qué aviso te sale?</h3>${avis(s).map(v=>`<button class="opt rd${v.k===INC.av?' on':''}" onclick="incSet('av','${v.k}')"><i></i><span>${v.otro?'Otro problema':`"${esc(v.t)}"`}</span></button>`).join('')}
+   <button class="w" ${INC.av?'':'disabled'} onclick="incPaso('sol')">Continuar</button></div>`:''}`}
+// Botón para pedir la cuenta nueva (o el motivo por el que no se puede)
+function nueva(s){const e=(s.otra||{}).estado;
+ if(e==='puede')return `<button class="w" style="margin-top:10px" onclick="incPaso('foto')">Pedir una cuenta nueva</button>`;
+ const m=e==='mora'?'Para pedir una cuenta nueva, ponte al día con tu pago o escríbenos.':e==='pendiente'?'Recibimos tu solicitud de otra cuenta. Te ayudamos apenas estemos en línea.':'Escríbenos y te ayudamos.';
+ return `<div class="nota" style="margin-top:10px">${m}</div>`}
+// Cámara dentro del portal: no permite adjuntar archivos
+async function camOn(){const v=$('#cv'),m=$('#cmsg');if(!v)return;
+ if(CAM&&CAM.active){v.srcObject=CAM;return camOk()}
+ try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;
+  CAM=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:960}},audio:false});
+  const v2=$('#cv');if(!v2||TAB!=='inc'||INC.paso!=='foto'||INC.foto)return camOff();v2.srcObject=CAM;camOk()}
+ catch(e){const m2=$('#cmsg');if(m2)m2.innerHTML='No pudimos abrir la cámara. Revisa que el navegador tenga permiso de usar la cámara e inténtalo de nuevo, o escríbenos.<br><button class="lk" style="color:#fff" onclick="camOn()">Intentar de nuevo</button>'}}
+function camOk(){const m=$('#cmsg'),b=$('#b-foto');if(m)m.hidden=true;if(b)b.disabled=false}
+function camOff(){if(CAM){CAM.getTracks().forEach(x=>x.stop());CAM=null}}
+function foto(){const v=$('#cv');if(!v||!v.videoWidth)return toast('La cámara aún no está lista.');const k=Math.min(1,1280/v.videoWidth),c=document.createElement('canvas');
+ c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+ INC.foto=c.toDataURL('image/jpeg',0.75);camOff();mostrar()}
+function pedir(sid){const i=(DAT.suscripciones||[]).findIndex(x=>x.sid===sid),s=DAT.suscripciones[i];if(!s||!INC.foto)return;const d=document.createElement('div');d.className='dim';d.id='dlg';
  d.innerHTML=`<div class="sh" role="dialog" aria-modal="true" aria-labelledby="dt"><h3 id="dt">¿Pedir otra cuenta de ${esc(s.plataforma)}?</h3><div class="mu" style="font-size:14px">Te pasamos a otra cuenta del mismo plan, al instante.</div>
   <ul><li>Tu cuenta actual (${esc(s.id)}) deja de estar disponible para ti.</li><li>Tu perfil nuevo tendrá una letra o un número; después le ponemos tu nombre.</li></ul>
   <div class="err" id="e-otra" hidden></div><button class="w" id="b-otra" onclick="pedirYa(${i})">Sí, darme otra cuenta</button><button class="g" onclick="cerrar()">Cancelar</button></div>`;
@@ -204,9 +258,10 @@ function pedir(i){const s=DAT.suscripciones[i],d=document.createElement('div');d
 function cerrar(){const d=$('#dlg');if(d)d.remove()}
 addEventListener('keydown',e=>{if(e.key==='Escape')cerrar()});
 async function pedirYa(i){const s=DAT.suscripciones[i],b=$('#b-otra');b.disabled=true;b.innerHTML='<span class="spn"></span>Buscando una cuenta…';
- const{data,error}=await db.rpc('portal_otra_cuenta',{sid:s.sid});
+ const a=incA();if(!INC.foto||!a){cerrar();return incPaso('foto')}
+ const{data,error}=await db.rpc('portal_otra_cuenta',{sid:s.sid,problema:a.t,foto:INC.foto});
  if(error){b.disabled=false;b.textContent='Sí, darme otra cuenta';return fallo('e-otra','No se pudo hacer ahora. Inténtalo de nuevo o escríbenos.')}
- const r=await db.rpc('portal_datos');if(!r.error&&r.data)DAT=r.data;cerrar();TAB='acceso';
+ const r=await db.rpc('portal_datos');if(!r.error&&r.data)DAT=r.data;cerrar();TAB='acceso';INC={sid:null,av:null,paso:'elige',foto:null};
  if(data&&data.ok){const n=(DAT.suscripciones||[]).find(x=>x.sid===s.sid);if(n)return cerrar(),pasos(n.sid,s.id)}
  OK=data&&data.estado==='sin_cupo'?`Recibimos tu solicitud de otra cuenta de ${s.plataforma}. Te ayudamos apenas estemos en línea.`:'';
  if(data&&!data.ok&&data.estado!=='sin_cupo')toast('Escríbenos y te ayudamos.');
@@ -214,7 +269,7 @@ async function pedirYa(i){const s=DAT.suscripciones[i],b=$('#b-otra');b.disabled
 function verk(i){const c=$('#k'+i),b=$('#vk'+i),on=b.textContent==='Ver';c.textContent=on?DAT.suscripciones[i].clave||'—':'••••••••';b.textContent=on?'Ocultar':'Ver'}
 function copiar(i,k){const t=String(DAT.suscripciones[i][k]||''),ok=()=>toast(k==='email'?'Correo copiado':'Contraseña copiada');
  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(ok,()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()})}
-async function salir(){await db.auth.signOut();DAT=null;TAB='acceso';OK='';PASOS=null;CED=PW0='';$('#pw').value='';ver('v-login')}
+async function salir(){await db.auth.signOut();DAT=null;TAB='acceso';OK='';PASOS=null;INC={sid:null,av:null,paso:'elige',foto:null};camOff();CED=PW0='';$('#pw').value='';ver('v-login')}
 iniciar();
 </script>
 </body></html>
