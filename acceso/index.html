@@ -2903,6 +2903,8 @@ const opfs=o=>o.plataforma_regla&&Array.isArray(o.plataformas)?o.plataformas.fil
  ojn=(L,y)=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+` ${y} `+L[L.length-1],
  opfd=o=>{const L=opfs(o).map(pn);return !L.length?'':o.plataforma_regla==='tiene'?`Tiene ${ojn(L,'o')}`:`No tiene ${ojn(L,'ni')}`},
  opfok=(o,c,X)=>{const L=opfs(o);if(!L.length)return true;const h=X.pf[c.id],t=L.some(id=>h&&h.has(id));return o.plataforma_regla==='tiene'?t:!t},
+ ocpl=o=>Array.isArray(o.canje_plataformas)?o.canje_plataformas.filter(id=>(D.plataformas||[]).some(p=>p.id===id)):[],
+ ocpn=o=>ojn(ocpl(o).map(pn),'o'),ocpd=o=>ocpl(o).length?`Solo en ${ocpn(o)}`:'',opago=o=>ocpl(o).length?`en tu próximo pago de ${ocpn(o)}`:'en tu próximo pago',
  opnot=(o,c,X)=>{const L=opfs(o),h=X.pf[c.id]||new Set,T=L.filter(id=>h.has(id)).map(pn);return o.plataforma_regla==='tiene'?`No cumple la condición de plataforma. Requisito: tener una suscripción a ${ojn(L.map(pn),'o')}; este cliente no tiene ninguna.`:`No cumple la condición de plataforma. Requisito: no tener suscripción a ${ojn(L.map(pn),'ni')}; este cliente tiene ${ojn(T,'y')}.`};
 const odd=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
 // Datos de todos los clientes de una vez (primer ingreso, suscripciones activas, días pagados, mora, cancelaciones y cupones)
@@ -2969,7 +2971,7 @@ function ocli(X){const c=OFS.cid&&byId(D.clientes,OFS.cid);
  ${H.length?`<section class="pn3"><h4>Cupones de este cliente</h4>${H.map(u=>{const o=byId(D.ofertas||[],u.oferta_id)||{};return `<div class="ofr"><span class="ocp${u.estado==='disponible'?'':' off'}">${esc(u.codigo)}</span><span>${esc(o.nombre||'')}</span>${ocest(u)}</div>`}).join('')}</section>`:''}</div></div>`}
 // Imagen y texto del cupón: al solicitarlo se abre una ventana con la imagen (con el código) y el texto que la acompaña, listos para copiar o descargar
 let OLG=null;const ologo=()=>OLG||(OLG=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='../logo.png'}));
-const otxt=(o,c,u)=>{const nm=ONM(c),b=obn(o),h=o.hasta?fdate(o.hasta):'';return `Hola${nm?' '+nm:''}, este es tu cupón ${u.codigo}: ${o.beneficio_tipo==='regalo'?b:b+' en tu próximo pago'}. Es de un solo uso${h?` y vale hasta el ${h}`:''}. Envíanos el código junto con el comprobante de pago para aplicarlo.`};
+const otxt=(o,c,u)=>{const nm=ONM(c),b=obn(o),h=o.hasta?fdate(o.hasta):'';return `Hola${nm?' '+nm:''}, este es tu cupón ${u.codigo}: ${o.beneficio_tipo==='regalo'?b:b+' '+opago(o)+(ocpl(o).length?' (no aplica a otras plataformas)':'')}. Es de un solo uso${h?` y vale hasta el ${h}`:''}. Envíanos el código junto con el comprobante de pago para aplicarlo.`};
 async function odraw(o,c,u){const W=1080,H=1080,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),F='Inter,system-ui,sans-serif';
  try{await document.fonts.ready}catch(e){}
  x.fillStyle='#fcc131';x.fillRect(0,0,W,H);
@@ -2983,12 +2985,12 @@ async function odraw(o,c,u){const W=1080,H=1080,cv=document.createElement('canva
  const fit=(t,max,sz,wt)=>{let s=sz;do{x.font=`${wt} ${s}px ${F}`;s-=4}while(x.measureText(t).width>max&&s>30);return s+4};
  const b=obn(o),L=[];{const ws=b.split(' ');let l='';x.font=`700 84px ${F}`;for(const w of ws){const t=l?l+' '+w:w;if(x.measureText(t).width>W-260&&l){L.push(l);l=w}else l=t}L.push(l)}
  const n=Math.min(L.length,3),sz=n>2?58:n>1?70:84,y0=n>2?372:n>1?392:445,gp=sz+12;x.fillStyle='#141414';L.slice(0,3).forEach((l,i)=>{fit(l,W-240,sz,700);x.fillText(l,W/2,y0+i*gp)});
- if(o.beneficio_tipo!=='regalo'){x.fillStyle='#4b5563';x.font=`500 34px ${F}`;x.fillText('en tu próximo pago',W/2,y0+(n-1)*gp+58)}
+ if(o.beneficio_tipo!=='regalo'){x.fillStyle='#4b5563';fit(opago(o),W-260,34,500);x.fillText(opago(o),W/2,y0+(n-1)*gp+58)}
  x.fillStyle='#6b7280';x.font=`600 30px ${F}`;x.fillText('TU CÓDIGO',W/2,690);
  x.font=`700 80px ui-monospace,SFMono-Regular,Menlo,monospace`;const cw=Math.min(W-240,x.measureText(u.codigo).width+90);
  x.fillStyle='#fff7e0';rr((W-cw)/2,720,cw,130,22);x.fill();x.setLineDash([16,10]);x.strokeStyle='#ebb32e';x.lineWidth=5;rr((W-cw)/2,720,cw,130,22);x.stroke();x.setLineDash([]);
  x.fillStyle='#141414';fit(u.codigo,cw-60,80,'700');x.font=x.font.replace(/px .*/,'px ui-monospace,SFMono-Regular,Menlo,monospace');x.fillText(u.codigo,W/2,810);
- x.fillStyle='#4b5563';x.font=`500 32px ${F}`;x.fillText(`De un solo uso${o.hasta?` · Válido hasta el ${fdate(o.hasta)}`:''}`,W/2,920);
+ x.fillStyle='#4b5563';x.font=`500 32px ${F}`;x.fillText(`${ocpl(o).length?`Solo para ${ocpn(o)} · `:''}De un solo uso${o.hasta?` · Válido hasta el ${fdate(o.hasta)}`:''}`,W/2,920);
  return cv}
 let OIC=null;
 async function oimg(uid){const u=(D.cupones||[]).find(x=>x.id===uid);if(!u)return;const o=byId(D.ofertas||[],u.oferta_id)||{},c=byId(D.clientes,u.cliente_id)||{},t=otxt(o,c,u);
@@ -3018,7 +3020,7 @@ function olist(X){const L=(D.ofertas||[]).slice().sort((a,b)=>(a.estado==='activ
  if(!L.length)return `<div class="pn3 ofe"><h4>Todavía no hay ofertas</h4><p class="mu">Una oferta dice quién la recibe (la condición), qué gana el cliente (el beneficio) y el prefijo de sus cupones. El asesor solicita el cupón para cada cliente que cumple, en Por cliente; es de un solo uso y se redime en Ingresos.</p>${we?'<button onclick="oedit()">+ Crear la primera oferta</button>':''}</div>`;
  const U=D.cupones||[];
  return `<div class="otw"><table class="otb"><thead><tr><th>N.º</th><th>Oferta</th><th>Condición</th><th>Beneficio</th><th>Cupón</th><th>Vigencia</th><th class="r" title="Clientes que hoy cumplen la condición">Cumplen hoy</th><th class="r" title="Cupones solicitados (sin contar anulados)">Cupones</th><th class="r" title="Cupones ya usados en un ingreso">Redimidos</th><th>Estado</th><th></th></tr></thead><tbody>${L.map(o=>{const n=D.clientes.filter(c=>oest(o,c,X).ok).length,g=X.ct[o.id]||0,r=U.filter(u=>u.oferta_id===o.id&&u.estado==='redimido').length,s=OST(o);
-  return `<tr><td class="mu">${gno(o.num,'O')}</td><td><b>${esc(o.nombre)}</b></td><td>${esc((OCON[o.condicion]||OCON.todos).t)}<small class="mu">${esc(ocd(o))}</small></td><td>${esc(obn(o))}<small class="mu">${esc(otn(o))}</small></td><td><span class="ocp">${esc(o.cupon)}-XXXX</span></td><td>${esc(ofv(o))}</td>
+  return `<tr><td class="mu">${gno(o.num,'O')}</td><td><b>${esc(o.nombre)}</b></td><td>${esc((OCON[o.condicion]||OCON.todos).t)}<small class="mu">${esc(ocd(o))}</small></td><td>${esc(obn(o))}<small class="mu">${esc([otn(o),ocpd(o)].filter(Boolean).join(' · '))}</small></td><td><span class="ocp">${esc(o.cupon)}-XXXX</span></td><td>${esc(ofv(o))}</td>
   <td class="r">${n}</td><td class="r">${g}${Number(o.cupo)?` <span class="mu">de ${o.cupo}</span>`:''}</td><td class="r">${r}</td>
   <td>${we?`<select class="dest ${o.estado==='activa'?'ok':''}" onchange="oset('${o.id}',{estado:this.value})">${['activa','inactiva'].map(x=>`<option value="${x}" ${o.estado===x?'selected':''}>${cap(x)}</option>`).join('')}</select>`:''}${!we||o.estado==='activa'&&s[1]!=='Vigente'?` <span class="pill ${s[0]}">${s[1]}</span>`:''}</td>
   <td class="a">${we?`<button class="g pen" onclick="oedit('${o.id}')" title="Editar" aria-label="Editar">${PEN}</button><button class="g d" onclick="odel('${o.id}')">Eliminar</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`}
@@ -3030,7 +3032,7 @@ async function odel(id){const o=(D.ofertas||[]).find(x=>x.id===id);if(!o||!canEd
 // Crear o editar una oferta: formulario a la izquierda y vista previa a la derecha (cómo se ve y a quiénes aplica hoy)
 let OED=null;
 function oedit(id){if(!canEdit())return toast('Tu rol es de solo lectura: no puedes editar.');const o=id?(D.ofertas||[]).find(x=>x.id===id):null;
- OED={id:id||null,cu:!!id};const v=o||{nombre:'',condicion:'aldia',parametro:null,beneficio_tipo:'valor',beneficio:5000,cupon:'',desde:today(),hasta:'',usos_por_cliente:1,cupo:'',detalle:'',estado:'activa',plataforma_regla:null,plataformas:null};const vp=new Set(v.plataformas||[]);
+ OED={id:id||null,cu:!!id};const v=o||{nombre:'',condicion:'aldia',parametro:null,beneficio_tipo:'valor',beneficio:5000,cupon:'',desde:today(),hasta:'',usos_por_cliente:1,cupo:'',detalle:'',estado:'activa',plataforma_regla:null,plataformas:null,canje_plataformas:null};const vp=new Set(v.plataformas||[]),vc=new Set(v.canje_plataformas||[]);
  const tv=v.tipo_id?'t:'+v.tipo_id:'b:'+(v.beneficio_tipo||'valor');
  let g=$('#odlg');if(!g){g=document.createElement('dialog');g.id='odlg';g.className='cdlg odlg';document.body.appendChild(g)}
  g.innerHTML=`<form id="ofrm" class="ofrm" onsubmit="event.preventDefault();osave()"><h3>${o?'Editar oferta '+gno(o.num,'O'):'Nueva oferta'}</h3><div class="ofgr"><div>
@@ -3039,6 +3041,8 @@ function oedit(id){if(!canEdit())return toast('Tu rol es de solo lectura: no pue
   <label>Plataforma<select name="plataforma_regla"><option value="">Sin condición de plataforma</option><option value="tiene" ${v.plataforma_regla==='tiene'?'selected':''}>Debe tener suscripción a…</option><option value="no tiene" ${v.plataforma_regla==='no tiene'?'selected':''}>No debe tener suscripción a…</option></select></label>
   <div class="ofpf"><div class="ofpfc">${OPFL().map(p=>`<label class="ofpk"><input type="checkbox" name="plataformas" value="${p.id}" ${vp.has(p.id)?'checked':''}>${esc(p.nombre)}</label>`).join('')}</div><p class="mu ofhl"></p></div>
   <div class="of2"><label>Tipo de beneficio<select name="tipo">${OTIP().map(([k,t])=>`<option value="${k}" ${tv===k?'selected':''}>${esc(t)}</option>`).join('')}</select></label><label class="ofben">Beneficio<input name="beneficio" type="number" min="0" step="1" value="${v.beneficio??''}"></label></div>
+  <label class="ofcj">Se puede usar en<select name="canje_modo"><option value="">Cualquier plataforma</option><option value="solo" ${vc.size?'selected':''}>Solo en…</option></select></label>
+  <div class="ofpf ofcjp"><div class="ofpfc">${OPFL().map(p=>`<label class="ofpk"><input type="checkbox" name="canje" value="${p.id}" ${vc.has(p.id)?'checked':''}>${esc(p.nombre)}</label>`).join('')}</div><p class="mu ofhl">Marca una o varias: en Ingresos, el cupón solo se acepta en el pago de una suscripción de esas plataformas. El mensaje y la imagen del cupón lo dicen.</p></div>
   <label class="ofdet">Qué se regala<input name="detalle" value="${esc(v.detalle||'')}" placeholder="Por ejemplo: un mes gratis de Spotify"></label>
   <div class="of2"><label>Prefijo del cupón<input name="cupon" required value="${esc(v.cupon)}" placeholder="QUEDATE" style="text-transform:uppercase" oninput="OED.cu=1"></label><label>Cupones por cliente<input name="usos_por_cliente" type="number" min="1" step="1" value="${v.usos_por_cliente??1}" title="Cuántos cupones de esta oferta se pueden solicitar para cada cliente"></label></div>
   <p class="mu ofhl">Cada cupón que solicites tendrá su propio código (prefijo + 4 caracteres) y sirve una sola vez.</p>
@@ -3047,16 +3051,17 @@ function oedit(id){if(!canEdit())return toast('Tu rol es de solo lectura: no pue
  </div><aside class="ofpv" id="ofpv"></aside></div>
  <div class="row"><button type="button" class="g" onclick="$('#odlg').close()">Cancelar</button><button>${o?'Guardar cambios':'Crear oferta'}</button></div></form>`;
  const f=$('#ofrm');f.oninput=()=>oprev();f.onchange=()=>oprev();oprev();g.showModal();setTimeout(()=>f.nombre.focus(),0)}
-function ofrv(){const f=$('#ofrm');if(!f)return null;const fd=new FormData(f),o=Object.fromEntries(fd);o.cupon=ocn(o.cupon);o.plataforma_regla=o.plataforma_regla||null;o.plataformas=o.plataforma_regla?fd.getAll('plataformas'):null;
+function ofrv(){const f=$('#ofrm');if(!f)return null;const fd=new FormData(f),o=Object.fromEntries(fd);o.cupon=ocn(o.cupon);o.plataforma_regla=o.plataforma_regla||null;o.plataformas=o.plataforma_regla?fd.getAll('plataformas'):null;o.canje_plataformas=o.canje_modo?fd.getAll('canje'):null;delete o.canje_modo;delete o.canje;
  const tp=String(o.tipo||'b:valor'),T=OTIP().find(x=>x[0]===tp)||['b:valor','','valor'];delete o.tipo;o.beneficio_tipo=T[2];o.tipo_id=tp.startsWith('t:')?tp.slice(2):null;
  ['parametro','beneficio','usos_por_cliente','cupo'].forEach(k=>o[k]=o[k]===''||o[k]==null?null:Number(o[k]));['desde','hasta','detalle'].forEach(k=>{if(!o[k]||!String(o[k]).trim())o[k]=null});
  if(o.beneficio_tipo==='regalo')o.beneficio=0;o.id=OED&&OED.id||'nueva';o.estado=OED&&OED.id?((D.ofertas||[]).find(x=>x.id===OED.id)||{}).estado||'activa':'activa';return o}
 function oprev(){const f=$('#ofrm'),o=ofrv();if(!o)return;const c=OCON[o.condicion]||OCON.todos,pl=f.querySelector('.ofpar'),bl=f.querySelector('.ofben'),rg=o.beneficio_tipo==='regalo';
  pl.hidden=!c.p;if(c.p){pl.firstChild.textContent=c.p;f.parametro.placeholder=String(c.pd)}
+ f.querySelector('.ofcj').hidden=rg;f.querySelector('.ofcjp').hidden=rg||!f.canje_modo.value;if(rg)o.canje_plataformas=null;
  const pk=f.querySelector('.ofpf');pk.hidden=!o.plataforma_regla;pk.querySelector('p').textContent=o.plataforma_regla==='tiene'?'Marca una o varias: el cliente debe tener una suscripción Activa, Por cancelar o Gratis a al menos una de ellas.':'Marca una o varias: el cliente no debe tener ninguna suscripción Activa, Por cancelar o Gratis a ellas.';
  bl.hidden=rg;f.querySelector('.ofdet').hidden=!rg;bl.firstChild.textContent=o.beneficio_tipo==='porcentaje'?'Porcentaje (%)':o.beneficio_tipo==='dias'?'Días gratis':'Valor en pesos';
  const X=oidx(),A=D.clientes.filter(x=>ocum(o,x,X)),S=A.slice(0,5),cod=(o.cupon||'CUPON')+'-7K3P';
- $('#ofpv').innerHTML=`<h4>Vista previa</h4><div class="ocd"><div class="och"><b>${esc(o.nombre||'Nombre de la oferta')}</b><span class="obn">${esc(obn(o))}</span></div><div class="ocm"><span class="ocp">${esc(cod)}</span><span class="mu">${esc(ocd(o))} · ${esc(ofv(o))}</span></div></div>
+ $('#ofpv').innerHTML=`<h4>Vista previa</h4><div class="ocd"><div class="och"><b>${esc(o.nombre||'Nombre de la oferta')}</b><span class="obn">${esc(obn(o))}</span></div><div class="ocm"><span class="ocp">${esc(cod)}</span><span class="mu">${esc([ocd(o),ocpd(o),ofv(o)].filter(Boolean).join(' · '))}</span></div></div>
  <p class="ofpn"><b>${A.length}</b> ${A.length===1?'cliente cumple':'clientes cumplen'} la condición hoy y podrían recibir el cupón si el asesor lo solicita${S.length?':':'.'}</p>${S.length?`<ul class="ofpl">${S.map(x=>`<li>${esc(x.nombre||'Sin nombre')}<small class="mu">${esc(x.documento||'')}</small></li>`).join('')}${A.length>5?`<li class="mu">y ${A.length-5} más</li>`:''}</ul>`:''}
  <p class="mu ofpr">En Ingresos, al escribir el cupón ${rg?'queda registrado el regalo (no cambia el valor)':o.beneficio_tipo==='dias'?`se suman ${Number(o.beneficio)||0} días a la duración sin cobrarlos`:'se descuenta del valor esperado'} y el cupón queda redimido.</p>`}
 async function osave(){const o=ofrv();if(!o)return;delete o.id;if(!OED.id)delete o.estado;
@@ -3064,6 +3069,7 @@ async function osave(){const o=ofrv();if(!o)return;delete o.id;if(!OED.id)delete
  if(o.beneficio_tipo==='regalo'){if(!o.detalle&&!o.tipo_id)return toast('Escribe qué se regala.')}else if(!(o.beneficio>0))return toast('Escribe el beneficio (mayor que cero).');
  if(o.beneficio_tipo==='porcentaje'&&o.beneficio>100)return toast('El porcentaje no puede pasar de 100.');
  if(o.desde&&o.hasta&&o.hasta<o.desde)return toast('La fecha Hasta es anterior a Desde.');
+ if(o.beneficio_tipo==='regalo')o.canje_plataformas=null;if(o.canje_plataformas&&!o.canje_plataformas.length)return toast('Marca al menos una plataforma donde se puede usar, o elige Cualquier plataforma.');
  if(o.plataforma_regla&&!o.plataformas.length)return toast('Marca al menos una plataforma, o elige Sin condición de plataforma.');
  const c=OCON[o.condicion];if(!c||!c.p)o.parametro=null;else if(o.parametro==null)o.parametro=c.pd;
  const dup=(D.ofertas||[]).find(x=>x.id!==OED.id&&String(x.cupon).toUpperCase()===o.cupon);if(dup)return toast(`El prefijo ${o.cupon} ya lo usa la oferta ${dup.nombre}.`);
@@ -3084,6 +3090,7 @@ function icup(v,s){const t=ocn(v.cupon);if(!t)return{};const u=(D.cupones||[]).f
  if(u.estado==='redimido'){const p=u.pago_id&&byId(D.pagos,u.pago_id);return{err:`El cupón ${t} ya se usó${p?` en el ingreso ${gno(p.num,'I')}`:''}${u.redimido_en?` el ${fdate(u.redimido_en)}`:''}.`}}
  if(u.estado==='anulado')return{err:`El cupón ${t} está anulado.`};
  const o=byId(D.ofertas||[],u.oferta_id);if(!o)return{err:`La oferta del cupón ${t} ya no existe.`};const g=ovig(o);if(g)return{err:`El cupón ${t} no se puede usar: ${g.charAt(0).toLowerCase()+g.slice(1)}.`};
+ const cp=ocpl(o);if(cp.length&&s){const id=pa(CA(s));if(!cp.includes(id))return{err:`El cupón ${t} solo se puede usar en ${ocpn(o)}; esta suscripción es de ${id?pn(id):'otra plataforma'}.`}}
  return{o,u,d:s?odesc(o,s,Number(v.duracion)||30):0}}
 // Al escribir el cupón: si es de Días gratis, esos días se suman a la duración (y se quitan si borras el cupón)
 function icupch(){const v=NI.v,s=D.suscripciones.find(x=>x.id===v.suscripcion_id),t=ocn(v.cupon),u=t&&(D.cupones||[]).find(x=>ocn(x.codigo)===t&&x.estado==='disponible'),o=u&&byId(D.ofertas||[],u.oferta_id),nd=o&&o.beneficio_tipo==='dias'?Number(o.beneficio)||0:0,pd=NI.cdd||0;
