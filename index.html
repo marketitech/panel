@@ -47,6 +47,13 @@ button.lk{background:none;padding:0;font-weight:600;color:var(--mu);text-decorat
 .pn{flex:1;min-width:0}.pn b{display:block;font-size:15px}.pn small,.pv small{display:block;color:var(--mu);font-size:12.5px}.pn .pill{margin-left:4px;padding:1px 8px;font-size:11px}
 .pv{text-align:right;flex:none}.pv b{font-size:15px;font-variant-numeric:tabular-nums}.pv b small{display:inline;font-weight:500}
 .pt{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--bd);padding:12px 0 10px;font-size:14px}.pt span{color:var(--mu);font-weight:600}.pt b{font-size:16px}
+.otl{margin-top:10px;padding-top:10px;border-top:1px dashed var(--bd);font-size:13.5px}
+.okb{background:#e3f5ec;color:#11643f;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+.dim{position:fixed;inset:0;background:rgba(17,24,39,.5);display:flex;align-items:flex-end;justify-content:center;z-index:8}
+.sh{background:#fff;border-radius:20px 20px 0 0;padding:22px 20px 26px;width:100%;max-width:560px}
+.sh h3{margin:0 0 6px;font-size:18px}.sh ul{padding-left:20px;margin:10px 0 18px;color:#374151;font-size:14px}.sh li{margin-bottom:4px}
+.sh .g{display:block;width:100%;margin-top:8px;background:#eef0f3}.sh .g:hover{background:#e2e5e9}
+@media(min-width:600px){.dim{align-items:center}.sh{border-radius:20px}}
 </style></head>
 <body>
 <div class="wrap">
@@ -150,21 +157,45 @@ function mostrar(){if(!DAT)return iniciar();const L=DAT.suscripciones||[],n=L.le
   per={mensual:'al mes',trimestral:'al trimestre',anual:'al año'},
   val=s=>s.estado==='gratis'||!(+s.monto)?'Gratis':`${dinero(s.monto)} <small>${per[s.periodicidad]||'al mes'}</small>`,
   tot=L.filter(s=>s.estado!=='gratis'&&(s.periodicidad||'mensual')==='mensual').reduce((a,s)=>a+(+s.monto||0),0);
- $('#lista').innerHTML=n?`<div class="tabs" role="tablist"><button role="tab" class="${TAB==='acceso'?'on':''}" aria-selected="${TAB==='acceso'}" onclick="pestana('acceso')">Datos de acceso</button><button role="tab" class="${TAB==='planes'?'on':''}" aria-selected="${TAB==='planes'}" onclick="pestana('planes')">Planes contratados</button></div>`+(TAB==='acceso'?L.map((s,i)=>`<div class="s"><div class="st">${ico(s)}
+ $('#lista').innerHTML=(OK?`<div class="okb">✓ ${esc(OK)}</div>`:'')+(n?`<div class="tabs" role="tablist"><button role="tab" class="${TAB==='acceso'?'on':''}" aria-selected="${TAB==='acceso'}" onclick="pestana('acceso')">Datos de acceso</button><button role="tab" class="${TAB==='planes'?'on':''}" aria-selected="${TAB==='planes'}" onclick="pestana('planes')">Planes contratados</button></div>`+(TAB==='acceso'?L.map((s,i)=>`<div class="s"><div class="st">${ico(s)}
   <div><b>${esc(s.plataforma||'Suscripción')} · ${esc(s.id)}</b><small>${s.perfil?'Perfil: '+esc(s.perfil):''}</small></div></div>
   ${s.acceso?`<div class="f"><span>Correo</span><span class="v"><code>${esc(s.email)}</code><button class="cp" onclick="copiar(${i},'email')">Copiar</button></span></div>
   <div class="f"><span>Contraseña</span><span class="v"><code id="k${i}">••••••••</code><button class="cp" id="vk${i}" onclick="verk(${i})">Ver</button><button class="cp" onclick="copiar(${i},'clave')">Copiar</button></span></div>`
-  :s.propia?`<div class="nota">No tenemos los datos de acceso de esta suscripción, porque es tu propia cuenta: solo tú los conoces.</div>`:`<div class="nota">Para esta suscripción te ayudamos directamente. Si necesitas ingresar o tienes algún problema, escríbenos.</div>`}</div>`).join('')
+  :s.propia?`<div class="nota">No tenemos los datos de acceso de esta suscripción, porque es tu propia cuenta: solo tú los conoces.</div>`:`<div class="nota">Para esta suscripción te ayudamos directamente. Si necesitas ingresar o tienes algún problema, escríbenos.</div>`}${letra(s)?`<div class="nota">Entra con el perfil <b>${esc(s.perfil)}</b>. Pronto le pondremos tu nombre.</div>`:''}${otra(s,i)}</div>`).join('')
   :`<div class="s pl">${L.map(s=>`<div class="pr">${ico(s)}<div class="pn"><b>${esc(s.plataforma||'Suscripción')}${s.plan?' · '+esc(s.plan):''}</b><small>${esc(s.id)} <span class="pill ${s.estado==='gratis'?'g':''}">${esc(cap(s.estado))}</span></small></div>
    <div class="pv"><b>${val(s)}</b><small>${s.proximo_cobro?'Próximo pago: '+fecha(s.proximo_cobro):'Sin fecha de pago'}</small></div></div>`).join('')}
    ${tot?`<div class="pt"><span>Total al mes</span><b>${dinero(tot)}</b></div>`:''}</div>`)
- :'<div class="s vac"><b>No tienes suscripciones activas.</b><p class="mu" style="margin:6px 0 0">Si crees que es un error, escríbenos.</p></div>';
+ :'<div class="s vac"><b>No tienes suscripciones activas.</b><p class="mu" style="margin:6px 0 0">Si crees que es un error, escríbenos.</p></div>');
  ver('v-cuentas')}
-function pestana(t){TAB=t;mostrar();scrollTo(0,0)}
+function pestana(t){TAB=t;OK='';mostrar();scrollTo(0,0)}
+// Pedir otra cuenta (solo Disney+ y HBO): si la cuenta falla, el cliente recibe al instante un perfil de otra cuenta del mismo plan.
+// Las reglas (al día con el pago, cada cuánto se puede pedir) las valida Supabase (portal_otra_cuenta). Al cliente no se le dice cada cuánto puede pedirlo.
+let OK='';
+const letra=s=>!!s.perfil&&/disney|hbo/i.test(s.plataforma||'')&&String(s.id||'').endsWith(String(s.perfil))&&String(s.id).length>String(s.perfil).length&&/^[A-Z0-9]{1,2}$/.test(s.perfil);
+function otra(s,i){const e=(s.otra||{}).estado;
+ if(e==='puede')return `<div class="otl"><button class="lk" onclick="pedir(${i})">¿Esta cuenta no te funciona? Pedir otra cuenta</button></div>`;
+ if(e==='mora')return `<div class="nota">¿Esta cuenta no te funciona? Para pedir otra, ponte al día con tu pago o escríbenos.</div>`;
+ if(e==='pendiente')return `<div class="nota">Recibimos tu solicitud de otra cuenta. Te ayudamos apenas estemos en línea.</div>`;
+ if(e==='reciente')return `<div class="nota">¿Esta cuenta no te funciona? Escríbenos y te ayudamos.</div>`;
+ return ''}
+function pedir(i){const s=DAT.suscripciones[i],d=document.createElement('div');d.className='dim';d.id='dlg';
+ d.innerHTML=`<div class="sh" role="dialog" aria-modal="true" aria-labelledby="dt"><h3 id="dt">¿Pedir otra cuenta de ${esc(s.plataforma)}?</h3><div class="mu" style="font-size:14px">Te pasamos a otra cuenta del mismo plan, al instante.</div>
+  <ul><li>Tu cuenta actual (${esc(s.id)}) deja de estar disponible para ti.</li><li>Tu perfil nuevo tendrá una letra o un número; después le ponemos tu nombre.</li></ul>
+  <div class="err" id="e-otra" hidden></div><button class="w" id="b-otra" onclick="pedirYa(${i})">Sí, darme otra cuenta</button><button class="g" onclick="cerrar()">Cancelar</button></div>`;
+ d.onclick=e=>{if(e.target===d)cerrar()};document.body.appendChild(d);$('#b-otra').focus()}
+function cerrar(){const d=$('#dlg');if(d)d.remove()}
+addEventListener('keydown',e=>{if(e.key==='Escape')cerrar()});
+async function pedirYa(i){const s=DAT.suscripciones[i],b=$('#b-otra');b.disabled=true;b.innerHTML='<span class="spn"></span>Buscando una cuenta…';
+ const{data,error}=await db.rpc('portal_otra_cuenta',{sid:s.sid});
+ if(error){b.disabled=false;b.textContent='Sí, darme otra cuenta';return fallo('e-otra','No se pudo hacer ahora. Inténtalo de nuevo o escríbenos.')}
+ const r=await db.rpc('portal_datos');if(!r.error&&r.data)DAT=r.data;cerrar();TAB='acceso';
+ OK=data&&data.ok?`Listo. Ya tienes una cuenta nueva de ${s.plataforma}: entra con el perfil ${data.perfil}.`:data&&data.estado==='sin_cupo'?`Recibimos tu solicitud de otra cuenta de ${s.plataforma}. Te ayudamos apenas estemos en línea.`:'';
+ if(data&&!data.ok&&data.estado!=='sin_cupo')toast('Escríbenos y te ayudamos.');
+ mostrar();scrollTo(0,0)}
 function verk(i){const c=$('#k'+i),b=$('#vk'+i),on=b.textContent==='Ver';c.textContent=on?DAT.suscripciones[i].clave||'—':'••••••••';b.textContent=on?'Ocultar':'Ver'}
 function copiar(i,k){const t=String(DAT.suscripciones[i][k]||''),ok=()=>toast(k==='email'?'Correo copiado':'Contraseña copiada');
  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(ok,()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()})}
-async function salir(){await db.auth.signOut();DAT=null;TAB='acceso';CED=PW0='';$('#pw').value='';ver('v-login')}
+async function salir(){await db.auth.signOut();DAT=null;TAB='acceso';OK='';CED=PW0='';$('#pw').value='';ver('v-login')}
 iniciar();
 </script>
 </body></html>
