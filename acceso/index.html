@@ -2986,31 +2986,40 @@ function ocli(X){const c=OFS.cid&&byId(D.clientes,OFS.cid);
  ${H.length?`<section class="pn3"><h4>Cupones de este cliente</h4>${H.map(u=>{const o=byId(D.ofertas||[],u.oferta_id)||{};return `<div class="ofr"><span class="ocp${u.estado==='disponible'?'':' off'}">${esc(u.codigo)}</span><span>${esc(o.nombre||'')}</span>${ocest(u)}</div>`}).join('')}</section>`:''}</div></div>`}
 // Imagen y texto del cupón: al solicitarlo se abre una ventana con la imagen (con el código) y el texto que la acompaña, listos para copiar o descargar
 let OLG=null;const ologo=()=>OLG||(OLG=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='../logo.png'}));
-const otxt=(o,c,u)=>{const nm=ONM(c),b=obn(o),h=o.hasta?fdate(o.hasta):'';return `Hola${nm?' '+nm:''}, este es tu cupón ${u.codigo}: ${o.beneficio_tipo==='regalo'||!opago(o)?b:b+' '+opago(o)+' (no aplica a otras plataformas)'}. Es de un solo uso${h?` y vale hasta el ${h}`:''}. Envíanos el código junto con el comprobante de pago para aplicarlo.`};
-async function odraw(o,c,u){const W=1080,H=1080,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),F='Inter,system-ui,sans-serif';
+const otxt=(o,c,u)=>{const nm=ONM(c),b=obn(o),h=o.hasta?fdate(o.hasta):'',pf=ocpl(o).length?ocpn(o):'',rg=o.beneficio_tipo==='regalo';
+ return `¡Hola${nm?' '+nm:''}! 🎉 Tenemos una oferta especial para ti: ${rg?b:`${b} en tu suscripción${pf?' de '+pf:''}`}.${pf&&['valor','porcentaje'].includes(o.beneficio_tipo)?` Disfruta ${pf} pagando menos.`:''} Solo menciona el cupón ${u.codigo} para aprovecharla${h?`. Válida hasta el ${h}`:''}.`};
+// Imagen del cupón: el logo de la plataforma y el descuento son lo principal; abajo, el código
+async function odraw(o,c,u){const W=1080,H=1080,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),F='Inter,system-ui,sans-serif',MO='ui-monospace,SFMono-Regular,Menlo,monospace';
  try{await document.fonts.ready}catch(e){}
  x.fillStyle='#fcc131';x.fillRect(0,0,W,H);
  const rr=(X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
+ const fit=(t,max,sz,wt,f=F)=>{let s=sz;x.font=`${wt} ${s}px ${f}`;while(x.measureText(t).width>max&&s>24){s-=2;x.font=`${wt} ${s}px ${f}`}return s};
  x.fillStyle='#fff';rr(70,70,W-140,H-140,48);x.fill();
- // muescas de cupón a los lados
- x.fillStyle='#fcc131';[[70,600],[W-70,600]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,38,0,7);x.fill()});
- x.setLineDash([14,12]);x.strokeStyle='#e5e7eb';x.lineWidth=4;x.beginPath();x.moveTo(130,600);x.lineTo(W-130,600);x.stroke();x.setLineDash([]);
- const lg=await ologo();if(lg){const w=380,h=w*lg.height/lg.width;x.drawImage(lg,(W-w)/2,135,w,h)}
- x.textAlign='center';x.fillStyle='#4b5563';x.font=`500 40px ${F}`;x.fillText(ONM(c)?`¡Hola ${ONM(c)}! Tienes un cupón`:'¡Tienes un cupón!',W/2,300);
- const fit=(t,max,sz,wt)=>{let s=sz;do{x.font=`${wt} ${s}px ${F}`;s-=4}while(x.measureText(t).width>max&&s>30);return s+4};
- const b=obn(o),L=[];{const ws=b.split(' ');let l='';x.font=`700 84px ${F}`;for(const w of ws){const t=l?l+' '+w:w;if(x.measureText(t).width>W-260&&l){L.push(l);l=w}else l=t}L.push(l)}
- const n=Math.min(L.length,3),sz=n>2?58:n>1?70:84,y0=n>2?392:n>1?415:470,gp=sz+12;x.fillStyle='#141414';L.slice(0,3).forEach((l,i)=>{fit(l,W-240,sz,700);x.fillText(l,W/2,y0+i*gp)});
-  x.fillStyle='#6b7280';x.font=`600 30px ${F}`;x.fillText('TU CÓDIGO',W/2,690);
- x.font=`700 80px ui-monospace,SFMono-Regular,Menlo,monospace`;const cw=Math.min(W-240,x.measureText(u.codigo).width+90);
- x.fillStyle='#fff7e0';rr((W-cw)/2,720,cw,130,22);x.fill();x.setLineDash([16,10]);x.strokeStyle='#ebb32e';x.lineWidth=5;rr((W-cw)/2,720,cw,130,22);x.stroke();x.setLineDash([]);
- x.fillStyle='#141414';fit(u.codigo,cw-60,80,'700');x.font=x.font.replace(/px .*/,'px ui-monospace,SFMono-Regular,Menlo,monospace');x.fillText(u.codigo,W/2,810);
- const cpl=ocpl(o),ft=`De un solo uso${o.hasta?` · ${cpl.length?'Vence':'Válido hasta'} el ${fdate(o.hasta)}`:''}`;
- if(cpl.length){// Para qué plataforma es: "Válido solo para" y una pastilla por plataforma, con su color
-  const lb='Válido solo para',P=[];for(const id of cpl){const im=await plimg((D.plataformas.find(p=>p.id===id)||{}).logo);x.font=`800 34px ${F}`;P.push(im?{im,w:Math.min(240,56*im.width/im.height)}:{t:pn(id),c:pcol(id),w:x.measureText(pn(id)).width+48})}x.font=`600 32px ${F}`;const lw=x.measureText(lb).width,tw=lw+18+P.reduce((a,p)=>a+p.w,0)+12*(P.length-1);
-  let X0=(W-tw)/2;x.textAlign='left';x.fillStyle='#374151';x.fillText(lb,X0,904);X0+=lw+18;
-  for(const p of P){if(p.im){const h=p.w*p.im.height/p.im.width;x.drawImage(p.im,X0,892-h/2,p.w,h);X0+=p.w+12;continue}x.fillStyle=p.c;rr(X0,872,p.w,48,24);x.fill();x.fillStyle='#fff';x.font=`800 34px ${F}`;x.fillText(p.t,X0+24,908);X0+=p.w+12}
-  x.textAlign='center';x.fillStyle='#4b5563';x.font=`500 30px ${F}`;x.fillText(ft,W/2,965)}
- else{x.fillStyle='#4b5563';x.font=`500 32px ${F}`;x.fillText(ft,W/2,920)}
+ const DY=730;x.fillStyle='#fcc131';[[70,DY],[W-70,DY]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,38,0,7);x.fill()});
+ x.setLineDash([14,12]);x.strokeStyle='#e5e7eb';x.lineWidth=4;x.beginPath();x.moveTo(130,DY);x.lineTo(W-130,DY);x.stroke();x.setLineDash([]);
+ // Marca (pequeña) y saludo
+ const lg=await ologo();if(lg){const w=230,h=w*lg.height/lg.width;x.drawImage(lg,(W-w)/2,112,w,h)}
+ x.textAlign='center';x.fillStyle='#6b7280';x.font=`500 34px ${F}`;x.fillText(ONM(c)?`¡${ONM(c)}, esta oferta es para ti!`:'¡Esta oferta es para ti!',W/2,222);
+ // Logo(s) de la plataforma, grandes; si no hay logo, el nombre en una pastilla de su color
+ const cpl=ocpl(o),P=[];for(const id of cpl){const im=await plimg((D.plataformas.find(p=>p.id===id)||{}).logo);P.push({id,im})}
+ let top=252;if(P.length){const n=P.length,MW=(n>1?760/n-20:560),MH=n>1?110:130,G=40;x.font=`800 ${n>1?44:64}px ${F}`;
+  const S=P.map(p=>{if(p.im){const k=Math.min(MW/p.im.width,MH/p.im.height);return{...p,w:p.im.width*k,h:p.im.height*k}}const t=pn(p.id);return{...p,t,w:Math.min(MW,x.measureText(t).width+(n>1?56:80)),h:n>1?80:110}});
+  const tw=S.reduce((a,p)=>a+p.w,0)+G*(S.length-1);let X0=(W-tw)/2;const cy=top+MH/2;
+  for(const p of S){if(p.im)x.drawImage(p.im,X0,cy-p.h/2,p.w,p.h);else{x.fillStyle=pcol(p.id);rr(X0,cy-p.h/2,p.w,p.h,p.h/2);x.fill();x.fillStyle='#fff';fit(p.t,p.w-40,n>1?44:64,800);x.textBaseline='middle';x.fillText(p.t,X0+p.w/2,cy+2);x.textBaseline='alphabetic'}X0+=p.w+G}
+  top+=MH+36}
+ // El descuento: el número grande y la palabra debajo
+ const n=Number(o.beneficio)||0,rg=o.beneficio_tipo==='regalo',B=rg?null:o.beneficio_tipo==='porcentaje'?[`${n}%`,'de descuento']:o.beneficio_tipo==='dias'?[String(n),n===1?'día gratis':'días gratis']:[mpl(n),'de descuento'];
+ const room=DY-30-top;x.fillStyle='#141414';
+ if(B){const big=Math.min(P.length?200:240,room*.68),s1=fit(B[0],W-220,big,800);const s2=Math.round(Math.min(64,s1*.36));
+  const y1=top+(room-(s1*.78+18+s2))/2+s1*.78;x.fillStyle='#141414';x.fillText(B[0],W/2,y1);x.fillStyle='#374151';fit(B[1].toUpperCase(),W-240,s2,700);x.fillText(B[1].toUpperCase(),W/2,y1+18+s2)}
+ else{const t=obn(o),ws=t.split(' '),R=[];x.font=`800 76px ${F}`;let l='';for(const w of ws){const q=l?l+' '+w:w;if(x.measureText(q).width>W-260&&l){R.push(l);l=w}else l=q}R.push(l);
+  const k=Math.min(R.length,3),sz=k>2?60:k>1?70:84,gp=sz+12,y0=top+(room-(k*gp))/2+sz*.8;R.slice(0,3).forEach((r,i)=>{fit(r,W-240,sz,800);x.fillText(r,W/2,y0+i*gp)})}
+ // El código
+ x.fillStyle='#6b7280';x.font=`600 28px ${F}`;x.fillText('TU CÓDIGO',W/2,DY+62);
+ x.font=`700 72px ${MO}`;const cw=Math.min(W-240,x.measureText(u.codigo).width+90);
+ x.fillStyle='#fff7e0';rr((W-cw)/2,DY+84,cw,116,22);x.fill();x.setLineDash([16,10]);x.strokeStyle='#ebb32e';x.lineWidth=5;rr((W-cw)/2,DY+84,cw,116,22);x.stroke();x.setLineDash([]);
+ x.fillStyle='#141414';fit(u.codigo,cw-60,72,'700',MO);x.fillText(u.codigo,W/2,DY+166);
+ if(o.hasta){x.fillStyle='#4b5563';x.font=`500 28px ${F}`;x.fillText(`Válido hasta el ${fdate(o.hasta)}`,W/2,DY+244)}
  return cv}
 let OIC=null;
 async function oimg(uid){const u=(D.cupones||[]).find(x=>x.id===uid);if(!u)return;const o=byId(D.ofertas||[],u.oferta_id)||{},c=byId(D.clientes,u.cliente_id)||{},t=otxt(o,c,u);
