@@ -333,7 +333,7 @@ td .neg{color:#dc2626}td .pos{color:#047857}table.nst .nsaj{width:84px}tr.ni .et
 .ust input[type=search]{width:100%}.urs{display:flex;flex-direction:column;gap:6px;margin-top:10px}.ue{margin:8px 0 0;font-size:14px}.us{margin:0 0 10px;font-size:13px}
 .uit{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;font-weight:400;color:var(--tx)}button.uit:hover{background:#eff6ff;border-color:#ddd6fe}.uit.uno,.uit.uno:hover{background:#f8fafc;border-color:var(--bd);cursor:not-allowed;opacity:1}.uit.uno .uin b,.uit.uno .gtag{opacity:.55}.uit .unor{color:#78350f}.uit.sel{background:#eff6ff;border-color:#ddd6fe}.uit .g{margin-left:8px;padding:6px 12px;font-size:13px}
 .uin{flex:1;min-width:0}.uin b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.uin small{display:block;color:var(--mu);font-size:13px}
-.uds{display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto}
+.uds{display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto}@media(max-width:700px){.uit.inr{flex-wrap:wrap}.uit.inr .uin{flex:1 1 60%}}
 .ulbg{margin:12px 0 6px;font-size:13px;font-weight:700;color:var(--mu);display:flex;gap:8px;align-items:center}.ulbg .mu{font-weight:400}.udo.ulb{cursor:default}.udo.ulb:hover{background:none}.udo.ulbp{background:#f8fafc}.udo.ulb .ulbn{color:var(--tx);font-weight:600}.udo.ulb button{padding:6px 12px}.ulbo{margin:12px 0 8px}button.ulbl{background:none;border:0;padding:0;color:#475569;text-decoration:underline;font-weight:600}button.ulbl:hover{background:none}.udo{display:flex;align-items:center;gap:10px;border:1px solid var(--bd);border-radius:10px;padding:8px 10px;margin:0;font-weight:400;cursor:pointer}.udo:hover{background:#eff6ff}.udo.on{border-color:#475569;background:#eff6ff}.udo input{width:auto;margin:0;accent-color:#475569}
 .uck{display:flex;align-items:center;gap:8px;font-weight:600;margin:0 0 8px}.uck input{width:auto;margin:0;accent-color:#475569}.upw{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 8px}.upw label{margin:0}
 .upv{position:sticky;top:12px}.upt{font-size:14px}.upr{display:grid;grid-template-columns:96px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #f1f5f9}.upr>span{min-width:0;overflow-wrap:anywhere}.uph{font-size:12px;color:var(--mu);font-weight:600;padding-top:0}.upk{color:var(--mu)}.usm{color:var(--mu);font-size:13px}
@@ -723,7 +723,7 @@ const MSLUG={utilidades:'crear-cuenta',sherr:'herramientas-suscripciones',resume
  mroute=()=>{const[h,c]=decodeURIComponent(location.hash.replace(/^#\/?/,'')).toLowerCase().split('/');
   // Configuración: #/configuracion (equipo) o #/configuracion/<módulo>; también se aceptan los enlaces viejos #/<módulo>/configuracion
   if(h==='cuentas'&&c==='por-pagar'){GT='pagar';return{k:'gastos',c:false,ct:false}}   // enlace viejo: la lista está en Gastos → Por pagar
-  if(h==='utilidades'||h==='crear-cuenta')return{k:'utilidades',c:false,ct:false,u:'cuenta'};   // Utilidades ya no es un módulo: Crear cuenta está en Cuentas
+  if(h==='utilidades'||h==='crear-cuenta'){const u=UTL.find(t=>t.k===c&&utg(t.k)==='utilidades');return{k:'utilidades',c:false,ct:false,u:u?u.k:'cuenta'}}   // Utilidades ya no es un módulo: Crear cuenta está en Cuentas
   if(h==='configuracion'&&c){const m=Object.keys(MCFG).find(x=>mslug(x)===c);if(m)return{k:m,c:true,ct:false}}
   if(h==='horas-trabajadas'&&!c)PNT='horas';if(h==='resumen'||h==='horas-trabajadas')return{k:'resumen',c:false,ct:false};   // enlaces viejos
   const k=Object.keys(tabs).find(k=>mslug(k)===h);if((k==='sherr'||k==='utilidades')&&c){const u=UTL.find(t=>t.k===c&&utg(t.k)===k);if(u)return{k,c:false,ct:false,u:u.k}}return k?{k,c:c==='configuracion'&&!!MCFG[k],ct:k==='cuentas'&&c==='correos',ci:k==='cuentas'&&c==='inactivas'}:null},
@@ -1390,6 +1390,7 @@ let NTF='todas';
 // Novedades de cada versión publicada: al publicar un cambio, agrega arriba una entrada (fecha aaaa-mm-dd, título y cambios en español sencillo).
 // Cada entrada sale como notificación "Actualización" durante 30 días, hasta que la persona la archive.
 const VERSIONES=[
+ {f:'2026-12-22',t:'Nueva herramienta: Inactivar cuenta',c:['En Cuentas está el botón Inactivar cuenta. También sale en el submenú de Cuentas.','Marcas tres pasos: cerrar sesión en todos los dispositivos, cambiar la contraseña (la app te sugiere una) y eliminar los medios de pago.','La cuenta no puede tener pagos vigentes, ni de la cuenta ni de sus clientes. Si los tiene, ves cuáles son y hasta qué fecha.','Al elegir Inactiva en la columna Estado se abre esta herramienta: ya no se puede inactivar sin completar los pasos.']},
  {f:'2026-12-22',t:'Cuentas: columna Cupos',c:['La tabla de Cuentas tiene una columna nueva, Cupos, al lado de T. Dice si la cuenta tiene la cantidad de suscripciones que le corresponde según su plan.','Completa en verde, Faltan en amarillo y Sobran en rojo, con la cantidad. Sin plan sale cuando la cuenta no tiene plan elegido.','Pasa el mouse por encima para ver el detalle, por ejemplo: Tiene 5 de 7 suscripciones. Con el filtro del título puedes ver solo las que tienen diferencia.']},
  {f:'2026-12-22',t:'Edita el texto de cada oferta',c:['Al crear o editar una oferta hay un campo nuevo: Texto para el cliente. Escríbelo como quieras y mira al lado cómo le llega.','Los datos entre llaves, como {nombre}, {beneficio} y {cupon}, se cambian solos. Haz clic en uno para añadirlo.','Volver al texto automático recupera el que arma la app. Las ofertas que no cambies siguen igual.','En la ventana del cupón también puedes ajustar el texto solo para ese envío, antes de copiarlo.']},
  {f:'2026-12-22',t:'Todos los registros se crean en el mismo panel',c:['Usuarios, Deudas, Cancelaciones, Ofertas, Correos y las tablas de Configuración ahora se crean en un panel encima de la tabla, igual que Ingresos y Gastos.','Si falta un dato obligatorio, el campo se marca en rojo. Lo que se calcula solo sale en gris.','En Cuentas, el botón + Añadir cuenta es la única forma de crear una cuenta: se quitó el + del final de la tabla. En Correos hay un botón + Añadir correo.']},
@@ -1682,6 +1683,7 @@ $('#frm').onsubmit=async e=>{
  e.preventDefault();const o=Object.fromEntries(new FormData(e.target));for(const k in o)if(o[k]==='')o[k]=null;
  return esave(o)};
 async function esave(o){
+ if(ek==='cuentas'&&eid&&innec(eid,o.estado)){const id=eid;$('#dlg').close();ingo(id);return toast(INMSG)}
  if(ek==='gastos'){const g=eid?D.gastos.find(x=>x.id===eid):null,cz=(!g||g.registrado!==false)&&gcruce({...(g||{}),...o},eid);if(cz)toast(gcmsg(cz))}
  if(ek==='deudas'){o.registrado=true;if(o.abonado==null)o.abonado=0;Object.assign(o,dval(o));const d0=eid&&byId(D.deudas,eid);if(o.estado==='pagada'&&!(d0&&d0.estado==='pagada')&&dsining(o,eid))return toast('Para dejar la deuda Pagada, primero registra el ingreso que la paga. Guárdala En mora y, en la columna Estado, elige Pagada: te lleva a Ingresos.')}   // guardar desde el formulario registra la deuda (deja de ser borrador)
  const EMF=ek==='clientes'&&eid?(()=>{const c=D.clientes.find(x=>x.id===eid)||{};return ['email','email2'].filter(f=>f in o&&String(c[f]||'').trim()!==String(o[f]||'').trim()).map(f=>[c[f],o[f]])})():[];
@@ -1759,6 +1761,7 @@ async function cmove({r,old,est}){const nw=r.suscripcion_id&&D.suscripciones.fin
  if(M2.length)toast(M2.map(([x,e])=>`${sidt(x)} → ${scap(e)}`).join(' · '))}
 async function sv(el,k){if(!canEdit())return;const id=el.dataset.id,f=el.name,v=el.value===''?(k==='deudas'&&f==='abonado'?0:null):el.value,o={[f]:v};   // Abonado vacío = $0 (la base no acepta vacío)
  if(k==='planes'&&f==='tarifa_plan')o.precio_dia=pvpd(v);
+ if(k==='cuentas'&&f==='estado'&&innec(id,v)){ingo(id);return toast(INMSG)}
  if(k==='cuentas'&&f==='plan_id'&&v){const pl=D.planes.find(x=>x.id===v);if(pl)o.plataforma_id=pl.plataforma_id}
  // Suscripciones: al cambiar el plan, el valor de la suscripción (el que se cobra al registrar el ingreso) pasa a ser el precio del plan nuevo
  let SPV=null;if(k==='suscripciones'&&f==='plan_id'&&v){const x=D.suscripciones.find(y=>y.id===id),pl=D.planes.find(y=>y.id===v);if(x&&pl&&pl.precio!=null&&!['gratis','disponible'].includes(x.estado)&&Number(x.monto)!==Math.round(Number(pl.precio))){o.monto=Math.round(Number(pl.precio));SPV=pl}}
@@ -1995,7 +1998,7 @@ function pwpan(){const we=canEdit(),A=PWE||pwall(),PF=D.plataformas.slice().sort
  ${we?PWS?`<button type="button" class="g" onclick="pwown(false)">Quitar formato propio: usar el general</button>`:JSON.stringify(G)!==JSON.stringify(PWD)?'<button type="button" class="g" onclick="pwrst()">Volver al formato inicial</button>':'':''}</div>`;
  const no=`<div class="pwno"><p style="margin:0 0 10px">${esc(pwpn(PWS))} usa el <b>formato general</b>: <b class="pwmo">${esc(pwpat(G,pwex(PWS)))}</b></p>${we?`<button type="button" onclick="pwown(true)">Crear formato propio para ${esc(pwpn(PWS))}</button><p class="mu" style="font-size:13px;margin:8px 0 0">Empieza como una copia del general y lo cambias.</p>`:''}</div>`;
  const n=Object.keys(A.p).filter(k=>PF.some(x=>x.id===k)).length;
- return `<div class="pn3 rnp" id="pwpan"><h4>Contraseñas sugeridas</h4><p class="mu" style="margin:0 0 12px">Arma el formato de las contraseñas que propone el botón <b>Sugerir</b> (al cambiar la contraseña de una cuenta, en Crear cuenta, Reubicar y Liberar cupo). Cada parte va en el orden de la lista; por ejemplo 6 números y 2 minúsculas, marcados <b>De a dos</b>, dan <b>221144aa</b>. El formato <b>General</b> sirve para todas las plataformas; elige una plataforma para darle su propio formato (las que lo tienen llevan ●${n?`: ${n} ${n===1?'plataforma':'plataformas'}`:''}). Los cambios se guardan solos.</p>
+ return `<div class="pn3 rnp" id="pwpan"><h4>Contraseñas sugeridas</h4><p class="mu" style="margin:0 0 12px">Arma el formato de las contraseñas que propone el botón <b>Sugerir</b> (al cambiar la contraseña de una cuenta, en Crear cuenta, Inactivar cuenta, Reubicar y Liberar cupo). Cada parte va en el orden de la lista; por ejemplo 6 números y 2 minúsculas, marcados <b>De a dos</b>, dan <b>221144aa</b>. El formato <b>General</b> sirve para todas las plataformas; elige una plataforma para darle su propio formato (las que lo tienen llevan ●${n?`: ${n} ${n===1?'plataforma':'plataformas'}`:''}). Los cambios se guardan solos.</p>
  ${chips}<div class="nag"><div>${own?ed:no}</div>
  <aside class="nav"><h5>Vista previa</h5><div id="pwpv">${pwpv(F,PWS)}</div></aside></div></div>`}
 function pwsel(k){PWS=k;const e=$('#pwpan');if(e)e.outerHTML=pwpan()}
@@ -2960,7 +2963,7 @@ function cuentas(){
   return `<div class="top gtop gtl ctl"><h2>Cuentas<span class="mu" id="tc_cuentas">${L.length<B.length?` · ${L.length} de ${B.length}`:''}</span></h2><div class="gsr">${we?'<button onclick="nfo(\'cuentas\')">+ Añadir correo</button>':''}<span class="cqh"></span></div></div>
  <div class="utb"><div class="ptb"><button onclick="go('cuentas')">Activas</button><button onclick="go('cuentas',false,false,true)">Inactivas</button><button class="on" onclick="go('cuentas',false,true)">Correos</button></div></div>${nfh('cuentas')}<div class="xres"><div class="sheetw"><table class="sheet cta cco"><colgroup><col style="width:5.5%"><col style="width:3.5%"><col style="width:15%"><col style="width:7%">${('<col style="width:'+wc+'%">').repeat(NG*2)}<col style="width:4%"></colgroup><thead><tr>${C1}</tr><tr>${C2}</tr><tr class="fr">${C3}</tr></thead>
  <tbody id="tb_cuentas">${CR||`<tr><td colspan="${NC}" class="mu">${B.length?'Ningún correo coincide con la búsqueda o los filtros.':'Aún no hay correos. Son las cuentas de plataformas de tipo Correo (por ejemplo Gmail).'}</td></tr>`}</tbody></table></div></div>`}
- return `<div class="top gtop gtl ctl"><h2>Cuentas<span class="mu" id="tc_cuentas">${L.length<B.length?` · ${L.length} de ${B.length}`:''}</span></h2><div class="gsr">${we?`<button onclick="gout('cuenta')" title="Abre Crear cuenta, el paso a paso">+ Añadir cuenta</button>`:''}<span class="cqh"></span><button class="g" onclick="xa()">${X.size?'Ocultar perfiles':'Mostrar perfiles'}</button></div></div>
+ return `<div class="top gtop gtl ctl"><h2>Cuentas<span class="mu" id="tc_cuentas">${L.length<B.length?` · ${L.length} de ${B.length}`:''}</span></h2><div class="gsr">${we?`<button onclick="gout('cuenta')" title="Abre Crear cuenta, el paso a paso">+ Añadir cuenta</button><button class="g" onclick="ingo()" title="Abre Inactivar cuenta, el paso a paso">Inactivar cuenta</button>`:''}<span class="cqh"></span><button class="g" onclick="xa()">${X.size?'Ocultar perfiles':'Mostrar perfiles'}</button></div></div>
  <div class="utb"><div class="ptb">${`<button class="${CT||CIN?'':'on'}" onclick="go('cuentas')">Activas</button><button class="${CIN===true?'on':''}" onclick="go('cuentas',false,false,true)">Inactivas</button><button class="${CT?'on':''}" onclick="go('cuentas',false,true)">Correos</button>`}</div></div><div class="xres"><div class="sheetw"><table class="sheet cta" style="width:${WT}%;min-width:${Math.round(11.8*WT)}px"><colgroup>${F.map(f=>`<col style="width:${W[f[0]]}%">`).join('')}<col style="width:8%"></colgroup><thead><tr>${H1}</tr><tr>${H2}</tr><tr class="fr">${H3}</tr></thead>
  <tbody id="tb_cuentas">${R||`<tr><td colspan="${F.length+1}" class="mu">${B.length?'Ninguna cuenta coincide con la búsqueda o los filtros.':CIN?'No hay cuentas inactivas.':CT?'Aún no hay correos. Son las cuentas de plataformas de tipo Correo (por ejemplo Gmail).':'Aún no hay cuentas. Crea primero una plataforma y un plan en la pestaña Configuración de este módulo.'}</td></tr>`}</tbody></table></div></div>`;
 }
@@ -3032,7 +3035,7 @@ function parse(t){const seen=new Map(),sin=[];
  return{con:[...seen.values()],sin}}
 const fst=(a,f)=>{const s=new Set();return a.filter(x=>{const k=f(x);return!s.has(k)&&s.add(k)})},LL=x=>nrm(x).trim();
 // Cuentas. Formato completo: ID, Plataforma, Plan, Email, Contraseña… · anterior: Plataforma, Plan, Email… · corto: ID, Plan, Email, Contraseña
-function ct(t){const ok=[],bad=[],L=LL,seen=new Map(),ids=new Set();let dup=0,suf=0,upd=0,f=0;
+function ct(t){const ok=[],bad=[],L=LL,seen=new Map(),ids=new Set();let dup=0,suf=0,upd=0,nin=0,f=0;
  const pk=p=>L(pn(p.plataforma_id))+'|'+L(p.nombre),dbids=new Set(D.cuentas.map(a=>L(a.codigo)).filter(Boolean)),
   ep=new Set(D.cuentas.map(a=>{const p=PLCU().find(x=>x.id===a.plan_id);return L(a.email)+'|'+L(pn(pa(a)))+'|'+(p?L(pvn(p)):'')})),
   byName=n=>n&&D.plataformas.find(p=>L(p.nombre)===L(n)),
@@ -3053,13 +3056,13 @@ function ct(t){const ok=[],bad=[],L=LL,seen=new Map(),ids=new Set();let dup=0,su
   // Si el ID ya existe en la app, la cuenta se actualiza con los datos del archivo
   if(id?ids.has(L(id)):ep.has(k)){dup++;continue}
   if(id)ids.add(L(id));ep.add(k);const ex=!!id&&dbids.has(L(id));if(ex)upd++;
-  const es=L(c[12]);
+  const es=L(c[12]),ea=ex&&es==='inactiva'?D.cuentas.find(a=>L(a.codigo)===L(id)):null,ei=ea&&ea.estado!=='inactiva'?ea.estado||'activa':null;if(ei)nin++;   // una cuenta que ya existe solo se inactiva con Inactivar cuenta
   ok.push({codigo:id||null,_pl:pl,_pn:pp,email:c[3].trim(),clave:c[4]||null,clave_cambio:iso(c[5]),detalles:c[6]||null,
    revision:c[7]||null,fecha_creacion:iso(c[8]),renovacion:iso(c[9]),instr:c[10]||null,forma_pago:c[11]||null,
-   estado:es==='inactiva'?'inactiva':['no aplica','0','-'].includes(es)?'no aplica':'activa',_ex:ex})}
+   estado:ei?ei:es==='inactiva'?'inactiva':['no aplica','0','-'].includes(es)?'no aplica':'activa',_ex:ex})}
  const np=fst(ok,r=>L(r._pl)).filter(r=>!byName(r._pl)).map(r=>r._pl),
   nn=fst(ok.filter(r=>r._pn),r=>L(r._pl)+'|'+L(r._pn)).filter(r=>!PLCU().some(p=>pk(p)===L(r._pl)+'|'+L(r._pn)||L(pn(p.plataforma_id))+'|'+L(pvn(p))===L(r._pl)+'|'+L(r._pn))).map(r=>`${r._pl} · ${r._pn}`);
- return{ok,bad,dup,suf,upd,np,nn}}
+ return{ok,bad,dup,suf,upd,nin,np,nn}}
 // Crea primero las plataformas y los planes que falten y luego las cuentas (el plan puede quedar vacío)
 async function ctrun(P){const L=LL;
  const pls=fst(P.ok,r=>L(r._pl)).filter(r=>!D.plataformas.some(p=>L(p.nombre)===L(r._pl))).map(r=>({nombre:r._pl}));
@@ -3162,8 +3165,8 @@ const IM={
   msg:P=>{const n=P.con.length+P.sin.length,ex=P.con.filter(r=>D.clientes.some(c=>c.documento===r.documento)).length;return n?`${n} usuarios listos (${ex} ya existen y se actualizarán).`:'No se encontraron usuarios.'},
   run:async(P,add)=>{let err;for(let i=0;i<P.con.length&&!err;i+=500)err=(await db.from('clientes').upsert(P.con.slice(i,i+500).map(add),{onConflict:'user_id,documento'})).error;
    if(!err&&P.sin.length)err=(await db.from('clientes').insert(P.sin.map(add))).error;return err}},
- cuentas:{t:'cuentas',fmt:'fmt',help:'Usa el formato descargable: ID, Plataforma, Plan, Email, Contraseña y los demás datos. Si la Plataforma está vacía se toma de la letra del ID, según Cuentas → Configuración (o del Plan, si el plan es el nombre de una plataforma). El Plan puede quedar vacío. La última columna, Estado, es Activa, Inactiva o No aplica (0 y - también son No aplica; vacía queda Activa). Si un ID se repite en el archivo, la segunda vez entra con sufijo -2. Si el ID ya existe en la app, la cuenta se actualiza con los datos del archivo. Si una plataforma o un plan no existen todavía, se crean al importar.',parse:ct,n:P=>P.ok.length,
-  msg:P=>P.ok.length||P.bad.length||P.dup?`${P.ok.length-P.upd} cuentas nuevas${P.upd?` y ${P.upd} que ya existen y se actualizarán con los datos del archivo`:''}${P.suf?`; ${P.suf} con ID repetido en el archivo entran con sufijo (por ejemplo -2)`:''}${P.np.length||P.nn.length?`; se crearán ${P.np.length} plataformas y ${P.nn.length} planes nuevos${P.nn.length&&P.nn.length<=8?` (${P.nn.join(', ')})`:''}`:''}${P.dup?`; ${P.dup} repetidas que no entran`:''}${P.bad.length?`; ${P.bad.length} omitidas: ${P.bad.slice(0,6).join('; ')}${P.bad.length>6?'…':''}`:''}.`:'No se encontraron cuentas.',
+ cuentas:{t:'cuentas',fmt:'fmt',help:'Usa el formato descargable: ID, Plataforma, Plan, Email, Contraseña y los demás datos. Si la Plataforma está vacía se toma de la letra del ID, según Cuentas → Configuración (o del Plan, si el plan es el nombre de una plataforma). El Plan puede quedar vacío. La última columna, Estado, es Activa, Inactiva o No aplica (0 y - también son No aplica; vacía queda Activa). Si un ID se repite en el archivo, la segunda vez entra con sufijo -2. Si el ID ya existe en la app, la cuenta se actualiza con los datos del archivo, pero no pasa a Inactiva: eso se hace en Inactivar cuenta. Si una plataforma o un plan no existen todavía, se crean al importar.',parse:ct,n:P=>P.ok.length,
+  msg:P=>P.ok.length||P.bad.length||P.dup?`${P.ok.length-P.upd} cuentas nuevas${P.upd?` y ${P.upd} que ya existen y se actualizarán con los datos del archivo`:''}${P.suf?`; ${P.suf} con ID repetido en el archivo entran con sufijo (por ejemplo -2)`:''}${P.np.length||P.nn.length?`; se crearán ${P.np.length} plataformas y ${P.nn.length} planes nuevos${P.nn.length&&P.nn.length<=8?` (${P.nn.join(', ')})`:''}`:''}${P.nin?`; ${P.nin} que el archivo trae como Inactiva ${P.nin===1?'conserva':'conservan'} su estado actual: usa Cuentas → Inactivar cuenta`:''}${P.dup?`; ${P.dup} repetidas que no entran`:''}${P.bad.length?`; ${P.bad.length} omitidas: ${P.bad.slice(0,6).join('; ')}${P.bad.length>6?'…':''}`:''}.`:'No se encontraron cuentas.',
   run:P=>ctrun(P)},
  medios_pago:{t:'medios de pago',help:'Columnas: Abreviatura, Fecha, Código, Estado, Banco, Tipo, Descripción, Titular, Nombre y Número de tarjeta. Los que ya existen con el mismo nombre no se repiten.',parse:mt,n:P=>P.ok.length,
   msg:P=>P.ok.length||P.dup?`${P.ok.length} medios de pago listos${P.dup?`; ${P.dup} ya existían o están repetidos`:''}.`:'No se encontraron medios de pago.',
@@ -3700,6 +3703,7 @@ const UTL=[{k:'reubicar',t:'Reubicar',d:'Pasa a un cliente a otro perfil Disponi
  {k:'cotizar',t:'Cotizar',d:'Calcula cuánto paga un cliente por suscripciones nuevas, por renovar las vigentes y por sus deudas: 1, 2 o 3 meses, por días o acoplado a la fecha de pago de otra suscripción. Genera la imagen para enviar.',ic:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M8 10h2"/><path d="M14 10h2"/><path d="M8 14h2"/><path d="M14 14h2"/><path d="M8 18h2"/><path d="M14 18h2"/>'},
  {k:'nueva',t:'Nueva suscripción',d:'Asigna a un cliente un perfil Disponible: eliges cliente y plan, y la app propone la cuenta.',ic:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8"/><path d="M8 12h8"/>'},
  {k:'cuenta',t:'Crear cuenta',d:'Crea una cuenta de una plataforma y deja listos sus perfiles Disponibles, con el plan propio de los que lo llevan.',ic:'<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18"/><path d="M12 12v4"/><path d="M10 14h4"/>'},
+ {k:'inactivar',t:'Inactivar cuenta',d:'Deja Inactiva una cuenta sin pagos vigentes, después de cerrar sesiones, cambiar la contraseña y eliminar los medios de pago.',ic:'<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18"/><path d="m10 12 4 4"/><path d="m14 12-4 4"/>'},
  {k:'borrar',t:'Borrar suscripción',d:'Borra una fila de Suscripciones con solo escribir su ID. Sus ingresos se conservan y se puede deshacer.',ic:'<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>'}];
 let UR={tab:'reubicar',k:null,q:'',sid:null,did:null,pw:false,pwv:'',mo:'',mn:false,mv:'',done:null};   // k:null → al entrar a Utilidades no se abre ninguna hasta que la elijas
 // Motivos de reubicación: los de siempre + los que ya se usaron en el historial + los creados en esta sesión (se guardan al reubicar)
@@ -3737,9 +3741,9 @@ function uq(v){UR.q=v;const e=$('#urs');if(e)e.innerHTML=ulist()}
 function usel(id){const s=D.suscripciones.find(x=>x.id===id);if(!URA(s)){toast(URNO);return view()}UR.sid=id;UR.done=null;UR.pw=false;UR.pwv='';UR.mo='';UR.mn=false;UR.mv='';const d=s&&(udest(s)[0]||udest(s,1)[0]);UR.did=d?d.x.id:null;view()}
 function ureset(){UR={...UR,q:'',sid:null,did:null,pw:false,pwv:'',mo:'',mn:false,mv:'',done:null};view();setTimeout(()=>{const i=$('#urq');if(i)i.focus()},0)}
 function upage(){const S=cur==='sherr',G=UTL.filter(t=>SUT.includes(t.k)===S),T=G.find(t=>t.k===UR.k)||{};
- return `<div class="uwrap"><div class="top gtop"><h2>${S?'Suscripciones':'Cuentas'}</h2>${S?'':`<button type="button" class="g" style="margin-left:auto" onclick="go('cuentas')">Ver todas las cuentas</button>`}</div>${S?`<div class="utb">${stabs()}</div>`:''}<p class="mu gdi">${S?'Elige una herramienta. Cada una se abre en su propia pestaña de abajo.':'Crea la cuenta de una plataforma y deja listos sus perfiles Disponibles.'}</p>
- <div class="utl"${S?'':' hidden'}>${G.map(t=>`<button type="button" class="utc${t.k===UR.k?' on':''}" onclick="gout('${t.k}')"><span class="uti"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${t.ic}</svg></span><span><b>${t.t}</b><small>${t.d}</small></span></button>`).join('')}</div>
- ${T.k==='reubicar'?urtabs()+(UR.tab==='sol'?usol():ureub()+uhist()):T.k==='liberar'?ulib()+ulhist():T.k==='nueva'?unew():T.k==='cotizar'?ucot():T.k==='cuenta'?ucue():T.k==='borrar'?ubor()+ubhist():''}</div>`}
+ return `<div class="uwrap"><div class="top gtop"><h2>${S?'Suscripciones':'Cuentas'}</h2>${S?'':`<button type="button" class="g" style="margin-left:auto" onclick="go('cuentas')">Ver todas las cuentas</button>`}</div>${S?`<div class="utb">${stabs()}</div>`:''}<p class="mu gdi">${S?'Elige una herramienta. Cada una se abre en su propia pestaña de abajo.':'Elige una herramienta: crear una cuenta o inactivar una que ya no se usa.'}</p>
+ <div class="utl">${G.map(t=>`<button type="button" class="utc${t.k===UR.k?' on':''}" onclick="gout('${t.k}')"><span class="uti"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${t.ic}</svg></span><span><b>${t.t}</b><small>${t.d}</small></span></button>`).join('')}</div>
+ ${T.k==='reubicar'?urtabs()+(UR.tab==='sol'?usol():ureub()+uhist()):T.k==='liberar'?ulib()+ulhist():T.k==='nueva'?unew():T.k==='cotizar'?ucot():T.k==='cuenta'?ucue():T.k==='inactivar'?uina():T.k==='borrar'?ubor()+ubhist():''}</div>`}
 // Historial de reubicaciones: las más recientes primero; se puede filtrar por cuenta (ID o correo), cliente o suscripción
 let UHQ='';
 function uhlist(){const w=nrm(UHQ).split(/\s+/).filter(Boolean),L=(D.reubicaciones||[]).slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).filter(r=>{if(!w.length)return true;const ao=byId(D.cuentas,r.cuenta_origen)||{},ad=byId(D.cuentas,r.cuenta_destino)||{},c=byId(D.clientes,r.cliente_id)||{},su=byId(D.suscripciones,r.suscripcion_id)||{};
@@ -4435,6 +4439,76 @@ function ubhlist(){const w=nrm(UBQ).split(/\s+/).filter(Boolean),L=(D.borrados||
   return `<div class="ubh${r.restaurada?' ulx':''}"><span>${esc(fdate(r.fecha))}</span><span>${esc(gno(r.num,'S'))}</span><span>${a.id?ctag(a,r.id_perfil):esc(r.id_perfil||'—')}</span><span>${esc(c.nombre||'—')}</span><span>${r.estado?pill(r.estado):'—'}</span><span class="ulpor" title="${esc(r.por||'')}">${esc(asn(r.por)||'—')}</span><span>${r.restaurada?'<span class="pill mu">Deshecho</span>':canEdit()?`<button type="button" class="g" onclick="ubdes('${r.id}')">Deshacer</button>`:''}</span></div>`}).join('')}
 function ubhist(){return `<section class="pn3 uhs"><div class="uht"><h4>Suscripciones borradas</h4><input type="search" autocomplete="off" placeholder="Filtrar por ID, número S, cuenta o cliente" value="${esc(UBQ)}" oninput="UBQ=this.value;$('#ubhl').innerHTML=ubhlist()"></div><div id="ubhl">${ubhlist()}</div></section>`}
 function uavis(id){let g=$('#pwdlg');if(!g){g=document.createElement('dialog');g.id='pwdlg';g.className='cdlg';document.body.appendChild(g)}cavis(id);if(!g.open)g.showModal()}
+// ── Inactivar cuenta: única forma de pasar una cuenta que ya existe a Inactiva. La cuenta no puede tener pagos vigentes y hay que marcar
+// los tres pasos: cerrar sesión en todos los dispositivos, cambiar la contraseña (viene sugerida) y eliminar los medios de pago.
+// Pago vigente = un gasto registrado que cubre después de hoy, o un cliente (Activa o Por cancelar) con pagado hasta después de hoy.
+// Cambiar el Estado en la tabla de Cuentas trae aquí; al importar, las cuentas que ya existen conservan su estado.
+const INMSG='Para dejarla Inactiva, completa estos pasos.',INI=()=>({q:'',id:null,pw:'',ck:{},done:null});
+let IN=INI();
+const innec=(id,v)=>v==='inactiva'&&(D.cuentas.find(x=>x.id===id)||{}).estado!=='inactiva',
+ incta=()=>D.cuentas.find(x=>x.id===IN.id&&x.estado!=='inactiva'),
+ inpgs=()=>{const t=today(),m=new Map(),g=id=>m.get(id)||m.set(id,{G:[],S:[]}).get(id);
+  for(const x of GR()){const f=x.cuenta_id&&gf2(x);if(f&&f>t)g(x.cuenta_id).G.push(x)}
+  for(const s of D.suscripciones)if(s.cuenta_id&&['activa','por cancelar'].includes(s.estado)&&cvig(s))g(s.cuenta_id).S.push(s);return m},
+ inpg=id=>inpgs().get(id)||{G:[],S:[]},
+ inpt=p=>[p.G.length&&`${p.G.length} ${p.G.length===1?'gasto vigente':'gastos vigentes'}`,p.S.length&&`${p.S.length} ${p.S.length===1?'cliente con pago vigente':'clientes con pago vigente'}`].filter(Boolean).join(' · '),
+ inpln=a=>{const P=D.plataformas.find(x=>x.id===pa(a)),p=D.planes.find(x=>x.id===a.plan_id);return [P&&P.nombre,p&&pvn(p)].filter(Boolean).join(' ')},
+ incp=t=>t?`<button type="button" class="rcp" data-t="${esc(t)}" onclick="event.preventDefault();rcp(this)" title="Copiar" aria-label="Copiar">${CPY}</button>`:'';
+function ingo(id){PTO=ptk();UR.k='inactivar';if(id)insel(id,1);else IN=INI();go('utilidades')}
+function insel(id,q){const a=D.cuentas.find(x=>x.id===id);IN={...INI(),id,pw:a?pwgen(cid(a),null,pa(a)):''};if(!q)view()}
+function inreset(){IN=INI();view();setTimeout(()=>{const i=$('#inq');if(i)i.focus()},0)}
+const infila=(a,p)=>`${ctag(a)}<span class="uin"><b>${esc(a.email||'Sin correo')}</b><small>${esc(inpln(a))}</small></span>${p.G.length||p.S.length?`<span class="pill warn" title="${esc(inpt(p))}">Pagos vigentes</span>`:'<span class="pill ok">Sin pagos vigentes</span>'}`;
+// Sin búsqueda salen las que ya se pueden inactivar; al buscar salen todas, también las que tienen pagos vigentes
+function inlist(){const w=nrm(IN.q).split(/\s+/).filter(Boolean),M=inpgs(),p=a=>M.get(a.id)||{G:[],S:[]},no=a=>p(a).G.length||p(a).S.length?1:0,
+  L=D.cuentas.filter(a=>a.estado!=='inactiva'&&(w.length?w.every(x=>nrm([cid(a),a.email,inpln(a)].join(' ')).includes(x)):a.estado==='activa'&&!no(a))).sort((a,b)=>no(a)-no(b)||cid(a).localeCompare(cid(b),'es',{numeric:true}));
+ if(!L.length)return `<p class="mu ue">${w.length?'No hay cuentas por inactivar con esa búsqueda.':'Todas las cuentas activas tienen pagos vigentes. Busca una para ver cuáles son.'}</p>`;
+ return `${w.length?'':`<p class="mu us" style="margin:0">${L.length} ${L.length===1?'cuenta activa':'cuentas activas'} sin pagos vigentes</p>`}${L.slice(0,10).map(a=>`<button type="button" class="uit inr" onclick="insel('${a.id}')">${infila(a,p(a))}</button>`).join('')}${L.length>10?`<p class="mu us" style="margin:0">Hay ${L.length-10} más: escribe el ID o el correo para encontrarlas.</p>`:''}`}
+function inck(k,on){if(k==='c'&&on&&!inpwok()){view();return toast(IN.pw.trim()?'La nueva contraseña debe ser distinta de la actual.':'Escribe la nueva contraseña.')}IN.ck[k]=on;view()}
+const inpwok=()=>{const a=incta(),v=IN.pw.trim();return !!a&&!!v&&v!==String(a.clave||'').trim()};
+// Si la contraseña cambia después de marcar el paso, el paso se desmarca: hay que volver a confirmarla
+function inpws(v){IN.pw=v;IN.ck.c=false;const a=incta();if(!a)return;const l=$('#inl');if(l)l.innerHTML=inchk(a);const p=$('#inpv');if(p)p.innerHTML=inprev(a)}
+const INCK=['s','c','m'],infal=()=>INCK.filter(k=>!IN.ck[k]).length;
+function inchk(a){const v=IN.pw.trim(),I=[['s','Cerré sesión en todos los dispositivos','Hazlo en la plataforma, en la configuración de la cuenta.'],
+  ['c','Cambié la contraseña en la plataforma',inpwok()?`Nueva: <span class="ucv">${esc(v)}</span>${incp(v)}`:v?'Debe ser distinta de la actual':'Escribe la nueva contraseña arriba'],
+  ['m','Eliminé los medios de pago',a.forma_pago?`Medio registrado en la app: <span class="ucv">${esc(a.forma_pago)}</span>`:'Revisa que no quede ninguna tarjeta guardada en la plataforma.']];
+ return `<div class="ucl">${I.map(([k,t,d])=>`<label class="uci${IN.ck[k]?' on':''}"><input type="checkbox" ${IN.ck[k]?'checked':''} ${canEdit()?'':'disabled'} onchange="inck('${k}',this.checked)"><span><b>${t}</b><small>${d}</small></span></label>`).join('')}</div>`}
+function inprev(a){const n=infal(),v=IN.pw.trim(),we=canEdit(),R=(k,x,y)=>`<div class="upr"><span class="upk">${k}</span><span>${x}</span><span>${y}</span></div>`,
+  O=D.suscripciones.filter(s=>s.cuenta_id===a.id&&['activa','por cancelar','gratis','pausada'].includes(s.estado));
+ return `${O.length?`<div class="uot">${O.length===1?'Todavía hay 1 suscripción':`Todavía hay ${O.length} suscripciones`} en esta cuenta (${esc(O.map(sidt).join(', '))}). ${O.length===1?'Ese cliente pierde':'Esos clientes pierden'} el acceso: reubícalas primero si ${O.length===1?'sigue':'siguen'} en uso.</div>`:''}
+ <div class="upt"><div class="upr uph"><span></span><span>Antes</span><span>Después</span></div>
+  ${R('Estado',pill(a.estado||'activa'),pill('inactiva'))}
+  ${R('Contraseña',esc(a.clave||'—'),v?`<b>${esc(v)}</b>`:'<span class="ubd">Falta escribirla</span>')}
+  ${R('Último cambio',esc(fdate(a.clave_cambio)||'—'),esc(fdate(today())))}</div>
+ ${n?`<p class="mu us ulfa">${n===1?'Falta 1 paso':`Faltan ${n} pasos`} por confirmar.</p>`:'<div class="uaf">✓ Todo confirmado. Ya puedes inactivar la cuenta.</div>'}
+ ${we?`<button class="ugo" onclick="inrun()" ${n||!inpwok()?'disabled':''}>Inactivar cuenta</button>`:'<p class="mu">Tu rol solo permite ver.</p>'}`}
+function ingas(id){const a=D.cuentas.find(x=>x.id===id);if(!a)return;GT='lista';GFT='todos';GFL={};GQ='';TF.gastos={f:{cuenta:'\u0001'+JSON.stringify([cid(a)])},c:null,d:1};go('gastos')}
+function uina(){if(IN.done)return indone();const a=incta(),cam='<button type="button" class="g" onclick="inreset()">Cambiar</button>';
+ if(!a)return `<div class="ugr"><div class="ucol"><section class="pn3 ust"><h4><span class="usn">1</span>Cuenta</h4><input id="inq" type="search" autocomplete="off" placeholder="ID, correo o plataforma" value="${esc(IN.q)}" oninput="IN.q=this.value;$('#inls').innerHTML=inlist()"><div id="inls" class="urs">${inlist()}</div></section></div><aside class="pn3 upv"><h4>Vista previa</h4><p class="mu">Elige una cuenta para ver cómo quedará.</p></aside></div>`;
+ const p=inpg(a.id),st1=`<section class="pn3 ust"><h4><span class="usn">1</span>Cuenta</h4><div class="uit sel inr">${infila(a,p)}${cam}</div></section>`;
+ if(p.G.length||p.S.length)return `<div class="ugr"><div class="ucol">${st1}<section class="pn3 ust"><h4>Pagos vigentes</h4><p class="mu us">La cuenta se puede inactivar cuando no tenga ninguno.</p>
+  ${p.G.length?`<h5 class="ulh5">Pagos de la cuenta</h5><div class="urs" style="margin-top:0">${p.G.map(g=>`<div class="uit"><b>${esc(gno(g.num))}</b><span class="uin"><b>${esc(money(g.monto))}</b><small>${esc(fdate(g.inicio))} a ${esc(fdate(gf2(g)))}</small></span></div>`).join('')}</div><button type="button" class="g" style="margin-top:8px" onclick="ingas('${a.id}')">Ver en Gastos</button>`:''}
+  ${p.S.length?`<h5 class="ulh5">Clientes que ya pagaron</h5><div class="urs" style="margin-top:0">${p.S.map(s=>`<div class="uit">${ctag(a,sidt(s))}<span class="uin"><b>${esc(CL(s).nombre||'Sin nombre')}</b><small>Pagado hasta ${esc(fdate(spc(s)))}</small></span>${pill(s.estado)}</div>`).join('')}</div><button type="button" class="g" style="margin-top:8px" onclick="gosus('${a.id}','ut')">Ver en Suscripciones</button>`:''}</section></div>
+  <aside class="pn3 upv"><h4>Vista previa</h4><div class="uot">No se puede inactivar ${esc(cid(a))}: tiene ${esc(inpt(p))}.</div><button class="ugo" disabled>Inactivar cuenta</button></aside></div>`;
+ return `<div class="ugr"><div class="ucol">${st1}<section class="pn3 ust"><h4><span class="usn">2</span>Datos de acceso</h4>
+  <div class="udac"><div><span class="mu">Correo</span><b>${esc(a.email||'—')}</b>${incp(a.email)}</div><div><span class="mu">Contraseña actual</span><b>${esc(a.clave||'—')}</b>${incp(a.clave)}</div></div>
+  <label class="ulnp">Nueva contraseña<span class="ulnr"><input id="inpw" autocomplete="off" value="${esc(IN.pw)}" oninput="inpws(this.value)" placeholder="Escríbela o usa Sugerir">${pwbtn('#inpw',cid(a),pa(a))}<button type="button" class="g" onclick="const b=this;b.dataset.t=$('#inpw').value;rcp(b)" title="Copiar la nueva contraseña" aria-label="Copiar la nueva contraseña">${CPY}</button></span></label></section>
+  <section class="pn3 ust"><h4><span class="usn">3</span>Confirma en la plataforma</h4><div id="inl">${inchk(a)}</div></section></div>
+  <aside class="pn3 upv"><h4>Vista previa</h4><div id="inpv">${inprev(a)}</div></aside></div>`}
+let INB=0;
+async function inrun(){if(!canEdit()||INB)return;INB=1;try{const pw=IN.pw.trim(),id=IN.id;
+ // Se traen los datos al día: otra persona pudo registrar un pago mientras se hacían los pasos
+ const T=[['cuentas','id'],['gastos','cuenta_id'],['suscripciones','cuenta_id']],R=await Promise.all(T.map(([t,c])=>db.from(t).select('*').eq(c,id)));
+ if(R.some(r=>r.error))return toast('No se pudieron revisar los pagos vigentes. Revisa la conexión e intenta de nuevo.');
+ T.forEach(([t,c],i)=>D[t]=D[t].filter(x=>x[c]!==id).concat(R[i].data));
+ const a=incta();if(!a||a.id!==id){view();return toast('Esa cuenta ya está Inactiva.')}
+ const p=inpg(id);if(p.G.length||p.S.length){view();return toast(`No se puede inactivar ${cid(a)}: tiene ${inpt(p)}.`)}
+ if(infal()||!inpwok()){view();return toast('Faltan pasos por confirmar.')}
+ if(!await preg(`¿Inactivar la cuenta ${cid(a)}?`,`<b>${esc(a.email||'')}</b> queda Inactiva y su contraseña pasa a ser <b>${esc(pw)}</b>.`,'Sí, inactivar',false))return;
+ const o={estado:'inactiva',clave:pw,clave_cambio:today()},{error}=await db.from('cuentas').update(o).eq('id',id);if(error)return toast('No se inactivó la cuenta: '+emsg(error));
+ Object.assign(D.cuentas.find(x=>x.id===id)||{},o);rglog('clave',id,true);IN={...INI(),done:id};view();toast(`✓ Cuenta ${cid(a)} inactivada.`)}finally{INB=0}}
+function indone(){const a=D.cuentas.find(x=>x.id===IN.done);if(!a)return '<p class="mu">Listo.</p>';
+ return `<section class="pn3 udn"><div class="udh"><div><h4>✓ Cuenta ${esc(cid(a))} inactivada</h4><p class="mu">${ctag(a)} ${esc(a.email||'')} · ${esc(inpln(a))}</p></div><div class="row" style="gap:8px"><button type="button" class="g" onclick="gocta('${a.id}')">Ver en Cuentas</button><button type="button" onclick="inreset()">Inactivar otra</button></div></div>
+  <div class="udac"><div><span class="mu">Correo</span><b>${esc(a.email||'—')}</b>${incp(a.email)}</div><div><span class="mu">Contraseña nueva</span><b>${esc(a.clave||'—')}</b>${incp(a.clave)}</div></div></section>`}
 const GUIA=[
  {ic:"resumen",t:"Panel",d:"Lo del día para todo el equipo y cuánto se gana en el mes.",p:[
   ["Hoy","Arriba están los clientes activos, las suscripciones activas, las que están en mora y las cuentas por pagar. Haz clic en una cifra para abrir justo esa lista."],
@@ -4458,6 +4532,7 @@ const GUIA=[
  {ic:"cuentas",t:"Cuentas",d:"Las cuentas de cada plataforma y sus perfiles.",demo:"<span class=\"ptag\" style=\"background:#fde8e9;color:#7a0a10;border-color:#f6b8bc\"><b>Netflix</b></span> <span class=\"ptag\" style=\"background:#e7ecfb;color:#0a2273;border-color:#b5c3f1\"><b>Disney+</b></span>",p:[
   ["Crear una cuenta","+ Añadir cuenta abre Crear cuenta: escribe el ID, elige plataforma y plan, y revisa los perfiles que quedarán Disponibles. La fecha de renovación, el valor y la forma de pago se llenan después en la tabla."],
   ["Perfiles al crear","Sale una fila por cada perfil del plan. Puedes cambiar la letra, quitar o agregar perfiles. Llena Plan propio solo en los que se venden como Oro, Econo o Plan Z."],
+  ["Inactivar una cuenta","Es la única forma de dejarla Inactiva: el botón Inactivar cuenta, o elegir Inactiva en la columna Estado. No puede tener pagos vigentes, ni de la cuenta (Gastos) ni de sus clientes. Luego marcas tres pasos: cerrar sesión en todos los dispositivos, cambiar la contraseña (ya viene sugerida) y eliminar los medios de pago."],
   ["Pestañas","Activas, Inactivas (sin suscripciones activas) y Correos (qué cuentas usan cada Gmail)."],
   ["Buscador","Está en la fila del título y busca solo en Cuentas, por ID, correo, plataforma, plan o cliente."],
   ["Colores de los perfiles","A activas y G gratis en verde, C por cancelar en rojo y D disponibles en azul. Haz clic en un número para ver esas suscripciones. Oro, Econo y Plan Z se cuentan aparte. T es el total."],
