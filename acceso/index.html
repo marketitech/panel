@@ -1435,6 +1435,7 @@ let NTF='todas';
 // Novedades de cada versión publicada: al publicar un cambio, agrega arriba una entrada (fecha aaaa-mm-dd, título y cambios en español sencillo).
 // Cada entrada sale como notificación "Actualización" durante 30 días, hasta que la persona la archive.
 const VERSIONES=[
+ {f:'2026-12-23',t:'Cancelaciones: otras suscripciones activas',c:['La tabla de Cancelaciones tiene una columna nueva, Otras activas: cuántas suscripciones activas más tiene el cliente, sin contar la que está cancelando.','Pasa el mouse sobre el número para ver cuáles son.','También sale al registrar una cancelación, apenas eliges el cliente. Las demás columnas conservan su orden y su ancho.']},
  {f:'2026-12-23',t:'Usuarios: colores más sobrios',c:['El módulo Usuarios y su pestaña Portal cambian el morado vibrante por un morado oscuro y apagado, en botones, pestañas, nombres y menú.','Solo cambia el color: la tabla, sus columnas y las funciones siguen igual.']},
  {f:'2026-12-23',t:'Icono de WhatsApp al lado del celular',c:['En todas las tablas, el número de la columna WhatsApp lleva al lado el icono verde de WhatsApp, para no confundirlo con el documento u otros números.','El icono es solo una señal visual: no abre el chat. Doble clic sigue copiando solo el número.','En Cobros reemplaza al icono de copiar: un clic sobre el número lo sigue copiando.']},
  {f:'2026-12-23',t:'Ofertas: retener también a quien aún no pide cancelar',c:['¿Quiere cancelar? ahora es ¿En qué va el cliente?, con tres niveles: Sin riesgo, Podría irse y Pidió cancelar.','En Dar cupón marca Podría irse cuando notes que el cliente está dudando. Pidió cancelar sale solo cuando tiene una cancelación Por cancelar.','Al crear una oferta eliges si es para quien podría irse, para quien pidió cancelar o para los dos.','Las ofertas de retención que ya tenías sirven para los dos. Los clientes que habías marcado a mano ahora dicen Podría irse.']},
@@ -2800,10 +2801,14 @@ const XP={
    {k:'plat',g:'s',h:'Plataforma',w:100,t:r=>{const x=CSU(r);return x?pn(pa(CA(x))):''},r:r=>{const x=CSU(r);return x?esc(pn(pa(CA(x)))):'—'}},
    {k:'plan',g:'s',h:'Plan',w:90,t:r=>{const x=CSU(r);return x?planof(x)||'':''},r:r=>{const x=CSU(r);return x?esc(planof(x))||'—':'—'}},
    {k:'hasta',g:'s',h:'Pagado hasta',ht:'Hasta cuándo tiene pagada la suscripción: ese día se puede dar de baja',w:96,t:r=>{const x=CSU(r);return x&&spc(x)?fdate(spc(x)):''},n:r=>{const x=CSU(r);return x&&spc(x)||null},r:r=>{const x=CSU(r),f=x&&spc(x);return f?`<span class="${r.estado==='por cancelar'&&f<=today()?'bad':''}">${fdate(f)}</span>${r.estado==='por cancelar'&&f>today()?'<small class="csva">Sigue activa</small>':''}`:'—'}},
+   {k:'otras',h:'Otras activas',ht:'Cuántas suscripciones activas más tiene el cliente, sin contar la que está cancelando',w:84,cls:'n',t:r=>r.cliente_id?String(cotact(r).length):'',n:r=>r.cliente_id?cotact(r).length:null,r:r=>cotacr(r)||'—'},
    {k:'motivo',h:'Motivo',w:170,t:r=>r.motivo||'',r:r=>r.motivo?`<span class="pill cmo">${esc(r.motivo)}</span>`:'—',e:r=>['cancelaciones',r.id,'motivo']},
    xtxt('cancelaciones','detalle','Detalle',200),
    {k:'estado',h:'Estado',w:130,t:r=>scap(r.estado),r:r=>canEdit()?`<select class="dest ${CES[r.estado]||''}" onchange="canest('${r.id}',this.value)">${['por cancelar','cancelada','recuperada'].map(x=>`<option value="${x}" ${x===r.estado?'selected':''}>${scap(x)}</option>`).join('')}</select>`:`<span class="pill">${esc(scap(r.estado))}</span>`},
    {k:'msg',h:'Mensaje',ht:'Copia el mensaje de la cancelación para el cliente (si se registró con una deuda sin pagar, también la trae)',w:100,t:r=>'',r:r=>cmsgok(r)?`<button type="button" class="rcp" onclick="event.stopPropagation();ccopy(cmsgR(byId(D.cancelaciones,'${r.id}')||{}),'Mensaje copiado')" ondblclick="event.stopPropagation()" title="Copiar el mensaje para el cliente">Copiar</button>`:'<span class="mu">—</span>'}]}};
+// Cancelaciones, columna Otras activas: las demás suscripciones Activas del cliente (cuenta las A*, que siguen activas; no cuenta las C). Al pasar el mouse se ven cuáles son
+const cotact=r=>r.cliente_id?D.suscripciones.filter(s=>s.cliente_id===r.cliente_id&&s.id!==r.suscripcion_id&&s.estado==='activa'):[],
+ cotacr=r=>{if(!r.cliente_id)return '';const L=cotact(r);return L.length?`<span title="${esc(L.map(s=>[sidt(s),pn(pa(CA(s))),planof(s)].filter(Boolean).join(' · ')+(CPEN(s)?' (también pidió cancelarla)':'')).join('\n'))}">${L.length}</span>`:'<span class="mu" title="No tiene otras suscripciones activas">0</span>'};
 // Cancelaciones: suscripción de cada registro y colores del estado
 // Cancelación pendiente de una suscripción. Mientras tenga pago vigente (Pagado hasta después de hoy) sigue Activa con el aviso "Cancela dd/mm/yy";
 // el día que vence lo pagado pasa sola a Por cancelar (C = darla de baja ya).
@@ -2831,8 +2836,8 @@ const ccl=()=>{const c=NI.k==='cancelaciones'&&NI.v.cliente_id&&D.clientes.find(
 function crow(){cmotf(NI.v);const v=NI.v,F=n=>M.cancelaciones.f.find(f=>f[0]===n),c=D.clientes.find(x=>x.id===v.cliente_id)||{},su=D.suscripciones.find(x=>x.id===v.suscripcion_id);
  CTLR={cliente_id:v.cliente_id||null};const sus=ctl(F('suscripcion_id'),v.suscripcion_id??'');CTLR=null;const pf=su&&spc(su);
  const R0=NI.id&&D.cancelaciones.find(x=>x.id===NI.id),T={num:R0?gno(R0.num,'C'):'<span class="mu">Nuevo</span>',fecha:ctl(F('fecha'),v.fecha??''),doc:ctl(F('cliente_id'),v.cliente_id??''),nombre:esc(c.nombre||''),wa:WAT(c.whatsapp),sid:sus,
-  plat:su?esc(pn(pa(CA(su)))):'',plan:su?esc(planof(su))||'—':'',hasta:pf?fdate(pf):'',motivo:ctl(F('motivo'),v.motivo??''),detalle:ctl(F('detalle'),v.detalle??''),estado:R0?scap(R0.estado):'Por cancelar',msg:'<span class="mu">—</span>'},
-  RQ=['doc','sid','fecha','motivo'],AU={num:1,nombre:1,wa:1,plat:1,plan:1,hasta:1,estado:1,msg:1};
+  plat:su?esc(pn(pa(CA(su)))):'',plan:su?esc(planof(su))||'—':'',hasta:pf?fdate(pf):'',otras:cotacr(v),motivo:ctl(F('motivo'),v.motivo??''),detalle:ctl(F('detalle'),v.detalle??''),estado:R0?scap(R0.estado):'Por cancelar',msg:'<span class="mu">—</span>'},
+  RQ=['doc','sid','fecha','motivo'],AU={num:1,nombre:1,wa:1,plat:1,plan:1,hasta:1,otras:1,estado:1,msg:1};
  return `<tr class="nr ni" onchange="cch(event)" onkeydown="if(event.key==='Enter'&&event.target.matches('.dpi')){const n=event.target.previousElementSibling.name;setTimeout(()=>cnext(n),0)}else if(event.key==='Enter'&&!event.defaultPrevented&&event.target.matches('input:not(.cbi):not(.dpi)'))nsave()">${XP.cancelaciones.C.map(x=>{const au=AU[x.k],q=RQ.includes(x.k);return `<td class="${x.cls||''}${x.g?' '+GRP[x.g][1]:''} ${au?'nau':'nie'}${q?' nreq':''}"${au?' title="Se completa solo"':q?' title="Obligatorio"':' title="Opcional"'}>${au&&!T[x.k]?'<span>Automático</span>':T[x.k]??''}</td>`}).join('')}<td></td></tr>`}
 // Panel Nueva cancelación (o Editando): mismos títulos, orden y ancho que la tabla de abajo, como en Ingresos
 function cpanel(){if(!(NI.k==='cancelaciones'&&canEdit()))return '';const C=XP.cancelaciones.C,r=NI.id&&byId(D.cancelaciones,NI.id);
@@ -3272,10 +3277,10 @@ async function coteamx(k){if(!puede('vistas')||!await preg('¿Quitar la vista de
  const{error}=await db.from('vistas_equipo').delete().eq('clave',k);if(error)return toast('No se pudo quitar: '+emsg(error));delete VE[k];CED=null;localStorage.removeItem(colk(k));view()}
 async function cozero(k){localStorage.removeItem(colk(k));if(VS[k]){const{error}=await db.from('vistas').delete().eq('user_id',UID).eq('clave',k);if(error)return toast('No se pudo restablecer: '+emsg(error));delete VS[k]}view()}
 // Estructura de la tabla: columnas, nombre de cada una y grupos que se mueven juntos (títulos que abarcan varias columnas)
-// Columnas que cambiaron de nombre: las vistas guardadas (orden y ancho) conocen el nombre anterior. En Cuentas, la de los botones (sin título) se guardó como col25
-const CALIAS=[['.gsh',{Valor:'Monto'}],['.cta:not(.cco)',{Correo:'Email','':'col25'}],['.ssh,.cta',{Correo:'Email','Correo principal':'Email principal','Correo secundario':'Email secundario'}],['.cobtb',{WhatsApp:'Celular'}]];
+// Columnas que cambiaron de nombre: las vistas guardadas (orden y ancho) conocen el nombre anterior. En Cuentas, la de los botones (sin título) se guardó como col25; en Cancelaciones, como col13
+const CALIAS=[['.sheet:has(>tbody[id=xb_cancelaciones],>tbody[data-ck=xb_cancelaciones])',{'':'col13'}],['.gsh',{Valor:'Monto'}],['.cta:not(.cco)',{Correo:'Email','':'col25'}],['.ssh,.cta',{Correo:'Email','Correo principal':'Email principal','Correo secundario':'Email secundario'}],['.cobtb',{WhatsApp:'Celular'}]];
 // Columnas nuevas que, en una vista guardada, salen justo después de otra (nombre → [la de antes, ancho en píxeles]); las demás quedan en su posición original
-const CTRAS={'.cta':{Cupos:['T',106]}},conue=(t,n)=>{const q=Object.keys(CTRAS).find(x=>t.matches(x));return q&&CTRAS[q][n]||[]},cotras=(t,n)=>conue(t,n)[0];
+const CTRAS={'.cta':{Cupos:['T',106]},'.ssh':{'Otras activas':['ID+Plataforma+Plan+Pagado hasta',84]}},conue=(t,n)=>{const q=Object.keys(CTRAS).find(x=>t.matches(x));return q&&CTRAS[q][n]||[]},cotras=(t,n)=>conue(t,n)[0];
 function costr(t){const H=[...t.tHead.rows],G=[];
  H.forEach((tr,ri)=>{G[ri]=G[ri]||[];let c=0;[...tr.cells].forEach(td=>{while(G[ri][c])c++;if(td.dataset.oc==null)td.dataset.oc=c;else c=+td.dataset.oc;const cs=td.colSpan||1,rs=td.rowSpan||1;
   for(let i=0;i<rs;i++){G[ri+i]=G[ri+i]||[];for(let j=0;j<cs;j++)G[ri+i][c+j]=td}c+=cs})});
@@ -4699,6 +4704,7 @@ const GUIA=[
   ["Registrar","+ Añadir cancelación abre el panel: escribe el documento, elige la suscripción, la fecha y el motivo. Al guardar tienes el mensaje para el cliente con su radicado."],
   ["Si aún tiene días pagados","La suscripción sigue Activa (A*) y pasa sola a Por cancelar cuando vence lo pagado."],
   ["Si canceló tarde","La ventana propone una deuda por los días que usó sin pagar. Quita la marca si no la quieres generar."],
+  ["Otras activas","Cuántas suscripciones activas más tiene el cliente, sin contar la que está cancelando ni las que están Por cancelar (C). Pasa el mouse sobre el número para ver cuáles son."],
   ["Cancelada","Elige este estado y la app te ofrece Liberar cupo, que es lo que deja el perfil Disponible para venderlo otra vez."],
   ["Recuperada","El cliente se queda y la suscripción vuelve a Activa."],
   ["Motivos y mensaje","Se cambian en Configuración → Cancelaciones."]]},
