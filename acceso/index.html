@@ -457,7 +457,12 @@ dialog{max-width:100vw}dialog form,.cdlg form{padding:20px 16px!important;max-wi
 input,select,textarea{font-size:16px}.sheet input,.sheet select,.cobtb input,td input,td select{font-size:13px}
 .fin2{padding:16px}.ptbar{padding:0 6px 4px}.rgkv b{font-size:20px}.cma,.cml li{flex-wrap:wrap}.gdkk{flex-basis:110px}
 }
-</style></head>
+.incs{display:flex;flex-direction:column;gap:10px}.inc{border:1.5px solid var(--bd);border-radius:14px;background:var(--sf)}.inc:hover{border-color:#94a3b8}.inc.on{background:#ecfdf5;border-color:#10b981}.inc>label{display:flex;align-items:center;gap:16px;margin:0;padding:16px 18px;cursor:pointer;font-weight:400}.inc b{font-size:16px}.inc label b{display:block}.inc small{display:block;color:var(--mu);font-size:14px;margin-top:2px}.inc small b{display:inline;font-size:14px}.inc.on label>span>b{color:#047857}
+input.inx{appearance:none;-webkit-appearance:none;flex:none;width:32px;height:32px;min-height:0;margin:0;padding:0;border:2px solid #94a3b8;border-radius:9px;background:#fff;cursor:pointer}input.inx:hover{border-color:#10b981}input.inx:focus-visible{outline:3px solid #a7f3d0;outline-offset:1px}input.inx:checked{border-color:#10b981;background:#10b981 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/22px no-repeat}input.inx:disabled{opacity:.5;cursor:not-allowed}
+.ine{padding:0 18px 16px 66px}.ine .ulnr{margin:0}#inpm{font-size:13px;margin-top:6px}#inpm:empty{display:none}.inrg{display:flex;flex-direction:column;gap:6px}.inrg>span{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#ing{margin-left:auto}.inpr{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mu);font-weight:600}.inpr i{width:120px;height:8px;border-radius:4px;background:#e2e8f0;overflow:hidden}.inpr i b{display:block;height:100%;background:#10b981;border-radius:4px}
+@media(max-width:700px){.inc>label{padding:14px;gap:12px}.ine{padding:0 14px 14px}.inpr i{width:56px}}
+</style>
+</head>
 <body>
 <div id="auth" class="auth"><form id="login">
 <img class="logo" src="../logo.png" alt="Marketitech"><p class="mu">Gestiona tus usuarios, suscripciones, pagos, gastos, deudas y cancelaciones en un solo lugar.</p>
@@ -1390,6 +1395,7 @@ let NTF='todas';
 // Novedades de cada versión publicada: al publicar un cambio, agrega arriba una entrada (fecha aaaa-mm-dd, título y cambios en español sencillo).
 // Cada entrada sale como notificación "Actualización" durante 30 días, hasta que la persona la archive.
 const VERSIONES=[
+ {f:'2026-12-22',t:'Inactivar cuenta: pasos más grandes y reglas del correo',c:['Hay un paso nuevo: eliminar las reglas del correo. Muestra las reglas de la cuenta para copiarlas y buscarlas.','Los pasos ahora son tarjetas con checks grandes y una barra que muestra cuántos llevas. La nueva contraseña está dentro de su paso.','Solo los pagos por la cuenta (Gastos) impiden inactivarla. Si todavía hay clientes en ella, la app te avisa quiénes son y hasta cuándo pagaron.']},
  {f:'2026-12-22',t:'Nueva herramienta: Inactivar cuenta',c:['En Cuentas está el botón Inactivar cuenta. También sale en el submenú de Cuentas.','Marcas tres pasos: cerrar sesión en todos los dispositivos, cambiar la contraseña (la app te sugiere una) y eliminar los medios de pago.','La cuenta no puede tener pagos vigentes, ni de la cuenta ni de sus clientes. Si los tiene, ves cuáles son y hasta qué fecha.','Al elegir Inactiva en la columna Estado se abre esta herramienta: ya no se puede inactivar sin completar los pasos.']},
  {f:'2026-12-22',t:'Cuentas: columna Cupos',c:['La tabla de Cuentas tiene una columna nueva, Cupos, al lado de T. Dice si la cuenta tiene la cantidad de suscripciones que le corresponde según su plan.','Completa en verde, Faltan en amarillo y Sobran en rojo, con la cantidad. Sin plan sale cuando la cuenta no tiene plan elegido.','Pasa el mouse por encima para ver el detalle, por ejemplo: Tiene 5 de 7 suscripciones. Con el filtro del título puedes ver solo las que tienen diferencia.']},
  {f:'2026-12-22',t:'Edita el texto de cada oferta',c:['Al crear o editar una oferta hay un campo nuevo: Texto para el cliente. Escríbelo como quieras y mira al lado cómo le llega.','Los datos entre llaves, como {nombre}, {beneficio} y {cupon}, se cambian solos. Haz clic en uno para añadirlo.','Volver al texto automático recupera el que arma la app. Las ofertas que no cambies siguen igual.','En la ventana del cupón también puedes ajustar el texto solo para ese envío, antes de copiarlo.']},
@@ -3703,7 +3709,7 @@ const UTL=[{k:'reubicar',t:'Reubicar',d:'Pasa a un cliente a otro perfil Disponi
  {k:'cotizar',t:'Cotizar',d:'Calcula cuánto paga un cliente por suscripciones nuevas, por renovar las vigentes y por sus deudas: 1, 2 o 3 meses, por días o acoplado a la fecha de pago de otra suscripción. Genera la imagen para enviar.',ic:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M8 10h2"/><path d="M14 10h2"/><path d="M8 14h2"/><path d="M14 14h2"/><path d="M8 18h2"/><path d="M14 18h2"/>'},
  {k:'nueva',t:'Nueva suscripción',d:'Asigna a un cliente un perfil Disponible: eliges cliente y plan, y la app propone la cuenta.',ic:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8"/><path d="M8 12h8"/>'},
  {k:'cuenta',t:'Crear cuenta',d:'Crea una cuenta de una plataforma y deja listos sus perfiles Disponibles, con el plan propio de los que lo llevan.',ic:'<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18"/><path d="M12 12v4"/><path d="M10 14h4"/>'},
- {k:'inactivar',t:'Inactivar cuenta',d:'Deja Inactiva una cuenta sin pagos vigentes, después de cerrar sesiones, cambiar la contraseña y eliminar los medios de pago.',ic:'<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18"/><path d="m10 12 4 4"/><path d="m14 12-4 4"/>'},
+ {k:'inactivar',t:'Inactivar cuenta',d:'Deja Inactiva una cuenta sin pagos vigentes, después de cerrar sesiones, cambiar la contraseña y eliminar los medios de pago y las reglas del correo.',ic:'<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18"/><path d="m10 12 4 4"/><path d="m14 12-4 4"/>'},
  {k:'borrar',t:'Borrar suscripción',d:'Borra una fila de Suscripciones con solo escribir su ID. Sus ingresos se conservan y se puede deshacer.',ic:'<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>'}];
 let UR={tab:'reubicar',k:null,q:'',sid:null,did:null,pw:false,pwv:'',mo:'',mn:false,mv:'',done:null};   // k:null → al entrar a Utilidades no se abre ninguna hasta que la elijas
 // Motivos de reubicación: los de siempre + los que ya se usaron en el historial + los creados en esta sesión (se guardan al reubicar)
@@ -4440,59 +4446,60 @@ function ubhlist(){const w=nrm(UBQ).split(/\s+/).filter(Boolean),L=(D.borrados||
 function ubhist(){return `<section class="pn3 uhs"><div class="uht"><h4>Suscripciones borradas</h4><input type="search" autocomplete="off" placeholder="Filtrar por ID, número S, cuenta o cliente" value="${esc(UBQ)}" oninput="UBQ=this.value;$('#ubhl').innerHTML=ubhlist()"></div><div id="ubhl">${ubhlist()}</div></section>`}
 function uavis(id){let g=$('#pwdlg');if(!g){g=document.createElement('dialog');g.id='pwdlg';g.className='cdlg';document.body.appendChild(g)}cavis(id);if(!g.open)g.showModal()}
 // ── Inactivar cuenta: única forma de pasar una cuenta que ya existe a Inactiva. La cuenta no puede tener pagos vigentes y hay que marcar
-// los tres pasos: cerrar sesión en todos los dispositivos, cambiar la contraseña (viene sugerida) y eliminar los medios de pago.
-// Pago vigente = un gasto registrado que cubre después de hoy, o un cliente (Activa o Por cancelar) con pagado hasta después de hoy.
+// los cuatro pasos: cerrar sesión en todos los dispositivos, cambiar la contraseña (viene sugerida), eliminar los medios de pago y eliminar las reglas del correo.
+// Pago vigente = un gasto registrado de la cuenta que cubre después de hoy. Los clientes que sigan en la cuenta solo se avisan.
 // Cambiar el Estado en la tabla de Cuentas trae aquí; al importar, las cuentas que ya existen conservan su estado.
 const INMSG='Para dejarla Inactiva, completa estos pasos.',INI=()=>({q:'',id:null,pw:'',ck:{},done:null});
 let IN=INI();
 const innec=(id,v)=>v==='inactiva'&&(D.cuentas.find(x=>x.id===id)||{}).estado!=='inactiva',
  incta=()=>D.cuentas.find(x=>x.id===IN.id&&x.estado!=='inactiva'),
- inpgs=()=>{const t=today(),m=new Map(),g=id=>m.get(id)||m.set(id,{G:[],S:[]}).get(id);
-  for(const x of GR()){const f=x.cuenta_id&&gf2(x);if(f&&f>t)g(x.cuenta_id).G.push(x)}
-  for(const s of D.suscripciones)if(s.cuenta_id&&['activa','por cancelar'].includes(s.estado)&&cvig(s))g(s.cuenta_id).S.push(s);return m},
- inpg=id=>inpgs().get(id)||{G:[],S:[]},
- inpt=p=>[p.G.length&&`${p.G.length} ${p.G.length===1?'gasto vigente':'gastos vigentes'}`,p.S.length&&`${p.S.length} ${p.S.length===1?'cliente con pago vigente':'clientes con pago vigente'}`].filter(Boolean).join(' · '),
+ inpgs=()=>{const t=today(),m=new Map();for(const x of GR()){const f=x.cuenta_id&&gf2(x);if(f&&f>t)m.set(x.cuenta_id,[...(m.get(x.cuenta_id)||[]),x])}return m},
+ inpg=id=>inpgs().get(id)||[],
+ inpt=G=>`${G.length} ${G.length===1?'pago vigente':'pagos vigentes'}`,
+ insus=id=>D.suscripciones.filter(s=>s.cuenta_id===id&&['activa','por cancelar','gratis','pausada'].includes(s.estado)).sort(ulper),   // clientes que siguen en la cuenta
  inpln=a=>{const P=D.plataformas.find(x=>x.id===pa(a)),p=D.planes.find(x=>x.id===a.plan_id);return [P&&P.nombre,p&&pvn(p)].filter(Boolean).join(' ')},
  incp=t=>t?`<button type="button" class="rcp" data-t="${esc(t)}" onclick="event.preventDefault();rcp(this)" title="Copiar" aria-label="Copiar">${CPY}</button>`:'';
 function ingo(id){PTO=ptk();UR.k='inactivar';if(id)insel(id,1);else IN=INI();go('utilidades')}
 function insel(id,q){const a=D.cuentas.find(x=>x.id===id);IN={...INI(),id,pw:a?pwgen(cid(a),null,pa(a)):''};if(!q)view()}
 function inreset(){IN=INI();view();setTimeout(()=>{const i=$('#inq');if(i)i.focus()},0)}
-const infila=(a,p)=>`${ctag(a)}<span class="uin"><b>${esc(a.email||'Sin correo')}</b><small>${esc(inpln(a))}</small></span>${p.G.length||p.S.length?`<span class="pill warn" title="${esc(inpt(p))}">Pagos vigentes</span>`:'<span class="pill ok">Sin pagos vigentes</span>'}`;
-// Sin búsqueda salen las que ya se pueden inactivar; al buscar salen todas, también las que tienen pagos vigentes
-function inlist(){const w=nrm(IN.q).split(/\s+/).filter(Boolean),M=inpgs(),p=a=>M.get(a.id)||{G:[],S:[]},no=a=>p(a).G.length||p(a).S.length?1:0,
-  L=D.cuentas.filter(a=>a.estado!=='inactiva'&&(w.length?w.every(x=>nrm([cid(a),a.email,inpln(a)].join(' ')).includes(x)):a.estado==='activa'&&!no(a))).sort((a,b)=>no(a)-no(b)||cid(a).localeCompare(cid(b),'es',{numeric:true}));
+const infila=(a,G,n)=>`${ctag(a)}<span class="uin"><b>${esc(a.email||'Sin correo')}</b><small>${esc([inpln(a),n&&`${n} ${n===1?'suscripción en uso':'suscripciones en uso'}`].filter(Boolean).join(' · '))}</small></span>${G.length?'<span class="pill warn">Pagos vigentes</span>':'<span class="pill ok">Sin pagos vigentes</span>'}`;
+// Sin búsqueda salen las que ya se pueden inactivar, primero las que no tienen clientes; al buscar salen todas, también las que tienen pagos vigentes
+function inlist(){const w=nrm(IN.q).split(/\s+/).filter(Boolean),M=inpgs(),p=a=>M.get(a.id)||[],no=a=>p(a).length?1:0,C={};
+ for(const s of D.suscripciones)if(['activa','por cancelar','gratis','pausada'].includes(s.estado))C[s.cuenta_id]=(C[s.cuenta_id]||0)+1;const n=a=>C[a.id]||0;
+ const L=D.cuentas.filter(a=>a.estado!=='inactiva'&&(w.length?w.every(x=>nrm([cid(a),a.email,inpln(a)].join(' ')).includes(x)):a.estado==='activa'&&!no(a))).sort((a,b)=>no(a)-no(b)||(n(a)?1:0)-(n(b)?1:0)||cid(a).localeCompare(cid(b),'es',{numeric:true}));
  if(!L.length)return `<p class="mu ue">${w.length?'No hay cuentas por inactivar con esa búsqueda.':'Todas las cuentas activas tienen pagos vigentes. Busca una para ver cuáles son.'}</p>`;
- return `${w.length?'':`<p class="mu us" style="margin:0">${L.length} ${L.length===1?'cuenta activa':'cuentas activas'} sin pagos vigentes</p>`}${L.slice(0,10).map(a=>`<button type="button" class="uit inr" onclick="insel('${a.id}')">${infila(a,p(a))}</button>`).join('')}${L.length>10?`<p class="mu us" style="margin:0">Hay ${L.length-10} más: escribe el ID o el correo para encontrarlas.</p>`:''}`}
+ return `${w.length?'':`<p class="mu us" style="margin:0">${L.length} ${L.length===1?'cuenta activa':'cuentas activas'} sin pagos vigentes</p>`}${L.slice(0,10).map(a=>`<button type="button" class="uit inr" onclick="insel('${a.id}')">${infila(a,p(a),n(a))}</button>`).join('')}${L.length>10?`<p class="mu us" style="margin:0">Hay ${L.length-10} más: escribe el ID o el correo para encontrarlas.</p>`:''}`}
 function inck(k,on){if(k==='c'&&on&&!inpwok()){view();return toast(IN.pw.trim()?'La nueva contraseña debe ser distinta de la actual.':'Escribe la nueva contraseña.')}IN.ck[k]=on;view()}
 const inpwok=()=>{const a=incta(),v=IN.pw.trim();return !!a&&!!v&&v!==String(a.clave||'').trim()};
-// Si la contraseña cambia después de marcar el paso, el paso se desmarca: hay que volver a confirmarla
-function inpws(v){IN.pw=v;IN.ck.c=false;const a=incta();if(!a)return;const l=$('#inl');if(l)l.innerHTML=inchk(a);const p=$('#inpv');if(p)p.innerHTML=inprev(a)}
-const INCK=['s','c','m'],infal=()=>INCK.filter(k=>!IN.ck[k]).length;
-function inchk(a){const v=IN.pw.trim(),I=[['s','Cerré sesión en todos los dispositivos','Hazlo en la plataforma, en la configuración de la cuenta.'],
-  ['c','Cambié la contraseña en la plataforma',inpwok()?`Nueva: <span class="ucv">${esc(v)}</span>${incp(v)}`:v?'Debe ser distinta de la actual':'Escribe la nueva contraseña arriba'],
-  ['m','Eliminé los medios de pago',a.forma_pago?`Medio registrado en la app: <span class="ucv">${esc(a.forma_pago)}</span>`:'Revisa que no quede ninguna tarjeta guardada en la plataforma.']];
- return `<div class="ucl">${I.map(([k,t,d])=>`<label class="uci${IN.ck[k]?' on':''}"><input type="checkbox" ${IN.ck[k]?'checked':''} ${canEdit()?'':'disabled'} onchange="inck('${k}',this.checked)"><span><b>${t}</b><small>${d}</small></span></label>`).join('')}</div>`}
-function inprev(a){const n=infal(),v=IN.pw.trim(),we=canEdit(),R=(k,x,y)=>`<div class="upr"><span class="upk">${k}</span><span>${x}</span><span>${y}</span></div>`,
-  O=D.suscripciones.filter(s=>s.cuenta_id===a.id&&['activa','por cancelar','gratis','pausada'].includes(s.estado));
- return `${O.length?`<div class="uot">${O.length===1?'Todavía hay 1 suscripción':`Todavía hay ${O.length} suscripciones`} en esta cuenta (${esc(O.map(sidt).join(', '))}). ${O.length===1?'Ese cliente pierde':'Esos clientes pierden'} el acceso: reubícalas primero si ${O.length===1?'sigue':'siguen'} en uso.</div>`:''}
- <div class="upt"><div class="upr uph"><span></span><span>Antes</span><span>Después</span></div>
+// Si la contraseña cambia después de marcar el paso, el paso se desmarca: hay que volver a confirmarla. Se actualiza en su sitio para no perder el cursor
+function inpws(v){IN.pw=v;IN.ck.c=false;const a=incta();if(!a)return;const c=$('#inc_c');if(c){c.classList.remove('on');c.querySelector('.inx').checked=false}
+ const m=$('#inpm');if(m)m.innerHTML=inpwm();const g=$('#ing');if(g)g.innerHTML=inprg();const p=$('#inpv');if(p)p.innerHTML=inprev(a)}
+const INCK=['s','c','m','r'],infal=()=>INCK.filter(k=>!IN.ck[k]).length,
+ inpwm=()=>inpwok()?'':`<span class="ubd">${IN.pw.trim()?'Debe ser distinta de la actual':'Escribe la nueva contraseña'}</span>`,
+ inprg=()=>{const n=INCK.length-infal();return `<div class="inpr"><span>${n} de ${INCK.length} pasos</span><i><b style="width:${n/INCK.length*100}%"></b></i></div>`};
+// Reglas del correo de las suscripciones de la cuenta, sin repetir (nombre y asunto, como en la columna Regla de Suscripciones)
+const inrgl=a=>[...new Map(insus(a.id).filter(s=>!rckna(s)).map(s=>[rnom(s),s]).filter(([n])=>n).map(([n,s])=>[n,{n,s}])).values()];
+function inchk(a){const we=canEdit(),RG=inrgl(a),I=[['s','Cerrar sesión en todos los dispositivos','En la configuración de la cuenta, en la plataforma.'],
+  ['c','Cambiar la contraseña','Cámbiala en la plataforma por esta:',`<div class="ulnr"><input id="inpw" aria-label="Nueva contraseña" autocomplete="off" value="${esc(IN.pw)}" ${we?'':'disabled'} oninput="inpws(this.value)" placeholder="Escríbela o usa Sugerir">${we?pwbtn('#inpw',cid(a),pa(a)):''}<button type="button" class="g" onclick="const b=this;b.dataset.t=$('#inpw').value;rcp(b)" title="Copiar la nueva contraseña" aria-label="Copiar la nueva contraseña">${CPY}</button></div><div id="inpm">${inpwm()}</div>`],
+  ['m','Eliminar los medios de pago',a.forma_pago?`Medio registrado en la app: <b>${esc(a.forma_pago)}</b>`:'Revisa que no quede ninguna tarjeta guardada en la plataforma.'],
+  ['r','Eliminar las reglas del correo',RG.length?`${RG.length===1?'Regla':'Reglas'} de esta cuenta en Outlook:`:'Ningún cliente actual tiene regla. Revisa que no quede ninguna antigua en el correo.',RG.length?`<div class="inrg">${RG.map(x=>`<span>${ctag(a,sidt(x.s))}<span class="ucv">${esc(x.n)}</span>${incp(x.n)}</span>`).join('')}</div>`:'']];
+ return I.map(([k,t,d,x])=>`<div class="inc${IN.ck[k]?' on':''}" id="inc_${k}"><label><input type="checkbox" class="inx" ${IN.ck[k]?'checked':''} ${we?'':'disabled'} onchange="inck('${k}',this.checked)"><span><b>${t}</b><small>${d}</small></span></label>${x?`<div class="ine">${x}</div>`:''}</div>`).join('')}
+function inprev(a){const n=infal(),v=IN.pw.trim(),we=canEdit(),R=(k,x,y)=>`<div class="upr"><span class="upk">${k}</span><span>${x}</span><span>${y}</span></div>`,O=insus(a.id);
+ return `<div class="upt"><div class="upr uph"><span></span><span>Antes</span><span>Después</span></div>
   ${R('Estado',pill(a.estado||'activa'),pill('inactiva'))}
   ${R('Contraseña',esc(a.clave||'—'),v?`<b>${esc(v)}</b>`:'<span class="ubd">Falta escribirla</span>')}
   ${R('Último cambio',esc(fdate(a.clave_cambio)||'—'),esc(fdate(today())))}</div>
- ${n?`<p class="mu us ulfa">${n===1?'Falta 1 paso':`Faltan ${n} pasos`} por confirmar.</p>`:'<div class="uaf">✓ Todo confirmado. Ya puedes inactivar la cuenta.</div>'}
+ ${O.length?`<div class="uot" style="margin:12px 0 0"><b>${O.length===1?'Hay 1 cliente':`Hay ${O.length} suscripciones`} en esta cuenta</b>${O.map(s=>`<div style="margin-top:4px">${esc(sidt(s))} · ${esc(CL(s).nombre||'Sin nombre')}${s.estado==='gratis'?' · Gratis':cvig(s)?` · pagado hasta ${esc(fdate(spc(s)))}`:''}</div>`).join('')}<div style="margin-top:6px">${O.length===1?'Pierde':'Pierden'} el acceso al inactivarla. Si ${O.length===1?'sigue':'siguen'} en uso, usa Reubicar primero.</div></div>`:''}
+ ${n?`<p class="mu us ulfa">${n===1?'Falta 1 paso':`Faltan ${n} pasos`} por marcar.</p>`:'<div class="uaf">✓ Todo listo. Ya puedes inactivar la cuenta.</div>'}
  ${we?`<button class="ugo" onclick="inrun()" ${n||!inpwok()?'disabled':''}>Inactivar cuenta</button>`:'<p class="mu">Tu rol solo permite ver.</p>'}`}
 function ingas(id){const a=D.cuentas.find(x=>x.id===id);if(!a)return;GT='lista';GFT='todos';GFL={};GQ='';TF.gastos={f:{cuenta:'\u0001'+JSON.stringify([cid(a)])},c:null,d:1};go('gastos')}
 function uina(){if(IN.done)return indone();const a=incta(),cam='<button type="button" class="g" onclick="inreset()">Cambiar</button>';
  if(!a)return `<div class="ugr"><div class="ucol"><section class="pn3 ust"><h4><span class="usn">1</span>Cuenta</h4><input id="inq" type="search" autocomplete="off" placeholder="ID, correo o plataforma" value="${esc(IN.q)}" oninput="IN.q=this.value;$('#inls').innerHTML=inlist()"><div id="inls" class="urs">${inlist()}</div></section></div><aside class="pn3 upv"><h4>Vista previa</h4><p class="mu">Elige una cuenta para ver cómo quedará.</p></aside></div>`;
- const p=inpg(a.id),st1=`<section class="pn3 ust"><h4><span class="usn">1</span>Cuenta</h4><div class="uit sel inr">${infila(a,p)}${cam}</div></section>`;
- if(p.G.length||p.S.length)return `<div class="ugr"><div class="ucol">${st1}<section class="pn3 ust"><h4>Pagos vigentes</h4><p class="mu us">La cuenta se puede inactivar cuando no tenga ninguno.</p>
-  ${p.G.length?`<h5 class="ulh5">Pagos de la cuenta</h5><div class="urs" style="margin-top:0">${p.G.map(g=>`<div class="uit"><b>${esc(gno(g.num))}</b><span class="uin"><b>${esc(money(g.monto))}</b><small>${esc(fdate(g.inicio))} a ${esc(fdate(gf2(g)))}</small></span></div>`).join('')}</div><button type="button" class="g" style="margin-top:8px" onclick="ingas('${a.id}')">Ver en Gastos</button>`:''}
-  ${p.S.length?`<h5 class="ulh5">Clientes que ya pagaron</h5><div class="urs" style="margin-top:0">${p.S.map(s=>`<div class="uit">${ctag(a,sidt(s))}<span class="uin"><b>${esc(CL(s).nombre||'Sin nombre')}</b><small>Pagado hasta ${esc(fdate(spc(s)))}</small></span>${pill(s.estado)}</div>`).join('')}</div><button type="button" class="g" style="margin-top:8px" onclick="gosus('${a.id}','ut')">Ver en Suscripciones</button>`:''}</section></div>
-  <aside class="pn3 upv"><h4>Vista previa</h4><div class="uot">No se puede inactivar ${esc(cid(a))}: tiene ${esc(inpt(p))}.</div><button class="ugo" disabled>Inactivar cuenta</button></aside></div>`;
- return `<div class="ugr"><div class="ucol">${st1}<section class="pn3 ust"><h4><span class="usn">2</span>Datos de acceso</h4>
-  <div class="udac"><div><span class="mu">Correo</span><b>${esc(a.email||'—')}</b>${incp(a.email)}</div><div><span class="mu">Contraseña actual</span><b>${esc(a.clave||'—')}</b>${incp(a.clave)}</div></div>
-  <label class="ulnp">Nueva contraseña<span class="ulnr"><input id="inpw" autocomplete="off" value="${esc(IN.pw)}" oninput="inpws(this.value)" placeholder="Escríbela o usa Sugerir">${pwbtn('#inpw',cid(a),pa(a))}<button type="button" class="g" onclick="const b=this;b.dataset.t=$('#inpw').value;rcp(b)" title="Copiar la nueva contraseña" aria-label="Copiar la nueva contraseña">${CPY}</button></span></label></section>
-  <section class="pn3 ust"><h4><span class="usn">3</span>Confirma en la plataforma</h4><div id="inl">${inchk(a)}</div></section></div>
+ const G=inpg(a.id),st1=`<section class="pn3 ust"><h4><span class="usn">1</span>Cuenta</h4><div class="uit sel inr">${infila(a,G,insus(a.id).length)}${cam}</div>${G.length?'':`<div class="udac" style="margin:10px 0 0"><div><span class="mu">Correo</span><b>${esc(a.email||'—')}</b>${incp(a.email)}</div><div><span class="mu">Contraseña actual</span><b>${esc(a.clave||'—')}</b>${incp(a.clave)}</div></div>`}</section>`;
+ if(G.length)return `<div class="ugr"><div class="ucol">${st1}<section class="pn3 ust"><h4>Pagos vigentes de la cuenta</h4><p class="mu us">Podrás inactivarla cuando termine lo que ya está pagado.</p>
+  <div class="urs" style="margin-top:0">${G.map(g=>`<div class="uit"><b>${esc(gno(g.num))}</b><span class="uin"><b>${esc(money(g.monto))}</b><small>Cubre del ${esc(fdate(g.inicio))} al ${esc(fdate(gf2(g)))}</small></span></div>`).join('')}</div><button type="button" class="g" style="margin-top:10px" onclick="ingas('${a.id}')">Ver en Gastos</button></section></div>
+  <aside class="pn3 upv"><h4>Vista previa</h4><div class="uot">No se puede inactivar ${esc(cid(a))}: tiene ${esc(inpt(G))}, hasta el ${esc(fdate(G.map(gf2).sort().pop()))}.</div><button class="ugo" disabled>Inactivar cuenta</button></aside></div>`;
+ return `<div class="ugr"><div class="ucol">${st1}<section class="pn3 ust"><h4><span class="usn">2</span>Pasos para inactivar<span id="ing">${inprg()}</span></h4><div class="incs">${inchk(a)}</div></section></div>
   <aside class="pn3 upv"><h4>Vista previa</h4><div id="inpv">${inprev(a)}</div></aside></div>`}
 let INB=0;
 async function inrun(){if(!canEdit()||INB)return;INB=1;try{const pw=IN.pw.trim(),id=IN.id;
@@ -4501,7 +4508,7 @@ async function inrun(){if(!canEdit()||INB)return;INB=1;try{const pw=IN.pw.trim()
  if(R.some(r=>r.error))return toast('No se pudieron revisar los pagos vigentes. Revisa la conexión e intenta de nuevo.');
  T.forEach(([t,c],i)=>D[t]=D[t].filter(x=>x[c]!==id).concat(R[i].data));
  const a=incta();if(!a||a.id!==id){view();return toast('Esa cuenta ya está Inactiva.')}
- const p=inpg(id);if(p.G.length||p.S.length){view();return toast(`No se puede inactivar ${cid(a)}: tiene ${inpt(p)}.`)}
+ const p=inpg(id);if(p.length){view();return toast(`No se puede inactivar ${cid(a)}: tiene ${inpt(p)}.`)}
  if(infal()||!inpwok()){view();return toast('Faltan pasos por confirmar.')}
  if(!await preg(`¿Inactivar la cuenta ${cid(a)}?`,`<b>${esc(a.email||'')}</b> queda Inactiva y su contraseña pasa a ser <b>${esc(pw)}</b>.`,'Sí, inactivar',false))return;
  const o={estado:'inactiva',clave:pw,clave_cambio:today()},{error}=await db.from('cuentas').update(o).eq('id',id);if(error)return toast('No se inactivó la cuenta: '+emsg(error));
@@ -4532,7 +4539,7 @@ const GUIA=[
  {ic:"cuentas",t:"Cuentas",d:"Las cuentas de cada plataforma y sus perfiles.",demo:"<span class=\"ptag\" style=\"background:#fde8e9;color:#7a0a10;border-color:#f6b8bc\"><b>Netflix</b></span> <span class=\"ptag\" style=\"background:#e7ecfb;color:#0a2273;border-color:#b5c3f1\"><b>Disney+</b></span>",p:[
   ["Crear una cuenta","+ Añadir cuenta abre Crear cuenta: escribe el ID, elige plataforma y plan, y revisa los perfiles que quedarán Disponibles. La fecha de renovación, el valor y la forma de pago se llenan después en la tabla."],
   ["Perfiles al crear","Sale una fila por cada perfil del plan. Puedes cambiar la letra, quitar o agregar perfiles. Llena Plan propio solo en los que se venden como Oro, Econo o Plan Z."],
-  ["Inactivar una cuenta","Es la única forma de dejarla Inactiva: el botón Inactivar cuenta, o elegir Inactiva en la columna Estado. No puede tener pagos vigentes, ni de la cuenta (Gastos) ni de sus clientes. Luego marcas tres pasos: cerrar sesión en todos los dispositivos, cambiar la contraseña (ya viene sugerida) y eliminar los medios de pago."],
+  ["Inactivar una cuenta","Es la única forma de dejarla Inactiva: el botón Inactivar cuenta, o elegir Inactiva en la columna Estado. La cuenta no puede tener pagos vigentes en Gastos. Luego marcas cuatro pasos: cerrar sesión en todos los dispositivos, cambiar la contraseña (ya viene sugerida), eliminar los medios de pago y eliminar las reglas del correo. Si todavía hay clientes en la cuenta, la app te avisa quiénes son."],
   ["Pestañas","Activas, Inactivas (sin suscripciones activas) y Correos (qué cuentas usan cada Gmail)."],
   ["Buscador","Está en la fila del título y busca solo en Cuentas, por ID, correo, plataforma, plan o cliente."],
   ["Colores de los perfiles","A activas y G gratis en verde, C por cancelar en rojo y D disponibles en azul. Haz clic en un número para ver esas suscripciones. Oro, Econo y Plan Z se cuentan aparte. T es el total."],
