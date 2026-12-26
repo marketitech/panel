@@ -1442,6 +1442,7 @@ let NTF='todas';
 // Novedades de cada versión publicada: al publicar un cambio, agrega arriba una entrada (fecha aaaa-mm-dd, título y cambios en español sencillo).
 // Cada entrada sale como notificación "Actualización" durante 30 días, hasta que la persona la archive.
 const VERSIONES=[   // d:1 = la novedad solo le sale al dueño
+ {f:'2026-12-26',t:'Mensaje de pago más corto y ordenado',c:['El mensaje de pago registrado ahora es un resumen: el periodo sale una sola vez, cada suscripción va en una línea con su valor y al final está el total.','Si las suscripciones tienen fechas distintas, se agrupan por periodo.','Si el comprobante también pagó una deuda, sale antes del total y queda sumada.','Al pegarlo en WhatsApp, el título, las plataformas y el total salen en negrita. Por eso ves asteriscos en el texto.','Puedes cambiar cada parte en Configuración → Ingresos, con vista previa.']},
  {f:'2026-12-26',t:'Cancelaciones: qué hacer cuando queda una deuda',c:['Al registrar una cancelación que genera una deuda, la ventana del mensaje trae una lista para marcar: 1. Poner etiqueta de deudor y 2. Enviar mensaje.','Copiar mensaje ya no cierra esa ventana, para que puedas marcar los pasos.','Si la cierras con algo sin marcar, un aviso te recuerda qué falta.']},
  {f:'2026-12-25',t:'Un solo mensaje de pago en los planes nuevos de varios perfiles',c:['Al crear un plan de 2 o más perfiles en Configuración → Planes, la casilla Mensaje por plan ya queda marcada. Antes había que marcarla a mano, y si se olvidaba salía un mensaje de pago por cada perfil.','También se marca sola si cambias un plan de 1 perfil a varios. Puedes desmarcarla cuando quieras.','Warner3 ya quedó corregido: su mensaje de pago sale en una sola línea con el valor total.']},
  {f:'2026-12-25',t:'Cancelaciones: libera el cupo de una vez',c:['Al registrar una cancelación, la ventana del mensaje ofrece Liberar cupo ahora. Los pasos son los de siempre (contraseña, avisar a los demás clientes y confirmar), sin salir de Cancelaciones.','Es opcional: con Liberar después, el cupo queda para la herramienta Liberar cupo.','Si el plan lleva varios perfiles en cuentas distintas, sigue con la otra cuenta al terminar. Con el último, la cancelación queda Cancelada.','Si al cliente le quedan días pagados, la ventana dice desde qué fecha se puede liberar.']},
@@ -2604,19 +2605,21 @@ async function nmulti(o){const v=NI.v,SS=v.subs.map(id=>D.suscripciones.find(x=>
  for(const c of CUS){const pi=(ins||[]).find(y=>y.suscripcion_id===c.x.s.id),ch={estado:'redimido',pago_id:pi&&pi.id,redimido_en:o.fecha};const{error:e4}=await db.from('cupones').update(ch).eq('id',c.r.u.id);if(e4)toast('Ingreso registrado, pero el cupón no quedó marcado como usado: '+emsg(e4));else{Object.assign(c.r.u,ch);nbg('cupones')}}
  nloc('pagos',ins,bad?[]:R.map(x=>[x.s.id,x.row.cubre_hasta]));NI=nini('pagos');
  // El mensaje para el cliente se arma antes de refrescar la pantalla: si algo del refresco falla, la ventana igual sale
- const MT=(()=>{try{return [imsg(R.map(x=>({s:x.s,monto:x.row.monto,de:x.row.cubre_desde,ha:x.row.cubre_hasta,dur:x.row.duracion})),CT),...DR.map(x=>ipdm(x.d,x.row.monto))].filter(Boolean).join('\n\n')}catch(e){console.error(e);return ''}})();
+ const MT=(()=>{try{return imsg(R.map(x=>({s:x.s,monto:x.row.monto,de:x.row.cubre_desde,ha:x.row.cubre_hasta,dur:x.row.duracion})),CT,DR.map(x=>({t:ipdm(x.d,x.row.monto),monto:x.row.monto})))}catch(e){console.error(e);return ''}})();
  try{view()}catch(e){console.error(e)}nbg('pagos','suscripciones',...(DR.length?['deudas']:[]));const dmt=DR.length?` ${DR.length===1?'Deuda '+(gno(DR[0].d.num,'D')||''):DR.length+' deudas'}: ${DR.every(x=>x.d.estado==='pagada')?'pagada'+(DR.length>1?'s':''):'abono registrado'}.`:'';toast(bad?`Ingresos registrados, pero no se pudo mover el próximo cobro de ${bad} suscripción(es).`:(NT>1?`✓ Comprobante ${cpno(cn)}: ${NT} ingresos registrados.${dmt}`:R.length?`✓ Ingreso registrado. Próximo cobro de ${sidt(R[0].s)}: ${fdate(R[0].row.cubre_hasta)}.`:`✓ Ingreso registrado.${dmt}`));try{nfoc()}catch(e){console.error(e)}
  imsgw(MT,(ins||[]).map(x=>x.id),CT?'Cópialo y envíaselo por WhatsApp para contarle los días agregados sin costo.':'',CT?null:R.map(x=>({s:x.s})),o.cliente_id)}
-// Mensaje para confirmarle al cliente que su pago quedó registrado (una línea por suscripción), listo para copiar
+// Mensaje para confirmarle al cliente que su pago quedó registrado (agrupado por periodo, una línea por suscripción), listo para copiar
 const fdl=d=>{if(!d)return '';const[y,m,dd]=String(d).slice(0,10).split('-');return `${+dd} de ${MESL[m-1]}`},
- mpl=n=>'$'+String(Math.round(Number(n)||0)).replace(/\B(?=(\d{3})+(?!\d))/g,'.'),
- cmsgl=(s,monto,de,ha)=>mtpl(AJ('msg_pago'),mvars(s,{monto,de,ha}));
+ mpl=n=>'$'+String(Math.round(Number(n)||0)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 // Mensajes para el cliente: se editan en Configuración → Ingresos (tabla ajustes). Cada {variable} se cambia por el dato del ingreso
 const MSGD={msg_portal:`Queremos hacerte las cosas más fáciles. Por eso creamos el *Portal de clientes*, donde encuentras todo a cualquier hora, sin esperar respuesta:\n\n🔑 Tus datos de acceso, siempre a la mano.\n📋 Los planes y tarifas que tienes con nosotros.\n🔄 Pedir una cuenta nueva si la tuya deja de funcionar.\n\nIngresa en app.marketitech.com. Para entrar necesitas:\n\nUsuario: {usuario}\nContraseña: {clave}\n\nCualquier duda, aquí estamos.`,
  msg_canc:'Confirmo la cancelación de tu suscripción a {plataforma} ({perfil} {plan}) a partir de {fecha}. Radicado {radicado}',
  msg_susp:'Se ha registrado la suspensión de tu suscripción a {plataforma}.',
  msg_fact:'Se ha emitido la factura {factura} a nombre de {nombre} por los días en los cuales el servicio estuvo habilitado sin pagar. En total son {valor} correspondientes a {dias} de {plataforma} ({perfil})',
- msg_pago:'✅ Pago de {plataforma} (Perfil {perfil} - Plan {plan}) registrado exitosamente por el periodo del {desde} al {hasta} por {valor}',
+ msg_pago_enc:'✅ *Pago registrado*',
+ msg_pago_periodo:'🗓️ Del {desde} al {hasta}',
+ msg_pago_linea:'• *{plataforma}* ({perfil} - {plan}): {valor}',
+ msg_pago_total:'*Total: {valor}*',
  msg_cortesia:'✅ Se agregaron {dias} sin costo a tu {plataforma} (Perfil {perfil} - Plan {plan}). Tu servicio queda activo del {desde} al {hasta}.',
  msg_cortesia_varias:'✅ Se agregaron días sin costo a tus suscripciones:',
  msg_cortesia_linea:'• {plataforma} (Perfil {perfil} - Plan {plan}): {dias}, activo hasta el {hasta}'};
@@ -2634,27 +2637,34 @@ const itarL=L=>{const T=[],sn=new Set();(L||[]).forEach(x=>{const s=x&&x.s;if(!s
 const jy=a=>a.length>1?a.slice(0,-1).join(', ')+' y '+a[a.length-1]:a[0]||'',
  ppl=s=>{const p=s&&D.planes.find(y=>y.id===s.plan_id);return p&&p.por_plan?p:null};
 function igrp(L,kf){const G=[],K={};L.forEach(x=>{const p=ppl(x.s),k=p?[p.id,x.s.cliente_id||'',kf(x)].join('|'):null;if(k&&K[k]){K[k].L.push(x);return}const g={L:[x]};if(k)K[k]=g;G.push(g)});return G}
-function imsgL(G){const L=G.L,x=L[0];if(L.length===1)return cmsgl(x.s,x.monto,x.de,x.ha);
- const v=mvars(x.s,{monto:L.reduce((a,y)=>a+(Number(y.monto)||0),0),de:x.de,ha:x.ha});v.perfil=jy(L.map(y=>sidt(y.s)));
- return mtpl(String(AJ('msg_pago')).replace(/Perfil \{perfil\}/g,'Perfiles {perfil}'),v)}
+function imsgL(G){const L=G.L,x=L[0],v=mvars(x.s,{monto:L.reduce((a,y)=>a+(Number(y.monto)||0),0),de:x.de,ha:x.ha});v.perfil=jy(L.map(y=>sidt(y.s)));return {v,n:L.length,de:x.de||'',ha:x.ha||'',monto:L.reduce((a,y)=>a+(Number(y.monto)||0),0)}}
+// Arma el mensaje de pago: encabezado, un bloque por periodo (del más próximo al más lejano) con sus suscripciones, las deudas pagadas (X = [{t, monto}]) y el total si hay más de un pago
+function pgtx(I,X,g){X=X||[];const P=[],K={};I.forEach(x=>{const k=x.de+'|'+x.ha;if(!K[k])P.push(K[k]={de:x.de,ha:x.ha,I:[]});K[k].I.push(x)});P.sort((a,b)=>a.de.localeCompare(b.de)||a.ha.localeCompare(b.ha));
+ const B=P.map(p=>({h:p.de&&p.ha?mtpl(g('msg_pago_periodo'),p.I[0].v):'',l:p.I.map(x=>mtpl(x.n>1?String(g('msg_pago_linea')).replace(/Perfil \{perfil\}/g,'Perfiles {perfil}'):g('msg_pago_linea'),x.v)).join('\n')})),e=mtpl(g('msg_pago_enc'),I[0].v),
+  C=B.length===1&&B[0].h?[e+'\n'+B[0].h,B[0].l]:[e,...B.map(b=>(b.h?b.h+'\n':'')+b.l)];
+ return [...C,...X.map(x=>x.t),I.length+X.length>1?mtpl(g('msg_pago_total'),{...I[0].v,valor:mpl([...I,...X].reduce((a,x)=>a+(Number(x.monto)||0),0))}):''].filter(Boolean).join('\n\n')}
 function itar(L){const T0=itarL(L);if(!T0.length)return '';
  const T=igrp(T0.map(x=>({...x,s:x.s})),x=>x.v.id).map(g=>g.L.length===1?g.L[0]:{...g.L[0],pf:jy(g.L.map(y=>y.pf)),n:g.L.length,t:mpl(g.L.reduce((a,y)=>a+(Number(y.v.precio)||0),0))});
  const P=[...new Set(T.map(x=>x.pl))],pls=P.length>1?P.slice(0,-1).join(', ')+' y '+P[P.length-1]:P[0];
  const h=P.length>1?`Las tarifas de ${pls} han cambiado, las plataformas modificaron los precios para Colombia.`:`La tarifa de ${pls} ha cambiado, la plataforma modificó los precios para Colombia.`;
  const b=T.length===1?`Desde tu próxima fecha de facturación, seguirás pagando ${T[0].t}.`:'Desde tu próxima fecha de facturación, seguirás pagando:\n'+T.map(x=>{const w=x.n>1?'Perfiles':'Perfil';return `• ${P.length>1?`${x.pl} (${w} ${x.pf})`:`${w} ${x.pf}`}: ${x.t}`}).join('\n');
  return `\n\n${h}\n\n${b}\n\nEstamos pendientes a cualquier inquietud que tengas 😊`}
-// Mensaje para el cliente de uno o varios ingresos del mismo comprobante: L = [{s, monto, de, ha, dur}]
-function imsg(L,cort){L=L.filter(x=>x&&x.s&&x.s.id);if(!L.length)return '';if(!cort)return igrp(L,x=>(x.de||'')+'|'+(x.ha||'')).map(imsgL).join('\n\n')+itar(L);
+// Mensaje para el cliente de uno o varios ingresos del mismo comprobante: L = [{s, monto, de, ha, dur}], X = deudas pagadas [{t, monto}]
+function imsg(L,cort,X){X=(X||[]).filter(x=>x&&x.t);L=L.filter(x=>x&&x.s&&x.s.id);const xt=X.map(x=>x.t).join('\n\n');if(!L.length)return xt;if(!cort)return pgtx(igrp(L,x=>(x.de||'')+'|'+(x.ha||'')).map(imsgL),X,AJ)+itar(L);
+ return imsgc(L)+(xt?'\n\n'+xt:'')}
+function imsgc(L){
  if(L.length===1)return mtpl(AJ('msg_cortesia'),mvars(L[0].s,L[0]));
  return mtpl(AJ('msg_cortesia_varias'),mvars(L[0].s,L[0]))+'\n'+L.map(x=>mtpl(AJ('msg_cortesia_linea'),mvars(x.s,x))).join('\n')}
 // Configuración → Ingresos: editar los mensajes para el cliente, con vista previa
-const MSGF=[['msg_pago','Pago registrado','Una línea por cada suscripción pagada (si el comprobante pagó varias, se repite una vez por cada una). En los planes con Mensaje por plan (Configuración → Planes, como Cisne), los perfiles del mismo cliente, plan y periodo van en una sola línea con el valor total, y «Perfil» cambia solo a «Perfiles».'],['msg_cortesia','Cortesía · una suscripción','Cuando la Cuenta de destino es Cortesía (días sin costo).'],['msg_cortesia_varias','Cortesía · varias suscripciones: encabezado','Primera línea del mensaje cuando la cortesía es para varias suscripciones.'],['msg_cortesia_linea','Cortesía · varias suscripciones: una línea por cada una','Se repite debajo del encabezado, una vez por cada suscripción.']];
+const MSGF=[['msg_pago_enc','Pago registrado: encabezado','Primera línea del mensaje de pago.'],['msg_pago_periodo','Pago registrado: periodo','Sale una sola vez si todas las suscripciones pagadas tienen las mismas fechas. Si no, sale una vez por cada periodo, con sus suscripciones debajo.'],['msg_pago_linea','Pago registrado: una línea por cada suscripción','En los planes con Mensaje por plan (Configuración → Planes, como Cisne), los perfiles del mismo cliente, plan y periodo van en una sola línea con el valor total.'],['msg_pago_total','Pago registrado: total','Última línea. Solo sale si el comprobante pagó más de una cosa, e incluye las deudas pagadas.'],['msg_cortesia','Cortesía · una suscripción','Cuando la Cuenta de destino es Cortesía (días sin costo).'],['msg_cortesia_varias','Cortesía · varias suscripciones: encabezado','Primera línea del mensaje cuando la cortesía es para varias suscripciones.'],['msg_cortesia_linea','Cortesía · varias suscripciones: una línea por cada una','Se repite debajo del encabezado, una vez por cada suscripción.']];
 let MSGE={};
-const msgv=k=>MSGE[k]!=null?MSGE[k]:AJ(k),MEJ=Object.fromEntries(MVAR.map(x=>[x[0],x[2]])),MEJ2={...MEJ,plataforma:'Netflix',perfil:'N123A',plan:'Azul',hasta:'2 de enero',dias:'15 días'},MEJ3={...MEJ,plataforma:'Prime Video',perfil:'P097E y P097B',plan:'Cisne',desde:'1 de diciembre',hasta:'1 de enero',valor:'$15.900'};
-function msgprev(){const v=k=>mtpl(msgv(k),MEJ);return `<div class="msgpv"><h5>Pago registrado</h5><div class="msgb">${esc(v('msg_pago'))}</div><h5>Pago registrado · plan con Mensaje por plan</h5><div class="msgb">${esc(mtpl(String(msgv('msg_pago')).replace(/Perfil \{perfil\}/g,'Perfiles {perfil}'),MEJ3))}</div><h5>Cortesía · una suscripción</h5><div class="msgb">${esc(v('msg_cortesia'))}</div><h5>Cortesía · varias suscripciones</h5><div class="msgb">${esc(mtpl(msgv('msg_cortesia_varias'),MEJ)+'\n'+mtpl(msgv('msg_cortesia_linea'),MEJ2)+'\n'+mtpl(msgv('msg_cortesia_linea'),MEJ))}</div></div>`}
+const msgv=k=>MSGE[k]!=null?MSGE[k]:AJ(k),MEJ=Object.fromEntries(MVAR.map(x=>[x[0],x[2]])),MEJ2={...MEJ,plataforma:'Netflix',perfil:'N123A',plan:'Azul',hasta:'2 de enero',dias:'15 días'};
+const MEJP=(plataforma,perfil,plan,monto,n,de,ha)=>({v:{...MEJ,plataforma,perfil,plan,valor:mpl(monto),desde:fdl(de),hasta:fdl(ha)},n,monto,de,ha});
+function msgprev(){const v=k=>mtpl(msgv(k),MEJ),D1=['2026-12-20','2027-01-20'],D2=['2026-12-28','2027-01-28'],d=MEJP('Disney+','D524D','Fantasía3',14900,1,...D1),n=MEJP('Netflix','N138B','Azul3',15900,1,...D1),c=D=>MEJP('Prime Video','P097E y P097B','Cisne',15900,2,...D),b=(t,I)=>`<h5>${t}</h5><div class="msgb">${esc(pgtx(I,[],msgv))}</div>`;
+ return `<div class="msgpv">${b('Pago registrado · una suscripción',[n])}${b('Pago registrado · varias con las mismas fechas',[d,n,c(D1)])}${b('Pago registrado · varias con fechas distintas',[d,n,c(D2)])}<h5>Cortesía · una suscripción</h5><div class="msgb">${esc(v('msg_cortesia'))}</div><h5>Cortesía · varias suscripciones</h5><div class="msgb">${esc(mtpl(msgv('msg_cortesia_varias'),MEJ)+'\n'+mtpl(msgv('msg_cortesia_linea'),MEJ2)+'\n'+mtpl(msgv('msg_cortesia_linea'),MEJ))}</div></div>`}
 function msgpan(){const we=canEdit(),ch=MSGF.some(([k])=>MSGE[k]!=null&&MSGE[k]!==AJ(k));
  return `<div class="pn3 msgp" style="margin-bottom:28px"><h4>Mensajes para el cliente</h4><p class="mu" style="margin:0 0 12px">Son los mensajes que se copian al registrar un ingreso y con el botón Copiar de la columna Mensaje. Escribe el texto como quieras; las palabras entre llaves se cambian solas por los datos del ingreso. Haz clic en una para añadirla donde está el cursor.</p>
- <div class="msgg"><div>${MSGF.map(([k,t,d])=>`<label class="msgf"><b>${t}</b><small class="mu">${d}</small><textarea data-k="${k}" rows="${k==='msg_cortesia_varias'?1:3}" ${we?'':'readonly'} oninput="MSGE['${k}']=this.value;msgrf()" onfocus="MSGF0=this">${esc(msgv(k))}</textarea></label>`).join('')}
+ <div class="msgg"><div>${MSGF.map(([k,t,d])=>`<label class="msgf"><b>${t}</b><small class="mu">${d}</small><textarea data-k="${k}" rows="${/^msg_pago|_varias$/.test(k)?1:3}" ${we?'':'readonly'} oninput="MSGE['${k}']=this.value;msgrf()" onfocus="MSGF0=this">${esc(msgv(k))}</textarea></label>`).join('')}
  <div class="msgv">${MVAR.map(([k,l])=>`<button type="button" class="g" onmousedown="event.preventDefault()" onclick="msgins('{${k}}')" title="${esc(l)}">{${k}}</button>`).join('')}</div>
  ${we?`<div class="row" style="justify-content:flex-start;gap:8px;margin-top:12px"><button type="button" id="msgsv" onclick="msgsave()" ${ch?'':'disabled'}>Guardar mensajes</button><button type="button" class="g" onclick="msgrst()">Volver a los mensajes originales</button></div>`:''}</div>
  <div><b>Vista previa</b> <small class="mu">con datos de ejemplo</small><div id="msgpv">${msgprev()}</div></div></div></div>`}
@@ -2698,9 +2708,9 @@ async function msgsave(){if(!canEdit())return;const R=MSGF.filter(([k])=>MSGE[k]
  for(const r of R){const ex=(D.ajustes||[]).find(x=>x.clave===r.clave);const{data,error}=ex?await db.from('ajustes').update({valor:r.valor}).eq('id',ex.id).select().single():await db.from('ajustes').insert(r).select().single();if(error)return toast('No se pudo guardar: '+emsg(error));
   D.ajustes=[...(D.ajustes||[]).filter(x=>x.clave!==r.clave),data]}
  MSGE={};view();toast('✓ Mensajes guardados')}
-async function msgrst(){if(!await preg('¿Volver a los mensajes originales?','Los cuatro mensajes vuelven al texto que traía la app. Puedes cambiarlos otra vez cuando quieras.','Sí, volver',false))return;MSGE=Object.fromEntries(MSGF.map(([k])=>[k,MSGD[k]]));view();msgrf()}
+async function msgrst(){if(!await preg('¿Volver a los mensajes originales?','Todos los mensajes vuelven al texto que traía la app. Puedes cambiarlos otra vez cuando quieras.','Sí, volver',false))return;MSGE=Object.fromEntries(MSGF.map(([k])=>[k,MSGD[k]]));view();msgrf()}
 // Mensaje de un ingreso guardado (si su comprobante pagó varias suscripciones, trae todas)
-const pmsgP=p=>{const L=cpG(p);return [imsg(L.map(x=>({s:SU(x),monto:x.monto,de:x.cubre_desde,ha:x.cubre_hasta,dur:x.duracion})),iesc(p.cuenta_recaudo_id)),...L.filter(x=>x.deuda_id).map(x=>{const d=byId(D.deudas||[],x.deuda_id);return d?ipdm(d,x.monto):''})].filter(Boolean).join('\n\n')};
+const pmsgP=p=>{const L=cpG(p);return imsg(L.map(x=>({s:SU(x),monto:x.monto,de:x.cubre_desde,ha:x.cubre_hasta,dur:x.duracion})),iesc(p.cuenta_recaudo_id),L.filter(x=>x.deuda_id).map(x=>{const d=byId(D.deudas||[],x.deuda_id);return d?{t:ipdm(d,x.monto),monto:x.monto}:null}))};
 // Mensaje para el cliente cuando el comprobante pagó una deuda: saldada o abono con el saldo que queda (ya: el abono ya está sumado en la deuda)
 const ipdm=(d,v)=>{const q=ndpl(d),n=gno(d.num,'D'),r=ndsal(d);const f=`${n?'la factura '+n:'la deuda'}${q.pf?' de '+q.pf:''}${q.sid?' (Perfil '+q.sid+')':''}`;return r<=0?`✅ Pago de ${f} registrado por ${mpl(v)}. Tu deuda quedó saldada.`:`✅ Abono de ${mpl(v)} a ${f} registrado. Saldo pendiente: ${mpl(r)}.`};
 // Medio de pago de una cuenta: ventana con banco, tipo y titular, y luego los datos de la tarjeta listos para copiar
@@ -4809,7 +4819,7 @@ const GUIA=[
   ["Deudas","Si el cliente debe algo, sale la tabla Deudas pendientes. Marca la que paga; si es una parte, queda como abono."],
   ["Cupón","Escríbelo en la fila de la suscripción. La app revisa que sirva y calcula el descuento."],
   ["Cortesía","Elígela en Cuenta de destino para regalar días: el valor queda en $ 0."],
-  ["Mensaje para el cliente","Sale al guardar. También lo copias después con el botón Copiar al final de cada fila."],
+  ["Mensaje para el cliente","Sale al guardar: un resumen con el periodo, una línea por suscripción y el total. Si las fechas son distintas, se agrupan por periodo. También lo copias después con el botón Copiar al final de cada fila."],
   ["Tarifa no vigente","Si el cliente paga un precio viejo, el mensaje le avisa del cambio y puedes pasarlo a la tarifa vigente con un botón."],
   ["Por cancelar no recibe pagos","Si el cliente decide seguir, marca su cancelación como Recuperada y luego registra el pago."],
   ["Corregir","El lápiz abre el ingreso en el formulario, con el antes y el después. Para cambiar el cupón hay que eliminar el ingreso y registrarlo otra vez."],
@@ -4868,7 +4878,7 @@ const GUIA=[
   ["Cambiar un precio","Crea la versión nueva y desmarca Vigente en la anterior: se abre Avisa del cambio de precio con un mensaje por cliente."],
   ["Mensaje por plan","Márcalo en los planes que el cliente paga completos, como Cisne: el mensaje de pago une sus perfiles en una línea. En los planes nuevos de 2 o más perfiles ya viene marcado."],
   ["Suscripciones","Cómo se arma la regla de Outlook, la nota al final de los datos de acceso y qué datos pide Nueva suscripción."],
-  ["Cobros, Ingresos y Deudas","Los mensajes para el cliente. Lo que va entre llaves, como {nombre}, se cambia solo. Siempre ves la vista previa."],
+  ["Cobros, Ingresos y Deudas","Los mensajes para el cliente. Lo que va entre llaves, como {nombre}, se cambia solo. Siempre ves la vista previa. El mensaje de pago agrupa las suscripciones por periodo y suma el total; lo que va entre asteriscos sale en negrita en WhatsApp."],
   ["Cancelaciones","Los motivos (añade, corrige, ordena o quita) y el mensaje de cancelación. Los registros guardados no cambian."],
   ["Portal","El mensaje de bienvenida y los planes con Ocultar datos o Cuenta propia."],
   ["Gastos","Los medios de pago."],
