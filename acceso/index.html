@@ -1445,6 +1445,7 @@ let NTF='todas';
 // Novedades de cada versión publicada: al publicar un cambio, agrega arriba una entrada (fecha aaaa-mm-dd, título y cambios en español sencillo).
 // Cada entrada sale como notificación "Actualización" durante 30 días, hasta que la persona la archive.
 const VERSIONES=[   // d:1 = la novedad solo le sale al dueño
+ {f:'2026-12-26',t:'Totales corregidos: los pagos del Excel se cuentan una sola vez',c:['Los pagos traídos del Excel que cubrieron varias suscripciones tenían el valor total repetido en cada una, y por eso los ingresos de meses anteriores salían inflados. Ahora cada pago se cuenta una sola vez.','Cambia en Panel → Ganancia del mes, en el total de Ingresos, en Ha pagado en total (ficha del usuario), en los informes de Usuarios y en Rendimiento.','Por plataforma, el pago se reparte según el precio de cada suscripción. Si falta alguno, en partes iguales.','No se borró ni se cambió ningún ingreso. En la tabla, Valor sigue mostrando lo que venía en el Excel; pasa el mouse por encima para ver cuántas suscripciones cubrió.']},
  {f:'2026-12-26',t:'Historial de pagos para el cliente',c:['Cuando un cliente pregunte por sus pagos anteriores, haz clic en su nombre en Usuarios, abre Pagos y pulsa Enviar historial al cliente.','Eliges los últimos 3, 6, 12 o todos los pagos, ves la vista previa y copias la imagen para WhatsApp. También puedes descargarla o copiarla como texto.','Muestra qué día pagó, cuánto, qué suscripciones cubrió y de qué fecha a qué fecha. No incluye ajustes, notas ni cuenta de destino.','En los pagos traídos del Excel que cubrieron varias suscripciones sale solo el total, porque no quedó guardado cuánto fue de cada una.','El portal de clientes tiene una pestaña nueva, Historial de pagos, donde cada cliente ve lo mismo sin escribirte.']},
  {f:'2026-12-26',t:'Ofertas automáticas tras una cancelación',c:['Al crear una oferta puedes elegir Automático tras cancelar: marcas qué plataforma canceló el cliente, el motivo y a los cuántos días se crea su cupón.','Los cupones quedan en una pestaña nueva, Ofertas → Por compartir. Copias la imagen y el texto, los envías y pulsas ✓ Compartido. También sale un aviso en Notificaciones.','Si el cliente no lo usa, el mismo cupón vuelve a salir como Recordatorio en la fecha que elijas.','En Próximos ves a quiénes les va a llegar y puedes elegir No enviar.','No reciben cupón los clientes que solo reubicaste de cuenta ni los que se recuperaron.']},
  {f:'2026-12-26',t:'Usuarios: fecha de registro automática',c:['Al registrar un usuario nuevo, la Fecha de registro ya viene con el día de hoy. Antes había que escribirla.','Si lo estás registrando después, puedes cambiarla. Si la dejas vacía, se guarda la de hoy.','También funciona al crear un usuario desde Ingresos. Los usuarios que ya estaban no cambian.']},
@@ -2381,6 +2382,18 @@ const IDD=p=>p.deuda_id&&byId(D.deudas||[],p.deuda_id)||{},IDN=p=>gno(IDD(p).num
 let CPM=null,CPR=null,CPL=-1;
 const cpg=c=>{if(CPR!==D.pagos||CPL!==D.pagos.length){CPM=new Map();for(const p of D.pagos){if(p.comprobante==null)continue;const k=String(p.comprobante);if(!CPM.has(k))CPM.set(k,[]);CPM.get(k).push(p)}CPM.forEach(L=>L.sort((a,b)=>(a.num||0)-(b.num||0)));CPR=D.pagos;CPL=D.pagos.length}return c==null?null:CPM.get(String(c))||[]},
  cpG=p=>p.comprobante==null?[p]:cpg(p.comprobante),cpT=p=>cpG(p).reduce((a,x)=>a+(Number(x.monto)||0),0),cpno=c=>gno(c,'CP');
+// Ingresos importados del Excel (antes del 15/12/26): si un pago cubrió varias suscripciones, cada fila guarda el valor TOTAL del pago.
+// pgn(p) = en cuántas filas se repite ese pago (1 = no se repite). pgv(p) = la parte que le toca a la fila para sumar totales sin repetir:
+// según el precio de cada suscripción o, si falta alguno, en partes iguales. No cambia nada guardado: Valor sigue mostrando lo importado.
+// Si las filas juntas suman justo los precios de sus suscripciones, son pagos separados de igual valor y no se tocan.
+let PGM=null;
+function pgx(p){if(!PGM){const G=new Map;PGM=new Map;setTimeout(()=>PGM=null,0);
+  for(const x of D.pagos||[]){const m=Number(x.monto)||0;if(!(m>0)||x.deuda_id||!(String(x.created_at||'9')<'2026-12-15'))continue;const k=[x.cliente_id,x.fecha,x.cuenta_recaudo_id,m].join('|');G.has(k)?G.get(k).push(x):G.set(k,[x])}
+  const SM=new Map((D.suscripciones||[]).map(y=>[y.id,Number(y.monto)||0]));
+  G.forEach(L=>{if(L.length<2)return;const m=Number(L[0].monto),W=L.map(x=>SM.get(x.suscripcion_id)||0),t=W.reduce((a,b)=>a+b,0),ok=W.every(w=>w>0);if(ok&&Math.abs(m*L.length-t)<=1000)return;
+   L.forEach((x,i)=>PGM.set(x.id,{n:L.length,v:ok?m*W[i]/t:m/L.length}))})}
+ return PGM.get(p.id)}
+const pgn=p=>(pgx(p)||{n:1}).n,pgv=p=>{const x=pgx(p);return x?x.v:Number(p.monto)||0};
 // Ventana con el detalle de un comprobante: qué suscripciones pagó, su periodo y el total
 function cpdlg(c){const L=cpg(c);if(!L||!L.length)return;let g=$('#cpdlg');if(!g){g=document.createElement('dialog');g.id='cpdlg';g.className='cdlg';document.body.appendChild(g)}
  const p0=L[0],rc=RC(p0),tot=L.reduce((a,x)=>a+(Number(x.monto)||0),0),we=canEdit(),cl=new Set(L.map(x=>x.cliente_id)).size>1;
@@ -2412,7 +2425,7 @@ const IC2=[
  {k:'desde',h:'Cubre desde',ht:'Desde qué fecha cubre este ingreso',w:90,t:p=>p.cubre_desde?fdate(p.cubre_desde):'',n:p=>p.cubre_desde||null,r:p=>p.cubre_desde?fdate(p.cubre_desde):'—',e:p=>['pagos',p.id,'cubre_desde']},
  {k:'hasta',h:'Cubre hasta',ht:'Hasta qué fecha cubre este ingreso (pasa a ser el próximo cobro de la suscripción)',w:90,t:p=>p.cubre_hasta?fdate(p.cubre_hasta):'',n:p=>p.cubre_hasta||null,r:p=>p.cubre_hasta?fdate(p.cubre_hasta):'—',e:p=>['pagos',p.id,'cubre_hasta']},
  {k:'dur',h:'Duración',ht:'Para cuántos días es el pago (por defecto 30)',w:72,cls:'r',t:p=>p.duracion==null?'':String(p.duracion),n:p=>p.duracion==null?null:Number(p.duracion),r:p=>p.duracion==null?'—':p.duracion+' días',e:p=>['pagos',p.id,'duracion']},
- {k:'monto',h:'Valor',ht:'Lo que le toca a esta suscripción (si el comprobante pagó varias, mira Total comprobante)',w:105,cls:'r',t:p=>p.monto==null?'':money(p.monto),n:p=>p.monto==null?null:Number(p.monto),r:p=>p.monto==null?'—':`<b>${money(p.monto)}</b>`,e:p=>['pagos',p.id,'monto']},
+ {k:'monto',h:'Valor',ht:'Lo que le toca a esta suscripción (si el comprobante pagó varias, mira Total comprobante)',w:105,cls:'r',t:p=>p.monto==null?'':money(p.monto),n:p=>p.monto==null?null:Number(p.monto),r:p=>p.monto==null?'—':pgn(p)>1?`<b title="Valor total de un pago importado del Excel que cubrió ${pgn(p)} suscripciones. En los totales se cuenta una sola vez.">${money(p.monto)}</b>`:`<b>${money(p.monto)}</b>`,e:p=>['pagos',p.id,'monto']},
  {k:'total',h:'Total comprobante',ht:'Lo que llegó en el comprobante: la suma de todas sus suscripciones (sirve para cuadrar con el extracto del banco)',w:110,cls:'r',t:p=>money(cpT(p)),n:p=>cpT(p),r:p=>cpG(p).length>1?`<b>${money(cpT(p))}</b>`:`<span class="mu">${money(cpT(p))}</span>`},
  {k:'ajuste',h:'Ajuste',ht:'Diferencia con el precio de la suscripción: positivo si pagó de más, negativo si pagó de menos',w:90,cls:'r',t:p=>Number(p.ajuste)?money(p.ajuste):'',n:p=>Number(p.ajuste)||0,r:p=>Number(p.ajuste)?`<span class="${p.ajuste<0?'neg':'pos'}">${money(p.ajuste)}</span>`:'',e:p=>['pagos',p.id,'ajuste']},
  {k:'cupon',h:'Cupón',ht:'Cupón de oferta redimido en este ingreso y el descuento que dio',w:140,t:p=>{const u=OCU(p);return u?u.codigo:''},r:p=>{const u=OCU(p);return u?`<span class="ocp" title="${esc((OFP(p)||{}).nombre||'')}">${esc(u.codigo)}</span>${Number(p.descuento)?` <small class="mu">−${money(p.descuento)}</small>`:''}`:''}},
@@ -2768,7 +2781,7 @@ function ifcli(){const b=$('#ibody');if(!b)return;[...b.children].forEach(t=>{if
 function ilr(L,we){return L.map(p=>`<tr class="${cpG(p).length>1?'cg':''}${NI.k==='pagos'&&NI.id===p.id?' ied':''}">${IC2.map(c=>{const e=we&&c.e?c.e(p):null;return `<td class="${c.cls||''}${c.g?' '+GRP[c.g][1]:''}" ${e?`data-e="${e.join('|')}"`:''}>${c.r(p)}</td>`}).join('')}
  <td class="a">${we?`<button class="g pen" onclick="edit('${p.id}','pagos')" title="Editar" aria-label="Editar">${PEN}</button><button class="g d ged" onclick="del('${p.id}','pagos')" title="Eliminar" aria-label="Eliminar">${TRS}</button>`:''}</td></tr>`).join('')
  ||`<tr><td colspan="${IC2.length+1}" class="mu">${D.pagos.length?'Ningún ingreso coincide con la búsqueda o los filtros.':'Aún no hay ingresos.'+(we?' Usa "Añadir ingreso" para registrar el primero.':'')}</td></tr>`}
-const icnt=L=>`${L.length<D.pagos.length?`${L.length} de `:''}${D.pagos.length} ${D.pagos.length===1?'ingreso':'ingresos'} · ${money(sum(L,p=>p.monto))}`;
+const icnt=L=>`${L.length<D.pagos.length?`${L.length} de `:''}${D.pagos.length} ${D.pagos.length===1?'ingreso':'ingresos'} · ${money(sum(L,pgv))}`;
 function ires(){const L=ilist(),b=$('#ibody'),c=$('#ict');if(b)b.innerHTML=irows(L);if(c)c.textContent=icnt(L);prog()}
 // Ingresos de ejemplo (nota "Prueba (borrar)"): aviso para borrarlos cuando se registren los ingresos reales
 const IEJ='Prueba (borrar)',iej=()=>D.pagos.filter(p=>p.nota===IEJ);
@@ -3119,14 +3132,14 @@ function fichav(){const c=byId(D.clientes,FID);if(!c)return;const we=canEdit(),b
   sal=udeut(c.id),mo=Math.max(0,...A.map(dias)),cp=(v,l)=>v?`<button type="button" class="fcp" onclick="ccopy('${esc(String(v).replace(/['\\\\]/g,''))}','${l} copiado')" title="Copiar"><small>${l}</small>${esc(v)}</button>`:'',
   tb=(H,R,v)=>R.length?`<div class="ftw"><table class="ftt"><thead><tr>${H.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:`<p class="mu fvac">${v}</p>`,
   T={sus:['Suscripciones',S.length,()=>tb(['ID','Plataforma','Plan','Estado','Próximo pago','Valor'],S.map(s=>[s.cuenta_id?ctag(CA(s),sidt(s)):'—',esc(pn(pa(CA(s)))),esc(planof(s)||'—'),pill(s.estado),spc(s)?`${fdate(spc(s))}${dias(s)>0?` <b class="bad">${tdias(dias(s))} en mora</b>`:''}`:'—',money(s.monto)]),'Todavía no tiene suscripciones.')],
-   pag:['Pagos',P.length,()=>(P.length?`<div class="hpb"><button type="button" class="g" onclick="hpdlg('${c.id}')">Enviar historial al cliente</button></div>`:'')+tb(['Fecha','Comprobante','Pagó','Cubre','Valor'],P.slice(0,60).map(p=>[fdate(p.fecha),p.comprobante!=null?esc(cpno(p.comprobante)):'—',p.deuda_id?'Deuda '+esc(IDN(p)):esc(sidt(SU(p))||'—'),p.cubre_desde?`${fdate(p.cubre_desde)} a ${fdate(p.cubre_hasta)}`:'—',`<b>${money(p.monto)}</b>`]),'Todavía no tiene pagos.')+(P.length>60?`<p class="mu fvac">Se muestran los últimos 60 de ${P.length}. Los demás están en Ingresos.</p>`:'')],
+   pag:['Pagos',P.length,()=>(P.length?`<div class="hpb"><button type="button" class="g" onclick="hpdlg('${c.id}')">Enviar historial al cliente</button></div>`:'')+tb(['Fecha','Comprobante','Pagó','Cubre','Valor'],P.slice(0,60).map(p=>[fdate(p.fecha),p.comprobante!=null?esc(cpno(p.comprobante)):'—',p.deuda_id?'Deuda '+esc(IDN(p)):esc(sidt(SU(p))||'—'),p.cubre_desde?`${fdate(p.cubre_desde)} a ${fdate(p.cubre_hasta)}`:'—',`<b>${money(p.monto)}</b>${pgn(p)>1?` <small class="mu">total de ${pgn(p)}</small>`:''}`]),'Todavía no tiene pagos.')+(P.length>60?`<p class="mu fvac">Se muestran los últimos 60 de ${P.length}. Los demás están en Ingresos.</p>`:'')],
    deu:['Deudas',DE.length,()=>tb(['N.º','Plan','Periodo','Valor','Abonado','Estado'],DE.map(d=>{const q=ndpl(d);return[esc(gno(d.num,'D')),esc([q.pf,q.pl].filter(Boolean).join(' · ')||'—'),d.desde?`${fdate(d.desde)} a ${fdate(d.hasta)}`:'—',money(d.monto),money(d.abonado||0),pill(d.estado)]}),'No tiene deudas.')],
    cup:['Cupones',CU.length,()=>tb(['Código','Oferta','Solicitado','Estado'],CU.map(u=>[`<b>${esc(u.codigo)}</b>`,esc((byId(D.ofertas||[],u.oferta_id)||{}).nombre||'—'),fdate(cdia(u.created_at)),ocest(u)]),'No ha solicitado cupones.')],
    can:['Cancelaciones',CN.length,()=>tb(['N.º','Solicitud','Suscripción','Motivo','Estado'],CN.map(x=>[esc(gno(x.num,'C')),fdate(x.fecha),esc(csids(x)||'—'),esc(x.motivo||'—'),pill(x.estado)]),'Nunca ha cancelado.')]};
  let g=$('#fdlg');if(!g||!g.open)g=wdlg('fdlg','');g.className='fdlg';
  g.innerHTML=`<div class="fin2"><header><div class="fav">${esc(String(c.nombre||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase())}</div><div class="fnm"><h3>${esc(c.nombre||'Sin nombre')}</h3><div>${pill(cest(c))}${mo?` <span class="pill bad">${tdias(mo)} en mora</span>`:''}${c.retencion_en?' <span class="pill warn">Podría irse</span>':''} <span class="mu">Usuario desde hace ${age(edad(c))}</span></div></div><button type="button" class="g" data-x aria-label="Cerrar">✕</button></header>
  <div class="fct">${cp(c.documento,'Documento')}${cp(c.whatsapp,'WhatsApp')}${cp(c.email,'Correo')}${cp(c.email2,'Correo secundario')}</div>
- <div class="fkp"><div><span>Suscripciones activas</span><b>${A.length}</b></div><div><span>Paga al mes</span><b>${money(sum(A,s=>s.monto))}</b></div><div><span>Ha pagado en total</span><b>${money(sum(P,p=>p.monto))}</b></div><div class="${sal?'bad':''}"><span>Debe</span><b>${money(sal)}</b></div></div>
+ <div class="fkp"><div><span>Suscripciones activas</span><b>${A.length}</b></div><div><span>Paga al mes</span><b>${money(sum(A,s=>s.monto))}</b></div><div><span>Ha pagado en total</span><b>${money(sum(P,pgv))}</b></div><div class="${sal?'bad':''}"><span>Debe</span><b>${money(sal)}</b></div></div>
  <div class="ptb" role="tablist">${Object.entries(T).map(([k,x])=>`<button type="button" role="tab" aria-selected="${FTB===k}" class="${FTB===k?'on':''}" onclick="FTB='${k}';fichav()">${x[0]} <span class="mu">${x[1]}</span></button>`).join('')}</div>
  <div class="fbd">${T[FTB][2]()}</div>${we?`<footer><button type="button" class="g" onclick="$('#fdlg').close();edit('${c.id}','clientes')">Editar datos</button><button type="button" class="g" onclick="$('#fdlg').close();ucotd('${c.id}')">Cotizar</button><button type="button" onclick="fpag('${c.id}')">Registrar ingreso</button></footer>`:''}</div>`}
 // Historial de pagos para el cliente (imagen para WhatsApp): un bloque por día de pago, con lo que cubrió cada suscripción. Sin datos internos.
@@ -3136,7 +3149,7 @@ let HP={id:null,n:3};
 function hpit(p){const d=IDD(p),s0=SU(p),s=s0.id?s0:d.suscripcion_id&&byId(D.suscripciones,d.suscripcion_id)||{},pl=(d.plan_id&&byId(D.planes,d.plan_id))||s.id&&splan(s)||null;
  let id=s.id?sidt(s):'',pf=pl?pn(pl.plataforma_id):s.id?pn(pa(CA(s))):'';
  if(!s.id&&!pf){const m=/^Perfil ([A-Za-z]+\d+[A-Za-z]?)/.exec(p.nota||'');if(m){id=m[1];const u=id.toUpperCase(),C=D.cuentas,q=C.find(a=>cid(a).toUpperCase()===u)||C.find(a=>cid(a).toUpperCase()===u.replace(/[A-Z]$/,''))||C.find(a=>cid(a)[0].toUpperCase()===u[0]);if(q)pf=pn(pa(q))}}
- return{pf:pf&&pf!=='?'?pf:'Suscripción',pl:pl?'Plan '+String(pl.nombre||'').replace(/^plan /i,''):'',plid:pl&&pl.por_plan&&!p.deuda_id?pl.id:'',ids:id?[id]:[],de:p.cubre_desde,ha:p.cubre_hasta,m:Number(p.monto)||0,r:!p.deuda_id&&String(p.created_at||'9')<'2026-12-15'?Number(p.monto)||0:0,deu:!!p.deuda_id}}
+ return{pf:pf&&pf!=='?'?pf:'Suscripción',pl:pl?'Plan '+String(pl.nombre||'').replace(/^plan /i,''):'',plid:pl&&pl.por_plan&&!p.deuda_id?pl.id:'',ids:id?[id]:[],de:p.cubre_desde,ha:p.cubre_hasta,m:Number(p.monto)||0,r:pgn(p)>1?Number(p.monto)||0:0,deu:!!p.deuda_id}}
 function hpg(id){const G=[],K={};D.pagos.filter(p=>p.cliente_id===id).sort((a,b)=>String(b.fecha||'').localeCompare(String(a.fecha||''))||(b.num||0)-(a.num||0)).forEach(p=>{const c=iesc(p.cuenta_recaudo_id),k=p.fecha+'|'+c;if(!K[k])G.push(K[k]={f:p.fecha,c,t:0,L:[],J:{},R:{}});
  const g=K[k],x=hpit(p),j=x.plid?[x.plid,x.de,x.ha].join('|'):'';if(x.r)g.R[x.r]=(g.R[x.r]||0)+1;if(!x.r||g.R[x.r]===1)g.t+=x.m;if(j&&g.J[j]){g.J[j].m+=x.m;g.J[j].ids.unshift(...x.ids)}else{if(j)g.J[j]=x;g.L.push(x)}});return G}
 const hpfl=f=>`${fdl(f)} de ${String(f).slice(0,4)}`,hpt=g=>(g.c?'Días sin costo el ':'Pagaste el ')+hpfl(g.f),hps=x=>[x.pl,x.ids.join(', ')].filter(Boolean).join(' · '),hpc=x=>x.de&&x.ha?`Cubre del ${fdate(x.de)} al ${fdate(x.ha)}`:'',hpn=x=>(x.deu?'Deuda · ':'')+x.pf,
@@ -3187,12 +3200,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const p=document.qu
 const kpi=a=>`<div class="kp">${a.map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>`;
 function informe(t){
  const C=D.clientes,act=C.filter(c=>cest(c)==='activo'),mora=c=>sum(D.suscripciones.filter(s=>s.cliente_id===c.id),dias),
-  pag=c=>sum(D.pagos.filter(p=>p.cliente_id===c.id),p=>p.monto),
+  pag=c=>sum(D.pagos.filter(p=>p.cliente_id===c.id),pgv),
   deu=c=>sum(D.deudas.filter(d=>d.cliente_id===c.id&&d.estado==='en mora'&&d.tipo==='por cobrar'&&d.registrado!==false),d=>d.monto-(d.abonado||0)),
   pls=c=>esc(uniq(AS(c).map(plof)).join(', ')||'—'),
   nota=inf('Cliente activo: tiene al menos una suscripción activa o por cancelar.'),
   H=x=>`<h3 class="gdh" style="margin-top:8px">${x}${nota}</h3>`;
- if(t==='informe')return H('Informe de clientes')+kpi([['Clientes',C.length],['Activos con suscripción',act.length],['Sin suscripción activa',C.length-act.length],['En mora',C.filter(c=>mora(c)>0).length],['Ingresos',money(sum(D.pagos,p=>p.monto))]])+
+ if(t==='informe')return H('Informe de clientes')+kpi([['Clientes',C.length],['Activos con suscripción',act.length],['Sin suscripción activa',C.length-act.length],['En mora',C.filter(c=>mora(c)>0).length],['Ingresos',money(sum(D.pagos,pgv))]])+
   T2(['Cliente','Estado','Suscripciones activas','Plataformas','Ingresos','Días en mora','Deuda por cobrar','Antigüedad'],C.map(c=>[esc(c.nombre),pill(cest(c)),AS(c).length,pls(c),money(pag(c)),mora(c),money(deu(c)),age(edad(c))]));
  if(t==='activos')return H('Clientes activos')+kpi([['Clientes activos',act.length],['Suscripciones activas',sum(act,c=>AS(c).length)]])+
   T2(['Cliente','WhatsApp','Correo','Suscripciones activas','Plataformas','Próximo cobro','Días en mora'],act.map(c=>{const pc=AS(c).map(s=>s.proximo_cobro).filter(Boolean).sort()[0];return[esc(c.nombre),WAT(c.whatsapp)||'—',esc(c.email)||'—',AS(c).length,pls(c),pc?fdate(pc):'—',mora(c)]}));
@@ -4883,7 +4896,7 @@ const GUIA=[
   ["Hoy","Arriba están los clientes activos, las suscripciones activas, las que están en mora y las cuentas por pagar. Haz clic en una cifra para abrir justo esa lista."],
   ["Novedades","+ Añadir novedad comparte un comunicado con el equipo. Fijar lo deja siempre arriba."],
   ["Tareas","Créala con responsable y fecha límite. Empezar y Terminar marcan su avance."],
-  ["Ganancia del mes","Ingresos menos gastos de cuentas menos horas trabajadas, comparado con el mes anterior. Las flechas ‹ › cambian de mes. Abajo ves los últimos 6 meses y cuánto deja cada plataforma. No cuenta gastos en borrador ni anulados."],
+  ["Ganancia del mes","Ingresos menos gastos de cuentas menos horas trabajadas, comparado con el mes anterior. Las flechas ‹ › cambian de mes. Abajo ves los últimos 6 meses y cuánto deja cada plataforma. No cuenta gastos en borrador ni anulados. Los pagos traídos del Excel que cubrieron varias suscripciones se cuentan una sola vez."],
   ["Horas trabajadas","Al llegar, cada persona pulsa Empecé a trabajar. Haz clic en un día del calendario para anotar horas; el pago de la quincena se calcula con el valor por hora."],
   ["Pestañas de abajo","Cada módulo que abres queda en la barra de abajo, tal como lo dejaste. Arrástralas para ordenarlas y ciérralas con ✕."]]},
  {ic:"notificaciones",t:"Notificaciones",d:"Lo que el equipo tiene pendiente y las novedades de la app. Está en la campana, abajo en el menú.",p:[
@@ -5064,7 +5077,7 @@ async function rglog(tipo,ref,on){const{error}=on?await db.from('registro').inse
 // Suma lo hecho por día y asesor dentro del rango
 function rgdata(a,b){const A={},inr=d=>d>=a&&d<b,g=(t,p)=>{const d=rday(t);if(!inr(d))return null;const k=d+'|'+(p||'');return A[k]||(A[k]={d,p:p||'',cb:new Set,is:0,ic:new Set,iv:0,gn:0,gv:0,ru:0,li:0,ns:0,cl:0,cs:0,cd:0})};
  for(const r of RGR.L){const x=g(r.created_at,r.por);if(!x)continue;if(r.tipo==='cobro')x.cb.add(String(r.ref||'').split('|')[1]);else if(r.tipo==='clave')x.cl++}
- for(const r of D.pagos||[]){const x=g(r.created_at,r.por);if(x){x.is++;x.ic.add(r.comprobante!=null?'c'+r.comprobante:r.id);x.iv+=Number(r.monto)||0}}
+ for(const r of D.pagos||[]){const x=g(r.created_at,r.por);if(x){x.is++;x.ic.add(r.comprobante!=null?'c'+r.comprobante:r.id);x.iv+=pgv(r)}}
  for(const r of GR()){const x=g(r.created_at,r.por);if(x){x.gn++;x.gv+=Number(r.monto)||0}}
  for(const r of D.reubicaciones||[]){const x=g(r.created_at,r.por);if(x){x.ru++;if(r.clave_cambiada)x.cl++}}
  for(const r of D.liberaciones||[]){if(r.deshecha)continue;const x=g(r.created_at,r.por);if(x){x.li++;if(r.clave_cambiada)x.cl++}}
@@ -5104,7 +5117,7 @@ function rgkpi(A,d){const z=rgsum(A),hoy=d===today(),pc=(a,b)=>b?Math.min(100,Ma
  else K.push(card('Cupos por liberar',z.li,null,'liberados',cs,'Cupos liberados ese día'));
  // Ingresos: valor del día contra el promedio de los 7 días anteriores
  const P=[];for(let i=1;i<=7;i++){const x=new Date(d+'T12:00');x.setDate(x.getDate()-i);P.push(x.toLocaleDateString('en-CA'))}
- const S=new Set(P),pv=(D.pagos||[]).reduce((t,p)=>S.has(rday(p.created_at))?t+(Number(p.monto)||0):t,0)/7,df=pv?Math.round((z.iv/pv-1)*100):null;
+ const S=new Set(P),pv=(D.pagos||[]).reduce((t,p)=>S.has(rday(p.created_at))?t+pgv(p):t,0)/7,df=pv?Math.round((z.iv/pv-1)*100):null;
  K.push(`<div class="rgkc" title="Valor de los ingresos registrados ese día, contra el promedio diario de los 7 días anteriores"><div class="rgkt">Ingresos</div><div class="rgkv"><b>${money(z.iv)}</b></div><div class="rgkb rgkp"><i style="width:${pc(z.iv,Math.max(z.iv,pv*1.5))}%"></i>${pv?`<s style="left:${pc(pv,Math.max(z.iv,pv*1.5))}%" title="Promedio"></s>`:''}</div><div class="rgks">${df==null?'Sin días anteriores para comparar':`<b class="${df>=0?'rgup':'rgdn'}">${df>=0?'▲':'▼'} ${Math.abs(df)}%</b> vs. promedio (${money(Math.round(pv))})`} · ${z.ic} comprobantes</div></div>`);
  return `<div class="rgk">${K.join('')}</div>`}
 function rgres(){const[a,b]=rgrng(),A=rgdata(a,b),wait=RGR.k!==a+'|'+b,lc=p=>(p||'').toLowerCase();
@@ -5228,12 +5241,12 @@ async function acst(id,st){if(!canEdit())return;const a=D.actividades.find(x=>x.
  const{error}=await db.from('actividades').update(o).eq('id',id);if(error)return toast(emsg(error));await rl('actividades');view();toast(st==='en curso'?(a.estado==='terminada'?'Tarea reabierta':`Tarea en curso: inicio ${hora(o.inicio||a.inicio)}`):'Tarea terminada')}
 // Ganancia del mes: ingresos − gastos de cuentas (sin borradores ni anulados) − horas trabajadas. Compara con el mes anterior y muestra 6 meses y cada plataforma.
 function pgan(){const MK=RMES||today().slice(0,7),[Y,Mo]=MK.split('-').map(Number),PK=rmk(Y,Mo-2),act0=MK===today().slice(0,7),mo=f=>String(f||'').slice(0,7),
-  ing=k=>sum(D.pagos.filter(p=>mo(p.fecha)===k),p=>p.monto),gas=k=>sum(GR().filter(g=>mo(g.fecha)===k),g=>g.monto),hor=k=>sum(D.empleados,e=>hquinc(e.id,k,1,31).pago),
+  ing=k=>sum(D.pagos.filter(p=>mo(p.fecha)===k),pgv),gas=k=>sum(GR().filter(g=>mo(g.fecha)===k),g=>g.monto),hor=k=>sum(D.empleados,e=>hquinc(e.id,k,1,31).pago),
   R=k=>{const i=ing(k),g=gas(k),h=hor(k);return{k,i,g,h,q:i-g-h}},A=R(MK),B=R(PK),nom=cap(MESL[Mo-1])+' de '+Y,na=MESL[+PK.slice(5)-1],
   vs=(a,b,inv)=>{if(!b)return '<small class="rvs">Sin datos del mes anterior</small>';const d=Math.round((a-b)/Math.abs(b)*100);return d?`<small class="rvs ${(inv?d<0:d>0)?'ok':'bad'}">${d>0?'▲':'▼'} ${Math.abs(d)}% vs. ${na}</small>`:`<small class="rvs">Igual que en ${na}</small>`},
   M6=[...Array(6).keys()].reverse().map(i=>R(rmk(Y,Mo-1-i))),mx=Math.max(1,...M6.map(x=>Math.max(x.i,x.g+x.h))),
   pfp=p=>pa(CA(SU(p)))||(byId(D.planes,(byId(D.deudas||[],p.deuda_id)||{}).plan_id)||{}).plataforma_id||'',pfg=g=>pa(byId(D.cuentas,g.cuenta_id)||{})||'',PF=new Map,ad=(p,k,v)=>{const x=PF.get(p)||{i:0,g:0};x[k]+=Number(v)||0;PF.set(p,x)};
- D.pagos.forEach(p=>{if(mo(p.fecha)===MK)ad(pfp(p),'i',p.monto)});GR().forEach(g=>{if(mo(g.fecha)===MK)ad(pfg(g),'g',g.monto)});
+ D.pagos.forEach(p=>{if(mo(p.fecha)===MK)ad(pfp(p),'i',pgv(p))});GR().forEach(g=>{if(mo(g.fecha)===MK)ad(pfg(g),'g',g.monto)});
  const L=[...PF].map(([p,x])=>({p,...x,q:x.i-x.g})).sort((a,b)=>b.q-a.q),card=(t,v,x,c='')=>`<div class="rgkc ${c}"><div class="rgkt">${t}</div><div class="rgkv"><b>${v}</b></div>${x}</div>`;
  return `<div class="rgf pgn"><button class="g" onclick="rmov(-1)" aria-label="Mes anterior">‹</button><b>${nom}</b><button class="g" onclick="rmov(1)" aria-label="Mes siguiente" ${act0?'disabled':''}>›</button>${act0?'<span class="mu">El mes va en curso</span>':'<button class="g" onclick="rmov(0)">Este mes</button>'}</div>
  <div class="rgk pgk">${card('Ganancia',money(A.q),vs(A.q,B.q)+(A.i>0?`<small class="mu">Queda el ${Math.round(A.q/A.i*100)}% de lo que entró</small>`:''),'pgg'+(A.q<0?' neg':''))}${card('Ingresos',money(A.i),vs(A.i,B.i))}${card('Gastos de cuentas',money(A.g),vs(A.g,B.g,1))}${card('Horas trabajadas',money(A.h),vs(A.h,B.h,1))}</div>
