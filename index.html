@@ -68,6 +68,9 @@ button.g2{background:#eef0f3;margin-top:10px}button.g2:hover{background:#e2e5e9}
 .sh h3{margin:0 0 6px;font-size:18px}.sh ul{padding-left:20px;margin:10px 0 18px;color:#374151;font-size:14px}.sh li{margin-bottom:4px}
 .sh .g{display:block;width:100%;margin-top:8px;background:#eef0f3}.sh .g:hover{background:#e2e5e9}
 @media(min-width:600px){.dim{align-items:center}.sh{border-radius:20px}}
+.pg{border:1px solid var(--bd);border-radius:14px;overflow:hidden;background:#fff;margin-bottom:14px}.pgh{display:flex;justify-content:space-between;gap:12px;background:var(--soft);padding:11px 16px;font-weight:700}.pgh.c{background:#e3f5ec;color:#11643f}
+.pgr{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid #f0f1f3}.pgr>div{min-width:0;overflow-wrap:anywhere}.pgr small{display:block;color:var(--mu);font-size:13px}.pgr small.q{color:var(--tx);font-weight:500}.pgr>b,.pgh span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:480px){.tabs.t4{display:grid;grid-template-columns:1fr 1fr}}
 </style></head>
 <body>
 <div class="wrap">
@@ -171,7 +174,7 @@ function mostrar(){if(!DAT)return iniciar();if(PASOS)return verPasos();const L=D
   per={mensual:'al mes',trimestral:'al trimestre',anual:'al año'},
   val=s=>s.estado==='gratis'||!(+s.monto)?'Gratis':`${dinero(s.monto)} <small>${per[s.periodicidad]||'al mes'}</small>`,
   tot=L.filter(s=>s.estado!=='gratis'&&(s.periodicidad||'mensual')==='mensual').reduce((a,s)=>a+(+s.monto||0),0);
- $('#lista').innerHTML=(OK?`<div class="okb">✓ ${esc(OK)}</div>`:'')+(n?`<div class="tabs" role="tablist"><button role="tab" class="${TAB==='acceso'?'on':''}" aria-selected="${TAB==='acceso'}" onclick="pestana('acceso')">Datos de acceso</button><button role="tab" class="${TAB==='planes'?'on':''}" aria-selected="${TAB==='planes'}" onclick="pestana('planes')">Planes contratados</button><button role="tab" class="${TAB==='inc'?'on':''}" aria-selected="${TAB==='inc'}" onclick="pestana('inc')">Reporte de incidencias</button></div>`+(TAB==='inc'?incid(L):TAB==='acceso'?L.map((s,i)=>`<div class="s"><div class="st">${ico(s)}
+ $('#lista').innerHTML=(OK?`<div class="okb">✓ ${esc(OK)}</div>`:'')+(n?`<div class="tabs t4" role="tablist"><button role="tab" class="${TAB==='acceso'?'on':''}" aria-selected="${TAB==='acceso'}" onclick="pestana('acceso')">Datos de acceso</button><button role="tab" class="${TAB==='planes'?'on':''}" aria-selected="${TAB==='planes'}" onclick="pestana('planes')">Planes contratados</button><button role="tab" class="${TAB==='pagos'?'on':''}" aria-selected="${TAB==='pagos'}" onclick="pestana('pagos')">Historial de pagos</button><button role="tab" class="${TAB==='inc'?'on':''}" aria-selected="${TAB==='inc'}" onclick="pestana('inc')">Reporte de incidencias</button></div>`+(TAB==='inc'?incid(L):TAB==='pagos'?pagos():TAB==='acceso'?L.map((s,i)=>`<div class="s"><div class="st">${ico(s)}
   <div><b>${esc(s.plataforma||'Suscripción')} · ${esc(s.id)}</b>${letra(s)?'<span class="nw">Nueva</span>':''}<small>${s.perfil?'Perfil: '+esc(s.perfil):''}</small></div></div>
   ${s.acceso?`<div class="f"><span>Correo</span><span class="v"><code>${esc(s.email)}</code><button class="cp" onclick="copiar(${i},'email')">Copiar</button></span></div>
   <div class="f"><span>Contraseña</span><span class="v"><code id="k${i}">••••••••</code><button class="cp" id="vk${i}" onclick="verk(${i})">Ver</button><button class="cp" onclick="copiar(${i},'clave')">Copiar</button></span></div>`
@@ -179,8 +182,20 @@ function mostrar(){if(!DAT)return iniciar();if(PASOS)return verPasos();const L=D
   :`<div class="s pl">${L.map(s=>`<div class="pr">${ico(s)}<div class="pn"><b>${esc(s.plataforma||'Suscripción')}${s.plan?' · '+esc(s.plan):''}</b><small>${esc(s.id)} <span class="pill ${s.estado==='gratis'?'g':''}">${esc(cap(s.estado))}</span></small></div>
    <div class="pv"><b>${val(s)}</b><small>${s.proximo_cobro?'Próximo pago: '+fecha(s.proximo_cobro):'Sin fecha de pago'}</small></div></div>`).join('')}
    ${tot?`<div class="pt"><span>Total al mes</span><b>${dinero(tot)}</b></div>`:''}</div>`)
- :'<div class="s vac"><b>No tienes suscripciones activas.</b><p class="mu" style="margin:6px 0 0">Si crees que es un error, escríbenos.</p></div>');
+ :'<div class="s vac"><b>No tienes suscripciones activas.</b><p class="mu" style="margin:6px 0 0">Si crees que es un error, escríbenos.</p></div>'+pagos(1));
  ver('v-cuentas');if(TAB==='inc'&&INC.paso==='foto'&&!INC.foto)camOn();else camOff()}
+// Los pagos importados (imp) que cubrieron varias suscripciones repiten en cada fila el valor total: se cuenta una vez y no se muestra valor por suscripción
+// Historial de pagos: se pide la primera vez que se abre. Un bloque por día de pago, con lo que cubrió cada suscripción
+let PAG=null,PAGN=6,PAGE=false,PAGP=false;
+async function pagtraer(){if(PAGP)return;PAGP=true;PAGE=false;const d=DAT,{data,error}=await db.rpc('portal_pagos');PAGP=false;if(d!==DAT)return;if(error)PAGE=true;else PAG=data||[];if(TAB==='pagos'||!(DAT.suscripciones||[]).length)mostrar()}
+function pagos(tit){
+ if(PAGE)return '<div class="s vac"><b>No pudimos cargar tus pagos.</b><button class="w g2" onclick="PAGE=false;mostrar()">Intentar de nuevo</button></div>';
+ if(!PAG){pagtraer();return '<div class="s vac mu"><span class="spn"></span>Cargando tus pagos…</div>'}
+ if(!PAG.length)return tit?'':'<div class="s vac"><b>Todavía no tienes pagos registrados.</b></div>';
+ const G=[],K={};PAG.forEach(p=>{const k=p.fecha+'|'+p.cortesia;if(!K[k])G.push(K[k]={f:p.fecha,c:p.cortesia,t:0,L:[],J:{},R:{}});const g=K[k],r=p.imp&&!p.deuda?+p.monto||0:0,j=p.junto&&!p.deuda?[p.plan_id,p.desde,p.hasta].join('|'):'';if(r)g.R[r]=(g.R[r]||0)+1;if(!r||g.R[r]===1)g.t+=+p.monto||0;
+  if(j&&g.J[j]){g.J[j].monto+=+p.monto||0;g.J[j].ids.unshift(p.id)}else{const x={...p,monto:+p.monto||0,r,ids:[p.id]};if(j)g.J[j]=x;g.L.push(x)}});
+ return (tit?'<h2 class="h3" style="margin-top:22px">Historial de pagos</h2>':'')+G.slice(0,PAGN).map(g=>`<div class="pg"><div class="pgh ${g.c?'c':''}"><span>${g.c?'Días sin costo':'Pagaste'} el ${fecha(g.f)}</span><span>${g.c?'':dinero(g.t)}</span></div>${g.L.map(x=>`<div class="pgr"><div><b>${x.deuda?'Deuda · ':''}${esc(x.plataforma||'Suscripción')}</b><small>${esc([x.plan?'Plan '+String(x.plan).replace(/^plan /i,''):'',x.ids.filter(Boolean).join(', ')].filter(Boolean).join(' · '))}</small>${x.desde&&x.hasta?`<small class="q">Cubre del ${fecha(x.desde)} al ${fecha(x.hasta)}</small>`:''}</div><b>${g.c?'Gratis':g.R[x.r]>1?'':dinero(x.monto)}</b></div>`).join('')}</div>`).join('')
+  +(G.length>PAGN?`<button class="w g2" style="margin-top:0" onclick="PAGN+=6;mostrar()">Ver pagos anteriores</button>`:'')}
 function pestana(t){TAB=t;OK='';if(t!=='inc')INC={sid:null,av:null,paso:'elige',foto:null};mostrar();scrollTo(0,0)}
 // Pedir otra cuenta (solo Disney+ y HBO): si la cuenta falla, el cliente recibe al instante un perfil de otra cuenta del mismo plan.
 // Las reglas (al día con el pago, cada cuánto se puede pedir) las valida Supabase (portal_otra_cuenta). Al cliente no se le dice cada cuánto puede pedirlo.
@@ -269,7 +284,7 @@ async function pedirYa(i){const s=DAT.suscripciones[i],b=$('#b-otra');b.disabled
 function verk(i){const c=$('#k'+i),b=$('#vk'+i),on=b.textContent==='Ver';c.textContent=on?DAT.suscripciones[i].clave||'—':'••••••••';b.textContent=on?'Ocultar':'Ver'}
 function copiar(i,k){const t=String(DAT.suscripciones[i][k]||''),ok=()=>toast(k==='email'?'Correo copiado':'Contraseña copiada');
  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(ok,()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()})}
-async function salir(){await db.auth.signOut();DAT=null;TAB='acceso';OK='';PASOS=null;INC={sid:null,av:null,paso:'elige',foto:null};camOff();CED=PW0='';$('#pw').value='';ver('v-login')}
+async function salir(){await db.auth.signOut();DAT=null;PAG=null;PAGN=6;PAGE=false;TAB='acceso';OK='';PASOS=null;INC={sid:null,av:null,paso:'elige',foto:null};camOff();CED=PW0='';$('#pw').value='';ver('v-login')}
 iniciar();
 </script>
 </body></html>
