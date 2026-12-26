@@ -1,4 +1,4 @@
--- 49 · Historial de pagos en el portal de clientes (pestaña Pagos).
+-- 50 · Historial de pagos en el portal de clientes (pestaña Pagos).
 -- Cada cliente ve solo sus pagos: fecha, plataforma, plan, perfil, periodo y valor. No se envían datos internos
 -- (nota, ajuste, cuenta de destino). Los ingresos importados sin suscripción conectada guardan su perfil en la nota
 -- ("Perfil N123A"): de ahí se saca solo el ID, y la plataforma se toma de la cuenta con ese ID
