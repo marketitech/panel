@@ -977,7 +977,7 @@ const nfh=k=>{if(!NF||NF.k!==k)return '';queueMicrotask(nfput);return '<div id="
  nfhd=(t,ok,leg='',ay='')=>`<div class="nph"><div class="npt"><b>${t}</b><span class="npl"><span class="nlr">*</span> Obligatorio${leg}${ay}</span></div><div class="npb"><button type="button" class="g" onclick="nfx()">Cancelar</button><button type="submit" class="npg">${ok}</button></div></div>`,
  NGR=' <span class="nlb"></span> Blanco: lo escribes tú <span class="nlg"></span> Gris: se completa solo';
 // Valores con los que empieza un registro nuevo
-const edef=(k,f)=>({fecha:today(),fecha_creacion:today(),inicio:today(),duracion:k==='pagos'?30:1,dias:30,estado:k==='deudas'?'en mora':k==='cancelaciones'?'por cancelar':undefined}[f]??'');
+const edef=(k,f)=>({fecha:today(),fecha_creacion:today(),fecha_registro:today(),inicio:today(),duracion:k==='pagos'?30:1,dias:30,estado:k==='deudas'?'en mora':k==='cancelaciones'?'por cancelar':undefined}[f]??'');
 const NFW={documento:130,nombre:200,whatsapp:140,email:220,email2:220,cliente_id:200,suscripcion_id:150,plan_id:150,abonado:96,dias:78,perfiles:110,cupos_z:130,prefijo:90,color:80,abreviatura:110,vence:120,codigo:90,estado:110,rol_id:170,tipo:115};
 function nfo(k,v={}){if(!canEdit())return toast('Tu rol es de solo lectura: no puedes añadir.');if(k==='equipo'&&!puede('equipo'))return toast('Tu rol no tiene permiso para gestionar el equipo.');
  const co=k==='cuentas',G=co?D.plataformas.filter(p=>p.tipo==='correo').sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')):0;if(co&&!G.length)return toast('Crea primero una plataforma de tipo Correo en Configuración → Cuentas');
@@ -1442,6 +1442,7 @@ let NTF='todas';
 // Novedades de cada versión publicada: al publicar un cambio, agrega arriba una entrada (fecha aaaa-mm-dd, título y cambios en español sencillo).
 // Cada entrada sale como notificación "Actualización" durante 30 días, hasta que la persona la archive.
 const VERSIONES=[   // d:1 = la novedad solo le sale al dueño
+ {f:'2026-12-26',t:'Usuarios: fecha de registro automática',c:['Al registrar un usuario nuevo, la Fecha de registro ya viene con el día de hoy. Antes había que escribirla.','Si lo estás registrando después, puedes cambiarla. Si la dejas vacía, se guarda la de hoy.','También funciona al crear un usuario desde Ingresos. Los usuarios que ya estaban no cambian.']},
  {f:'2026-12-26',t:'Mensaje de pago más corto y ordenado',c:['El mensaje de pago registrado ahora es un resumen: el periodo sale una sola vez, cada suscripción va en una línea con su valor y al final está el total.','Si las suscripciones tienen fechas distintas, se agrupan por periodo.','Si el comprobante también pagó una deuda, sale antes del total y queda sumada.','Al pegarlo en WhatsApp, el título, las plataformas y el total salen en negrita. Por eso ves asteriscos en el texto.','Puedes cambiar cada parte en Configuración → Ingresos, con vista previa.']},
  {f:'2026-12-26',t:'Cancelaciones: qué hacer cuando queda una deuda',c:['Al registrar una cancelación que genera una deuda, la ventana del mensaje trae una lista para marcar: 1. Poner etiqueta de deudor y 2. Enviar mensaje.','Copiar mensaje ya no cierra esa ventana, para que puedas marcar los pasos.','Si la cierras con algo sin marcar, un aviso te recuerda qué falta.']},
  {f:'2026-12-25',t:'Un solo mensaje de pago en los planes nuevos de varios perfiles',c:['Al crear un plan de 2 o más perfiles en Configuración → Planes, la casilla Mensaje por plan ya queda marcada. Antes había que marcarla a mano, y si se olvidaba salía un mensaje de pago por cada perfil.','También se marca sola si cambias un plan de 1 perfil a varios. Puedes desmarcarla cuando quieras.','Warner3 ya quedó corregido: su mensaje de pago sale en una sola línea con el valor total.']},
@@ -1743,7 +1744,7 @@ function edit(id,tk=cur,pre){
  if(tk==='equipo'&&!puede('equipo'))return toast('Tu rol no tiene permiso para gestionar el equipo.');
  if(tk==='pagos'&&id)return iedit(id);
  ek=tk;eid=id||null;if(tk!=='clientes'||id)NCLI=null;const m=M[tk],r=id?D[tk].find(x=>x.id===id):(pre||{});if(['pagos','deudas','cancelaciones','equipo'].includes(tk))CTLR=r;
- $('#frm').innerHTML=`<h3>${id?'Editar':'Añadir'} ${UNO[tk]||m.t.toLowerCase()}</h3>`+m.f.filter(ed).map(f=>`<label>${f[1]}${ctl(f,r[f[0]]??edef(tk,f[0]))}</label>`).join('')
+ $('#frm').innerHTML=`<h3>${id?'Editar':'Añadir'} ${UNO[tk]||m.t.toLowerCase()}</h3>`+m.f.filter(ed).map(f=>`<label>${f[1]}${ctl(f,r[f[0]]??(id&&f[0]==='fecha_registro'?'':edef(tk,f[0])))}</label>`).join('')
   +(tk==='planes'&&PLT!=='cuenta'?`<p class="mu">PVP Día: <b class="pvpd">${pvpdt(r.tarifa_plan)}</b> (se calcula solo: PVP Mes ÷ 30)</p>`:'')+(tk==='gastos'||tk==='deudas'?'<p class="fin mu"></p>':'')+'<div class="row"><button type="button" class="g" onclick="$(\'#dlg\').close()">Cancelar</button><button>Guardar</button></div>';
  CTLR=null;$('#frm').oninput=tk==='gastos'?()=>pf($('#frm')):null;$('#frm').onchange=tk==='gastos'?()=>pf($('#frm')):tk==='pagos'?isus:['deudas','cancelaciones'].includes(tk)?ddlg:null;if(tk==='deudas')$('#frm').oninput=()=>ddlg();pf($('#frm'));$('#dlg').showModal();if(tk==='deudas')ddlg();
 }
@@ -1757,6 +1758,7 @@ async function esave(o){
  const EMF=ek==='clientes'&&eid?(()=>{const c=D.clientes.find(x=>x.id===eid)||{};return ['email','email2'].filter(f=>f in o&&String(c[f]||'').trim()!==String(o[f]||'').trim()).map(f=>[c[f],o[f]])})():[];
  let sub=null;if(ek==='pagos'&&!eid){const r=psub(o);if(r.err)return toast(r.err);sub=r.sub}
  if(ek==='planes'&&!eid)o.tipo=PLT;
+ if(ek==='clientes'&&!eid&&!o.fecha_registro)o.fecha_registro=today();   // un usuario nuevo siempre queda con el día en que se registra
  if(ek==='planes'&&'perfiles' in o&&plpm(eid?D.planes.find(x=>x.id===eid):null,o.perfiles))o.por_plan=true;
  if(ek==='planes'&&'tarifa_plan' in o)o.precio_dia=pvpd(o.tarifa_plan);
  const{error}=await(eid?db.from(ek).update(o).eq('id',eid):db.from(ek).insert(o));
@@ -4766,7 +4768,7 @@ const GUIA=[
   ["Cuentas por pagar","No salen aquí: el botón de arriba a la derecha abre la lista en Gastos → Por pagar."]]},
  {ic:"clientes",t:"Usuarios",d:"Todas las personas registradas. Un cliente ya compró; un lead todavía no.",p:[
   ["Ficha del usuario","Haz clic en su nombre: ves sus suscripciones, pagos, deudas, cupones y cancelaciones, cuánto paga al mes y cuánto debe. Desde ahí puedes editarlo, cotizar o registrar un ingreso."],
-  ["Añadir y corregir","+ Añadir usuario abre el panel Nuevo usuario encima de la tabla y el lápiz abre sus datos completos. Los usuarios no se eliminan."],
+  ["Añadir y corregir","+ Añadir usuario abre el panel Nuevo usuario encima de la tabla y el lápiz abre sus datos completos. La Fecha de registro se pone sola con el día de hoy y puedes cambiarla. Los usuarios no se eliminan."],
   ["Cambio de correo","Si cambias el correo de alguien que tiene reglas de Outlook, una ventana te dice qué suscripciones revisar. Ir a sus suscripciones abre solo las suyas."],
   ["Portal","Es una pestaña de Usuarios. Ahí creas, restableces y quitas el acceso de tus clientes a app.marketitech.com. Copiar mensaje deja listo el texto con su usuario y contraseña, y marca al cliente en Notificados."],
   ["Qué ve el cliente en el portal","Datos de acceso, Planes contratados y Reporte de incidencias. Solo ve lo suyo. En Disney+ y HBO, si está al día, puede pedir otra cuenta una vez cada 30 días por plataforma."],
