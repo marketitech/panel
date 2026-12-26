@@ -914,6 +914,8 @@ const tfs=k=>TF[k]||(TF[k]=tfd(k));
 const tfon=k=>{const s=tfs(k),D0=TFD[k];return (D0?!(s.c===D0.c&&s.d===D0.d):!!s.c)||Object.values(s.f).some(Boolean)};
 const fmatch=(txt,num,q)=>{const ls=tfls(q);if(ls)return ls.includes(String(txt??''));q=q.trim();const m=q.match(/^(<=|>=|<|>|=)\s*(-?[\d.]+(?:,\d+)?)$/);
  if(m&&num!=null&&num!==''&&typeof num!=='string'){const n=Number(num),x=Number(m[2].replace(/\./g,'').replace(',','.'));return m[1]==='<'?n<x:m[1]==='>'?n>x:m[1]==='<='?n<=x:m[1]==='>='?n>=x:n===x}
+ // Varios valores separados con coma: basta con que coincida uno (por ejemplo, los documentos de dos clientes)
+ if(q.includes(',')){const P=q.split(',').map(x=>x.trim()).filter(Boolean);return !P.length||P.some(x=>fmatch(txt,num,x))}
  return nrm(txt).includes(nrm(q))};
 function tfa(k,L,C){TFC[k]={C,L};const s=tfs(k),F=Object.entries(s.f).filter(([c,v])=>v&&v.trim()&&C[c]);
  if(F.length)L=L.filter(r=>F.every(([c,v])=>fmatch(C[c].t(r),C[c].n?C[c].n(r):null,v)));
@@ -927,7 +929,7 @@ const tfh=(k,c,l,tip)=>{const s=tfs(k);return `<button type="button" class="sh${
 // Filtro bajo cada título: texto, y en columnas con pocas opciones también lista con casillas (botón ▾), como en Excel
 const tfls=v=>v&&v[0]==='\u0001'?JSON.parse(v.slice(1)):null;
 const tfph=(ls,mini)=>ls?`${ls.length} ${ls.length===1?'elegida':'elegidas'}`:mini?'':'Filtrar';
-const tfi=(k,c,l,mini)=>{const v=tfs(k).f[c]||'',ls=tfls(v),ok=ls||tfpo(k,c);return `<span class="tfw${ok?' tfwm':''}"><input type="${mini?'text':'search'}" class="tfi${ls?' tfl':''}" data-k="${k}" data-c="${c}" aria-label="Filtrar ${esc(l)}" title="Filtrar ${esc(l)}" placeholder="${tfph(ls,mini)}" value="${ls?'':esc(v)}" oninput="tff('${k}','${c}',this.value)">${ok?`<button type="button" class="tfm${ls?' on':''}" onclick="tfm(event,'${k}','${c}')" title="Elegir varias opciones" aria-label="Elegir varias opciones de ${esc(l)}">▾</button>`:''}</span>`};
+const tfi=(k,c,l,mini)=>{const v=tfs(k).f[c]||'',ls=tfls(v),ok=ls||tfpo(k,c);return `<span class="tfw${ok?' tfwm':''}"><input type="${mini?'text':'search'}" class="tfi${ls?' tfl':''}" data-k="${k}" data-c="${c}" aria-label="Filtrar ${esc(l)}" title="Filtrar ${esc(l)} · separa con coma para ver varios a la vez" placeholder="${tfph(ls,mini)}" value="${ls?'':esc(v)}" oninput="tff('${k}','${c}',this.value)">${ok?`<button type="button" class="tfm${ls?' on':''}" onclick="tfm(event,'${k}','${c}')" title="Elegir varias opciones" aria-label="Elegir varias opciones de ${esc(l)}">▾</button>`:''}</span>`};
 // Columnas con pocas opciones (valores que se repiten): Estado, Plan, Cuenta, Método… Las de datos casi únicos (nombres, correos) solo filtran por texto
 function tfpo(k,c){const T=TFC[k];if(!T||!T.C[c])return false;const n=new Set(T.L.map(r=>String(T.C[c].t(r)??''))).size;return n>1&&n<=200&&(n<=12||n<=T.L.length*.6)}
 const TFC={};   // por tabla: columnas y filas (antes de filtrar) para armar la lista de opciones
@@ -1445,6 +1447,7 @@ let NTF='todas';
 // Novedades de cada versión publicada: al publicar un cambio, agrega arriba una entrada (fecha aaaa-mm-dd, título y cambios en español sencillo).
 // Cada entrada sale como notificación "Actualización" durante 30 días, hasta que la persona la archive.
 const VERSIONES=[   // d:1 = la novedad solo le sale al dueño
+ {f:'2026-12-26',t:'Filtros: ver varios clientes a la vez',c:['En el filtro debajo de cada título puedes escribir varios valores separados con coma. La tabla muestra los que coincidan con cualquiera.','Por ejemplo, en Suscripciones escribe dos documentos en el filtro Documento y verás las suscripciones de los dos clientes juntas.','Funciona en todas las tablas que tienen filtros debajo de los títulos.']},
  {f:'2026-12-26',t:'Totales corregidos: los pagos del Excel se cuentan una sola vez',c:['Los pagos traídos del Excel que cubrieron varias suscripciones tenían el valor total repetido en cada una, y por eso los ingresos de meses anteriores salían inflados. Ahora cada pago se cuenta una sola vez.','Cambia en Panel → Ganancia del mes, en el total de Ingresos, en Ha pagado en total (ficha del usuario), en los informes de Usuarios y en Rendimiento.','Por plataforma, el pago se reparte según el precio de cada suscripción. Si falta alguno, en partes iguales.','No se borró ni se cambió ningún ingreso. En la tabla, Valor sigue mostrando lo que venía en el Excel; pasa el mouse por encima para ver cuántas suscripciones cubrió.']},
  {f:'2026-12-26',t:'Historial de pagos para el cliente',c:['Cuando un cliente pregunte por sus pagos anteriores, haz clic en su nombre en Usuarios, abre Pagos y pulsa Enviar historial al cliente.','Eliges los últimos 3, 6, 12 o todos los pagos, ves la vista previa y copias la imagen para WhatsApp. También puedes descargarla o copiarla como texto.','Muestra qué día pagó, cuánto, qué suscripciones cubrió y de qué fecha a qué fecha. No incluye ajustes, notas ni cuenta de destino.','En los pagos traídos del Excel que cubrieron varias suscripciones sale solo el total, porque no quedó guardado cuánto fue de cada una.','El portal de clientes tiene una pestaña nueva, Historial de pagos, donde cada cliente ve lo mismo sin escribirte.']},
  {f:'2026-12-26',t:'Ofertas automáticas tras una cancelación',c:['Al crear una oferta puedes elegir Automático tras cancelar: marcas qué plataforma canceló el cliente, el motivo y a los cuántos días se crea su cupón.','Los cupones quedan en una pestaña nueva, Ofertas → Por compartir. Copias la imagen y el texto, los envías y pulsas ✓ Compartido. También sale un aviso en Notificaciones.','Si el cliente no lo usa, el mismo cupón vuelve a salir como Recordatorio en la fecha que elijas.','En Próximos ves a quiénes les va a llegar y puedes elegir No enviar.','No reciben cupón los clientes que solo reubicaste de cuenta ni los que se recuperaron.']},
@@ -4926,6 +4929,7 @@ const GUIA=[
  {ic:"suscripciones",t:"Suscripciones",d:"Qué cliente usa qué cuenta, con qué plan y en qué estado.",demo:"<span class=\"pill sle ok\">A</span> Activa · <span class=\"pill sle warn\">C</span> Por cancelar · <span class=\"pill sle mu\">G</span> Gratis · <span class=\"pill sle av\">D</span> Disponible · <span class=\"pill sle mu\">P</span> Pausada · <span class=\"pill sle bad\">X</span> Cancelada",p:[
   ["Vender un perfil","+ Añadir suscripción abre Nueva suscripción paso a paso. También puedes ponerle el cliente a una fila Disponible: se crea una suscripción Activa con su propio número S."],
   ["A* y C","A* es un cliente que ya canceló pero todavía tiene días pagados. El día que vence pasa a C: ya puedes darla de baja con Liberar cupo."],
+  ["Ver dos o más clientes a la vez","En el filtro de Documento o de Nombre (usuario), escribe los clientes separados con coma: 1020304050, 1098765432. Haz clic en el título Nombre para que las filas de cada cliente queden juntas."],
   ["Canceladas","Es la segunda pestaña. Guarda las suscripciones que ya terminaron."],
   ["Datos de acceso","El botón 🗝️ copia el mensaje con correo, contraseña y perfil. En planes con Ocultar datos no aplica y sale una raya."],
   ["Regla de Outlook","N copia el nombre, A los asuntos y @ los correos del cliente. Marca ✓ cuando la regla quede creada: en rojo tenue es que falta. Una celda rayada en gris quiere decir que no aplica."],
@@ -5030,7 +5034,7 @@ const GUIA=[
 // Lo común a todos los módulos
 const GUIAT=[
  ['Editar vista','Está arriba de cada tabla. Arrastra los títulos para cambiar el orden, arrastra el borde para el ancho y elige el tamaño de la letra. Guarda tu vista o, si tu rol lo permite, la de todos.'],
- ['Filtrar','Escribe debajo de cada título o pulsa ▾ para marcar opciones, como en Excel. En números puedes usar > o <, por ejemplo >10000. La flecha circular del inicio quita todos los filtros.'],
+ ['Filtrar','Escribe debajo de cada título o pulsa ▾ para marcar opciones, como en Excel. Para ver varios a la vez, sepáralos con coma, por ejemplo dos documentos. En números puedes usar > o <, por ejemplo >10000. La flecha circular del inicio quita todos los filtros.'],
  ['Ordenar','Haz clic en el título de la columna.'],
  ['Copiar y corregir','Doble clic copia un dato y triple clic lo edita. El lápiz abre la fila completa. Lo que depende de ese dato se recalcula solo.'],
  ['WhatsApp','El número con el icono verde es el WhatsApp del cliente. El icono es solo para reconocerlo: no abre el chat. Doble clic copia el número; en Cobros basta un clic.'],
