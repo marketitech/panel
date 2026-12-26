@@ -314,6 +314,7 @@ h2 [id^=tc_]{font-size:14px;font-weight:600}
 .iej{background:#fffbeb;border:1px solid #fde68a;color:#78350f;border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.iej button{margin:0 0 0 auto;padding:4px 12px}
 #main tr.ni td.falta{box-shadow:inset 0 0 0 2px var(--rd);background:#fef2f2!important}.icf{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:14px}.icf dt{color:var(--mu)}.icf dd{margin:0;font-weight:600}
 .gtl.ctl .ptb{flex:none}.gtl.ctl #q{flex:1;min-width:180px;margin:0}.gtl.ctl .gsr{gap:8px}.gtl.ctl .gsr>button{white-space:nowrap;margin:0}
+.csi+.csi{margin-top:4px}.cplan{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:12px 16px;border-top:1px solid var(--bd);background:var(--soft);font-size:14px}
 .ssh td.rdis,.ssh tr:hover td.rdis{background:repeating-linear-gradient(135deg,#f1f5f9 0 6px,#e2e8f0 6px 12px)!important;cursor:not-allowed}
 .rnp{margin-bottom:28px}.rnt{width:100%;border-collapse:collapse;font-size:14px}.rnt th{text-align:left;font-weight:600;color:var(--mu);font-size:12px;padding:6px 8px;border-bottom:1px solid var(--bd)}.rnt td{padding:8px;border-bottom:1px solid var(--bd);vertical-align:middle}.rnt select{margin:0;width:auto;min-width:230px}.rnt textarea{margin:0;width:100%;min-width:300px;font-size:13px;line-height:1.4;resize:vertical}.rnn{font-weight:600;opacity:.7}.rnt td:first-child{width:140px}.rnc{display:flex;flex-wrap:wrap;gap:6px}.rnc label{display:inline-flex;align-items:center;gap:5px;margin:0;padding:3px 9px;border:1px solid var(--bd);border-radius:999px;font-size:13px;font-weight:500;cursor:pointer;background:#fff}.rnc label.on{background:#fef2f2;border-color:#fecaca;color:#991b1b}.rnc input{margin:0;width:auto}
 textarea.cmh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 6px}.cmh button{padding:4px 10px;margin:0}
@@ -574,7 +575,8 @@ const PERMS=[['editar','Modificar los datos','Crear, editar y eliminar registros
 const rolof=x=>byId(D.roles||[],x&&x.rol_id)||{},mirol=()=>rolof((D.equipo||[]).find(x=>x.user_id===UID&&x.aceptado)),puede=p=>isAdmin()||(mirol().permisos||[]).includes(p),
  rolnm=()=>mirol().nombre||cap(ROL),rolmio=r=>isAdmin()||r.base!=='admin'&&(r.permisos||[]).every(puede);   // rolmio: roles que esta persona puede asignar
 // El aviso queda encima de las pestañas de abajo y, si hay una ventana abierta, dentro de ella (si no, quedaría tapado)
-let TOT;const toast=m=>{const t=$('#toast'),dl=[...document.querySelectorAll('dialog[open]')].pop(),pb=$('#ptbar');(dl||document.body).appendChild(t);t.style.bottom=(dl?18:(pb&&pb.offsetHeight||0)+18)+'px';t.textContent=m;t.hidden=false;clearTimeout(TOT);TOT=setTimeout(()=>t.hidden=true,4500)};
+// TOE guarda el aviso: si quedó dentro de una ventana que luego se rehace, no se pierde
+let TOT,TOE;const toast=m=>{const t=TOE=$('#toast')||TOE,dl=[...document.querySelectorAll('dialog[open]')].pop(),pb=$('#ptbar');(dl||document.body).appendChild(t);t.style.bottom=(dl?18:(pb&&pb.offsetHeight||0)+18)+'px';t.textContent=m;t.hidden=false;clearTimeout(TOT);TOT=setTimeout(()=>t.hidden=true,4500)};
 
 // Sesión
 const cred=()=>({email:$('#em').value,password:$('#pw').value});
@@ -871,7 +873,9 @@ const crp=n=>{const i=['nequi','nu','bancolombia'].indexOf(nrm(n).trim());return
 const ctl=([k,l,t,q],v,x='')=>{
  if(k==='estado'&&v==='expirada')return `<input type="hidden" name="estado" value="expirada"><span class="dexf">${pill(v)} <small class="mu">Se cambia en la columna Estado</small></span>`;   // deuda Expirada: el formulario la conserva
  if(Array.isArray(t)){if(v===''||v==null)v=t[0];return t.length>3&&t[0]!==''?cb(k,t.map(o=>[o,cap(o)]),v,x,1):`<select name="${k}" ${x}>${t.map(o=>`<option value="${esc(o)}" ${v===o?'selected':''}>${o===''?'—':esc(cap(o))}</option>`).join('')}</select>`}
- if(t[0]==='@'){const[tb,c,tp]=t.slice(1).split('.'),fl=CTLR&&OFL[k]?OFL[k](CTLR):null,o=D[tb].filter(r=>(!fl||fl(r)||r.id===v)&&(!tp||r.id===v||(tp==='cuenta'?r.tipo==='cuenta':r.tipo!=='cuenta'))).map(r=>[r.id,lab(tb,r,c)]).sort((a,b)=>(tb==='cuentas_recaudo'?crp(a[1])-crp(b[1])||crk(a[1]).localeCompare(crk(b[1]),'es'):0)||String(a[1]).localeCompare(String(b[1]),'es'));
+ if(t[0]==='@'){const[tb,c,tp]=t.slice(1).split('.'),fl=CTLR&&OFL[k]?OFL[k](CTLR):null,cx=k==='suscripcion_id'&&CTLR?CTLR.cgr:undefined,   // Cancelaciones (cgr): una sola opción por plan, con todos sus perfiles
+   cgl=cx===undefined?null:r=>{const G=cgrp(r,cx);return G.length>1?`${jy(G.map(sidt))} · ${planof(r)}`:''},cgh=r=>{const G=cgrp(r,cx);return G.length<2||(G.some(x=>x.id===v)?r.id===v:G[0].id===r.id)},
+   o=D[tb].filter(r=>(!fl||fl(r)||r.id===v)&&(!cgl||cgh(r))&&(!tp||r.id===v||(tp==='cuenta'?r.tipo==='cuenta':r.tipo!=='cuenta'))).map(r=>[r.id,cgl&&cgl(r)||lab(tb,r,c)]).sort((a,b)=>(tb==='cuentas_recaudo'?crp(a[1])-crp(b[1])||crk(a[1]).localeCompare(crk(b[1]),'es'):0)||String(a[1]).localeCompare(String(b[1]),'es'));
   return o.length>3?cb(k,q?o:[['','Ninguno'],...o],v,x,q):`<select name="${k}" ${q?'required':''} ${x}><option value="">Ninguno</option>${o.map(r=>`<option value="${r[0]}" ${v===r[0]?'selected':''}>${esc(r[1])}</option>`).join('')}</select>`}
  if(t==='date')return dp(k,v,x,q);
  return `<input name="${k}" type="${{int:'number',snum:'number',secret:'text'}[t]||t}" ${t==='number'?'step="any" min="0"':t==='int'?`step="1" min="${['perfiles','cupos_z'].includes(k)?0:1}"`:t==='snum'?'step="1" placeholder="$ 0"':''} ${q?'required':''} value="${esc(v)}" ${x}>`};
@@ -1436,6 +1440,7 @@ let NTF='todas';
 // Novedades de cada versión publicada: al publicar un cambio, agrega arriba una entrada (fecha aaaa-mm-dd, título y cambios en español sencillo).
 // Cada entrada sale como notificación "Actualización" durante 30 días, hasta que la persona la archive.
 const VERSIONES=[   // d:1 = la novedad solo le sale al dueño
+ {f:'2026-12-25',t:'Cancelaciones: el plan completo de una vez',c:['Al cancelar un plan de 2 o 3 perfiles, como Cisne2, eliges el plan una sola vez y se cancelan todos sus perfiles, aunque estén en cuentas distintas. Antes tocaba perfil por perfil.','Queda una sola cancelación, con un radicado y un mensaje para el cliente. En la tabla, la fila muestra todos los perfiles, y al cambiar el Estado cambian todos.','Si el cliente debe días, se genera una sola deuda por el plan. Antes, al cancelar cada perfil, la deuda salía por el valor del plan completo en cada uno.','En Liberar cupo cada perfil se libera por separado. La cancelación se cierra al liberar el último.']},
  {f:'2026-12-25',t:'Nueva suscripción: planes de 2 o 3 perfiles completos',c:['Al elegir un plan de varios perfiles, como Cisne2, ahora se crean todos sus perfiles de una vez. Antes tocaba repetir la utilidad por cada perfil.','Los perfiles recomendados ya vienen marcados y pueden ser de cuentas distintas. Puedes cambiarlos.','El precio que ves es el del plan completo, y un solo comprobante paga todos los perfiles.','Si faltan cupos, la app avisa cuántos faltan, muestra los que se pueden liberar y no deja crear el plan incompleto.','Al terminar sale un solo mensaje con los datos de acceso de todos los perfiles, uno solo de pago y una lista de pendientes por perfil.']},
  {f:'2026-12-24',d:1,t:'Rendimiento: pestaña Conexión',c:['Muestra quién está usando la app ahora, cuánto tiempo la usó cada persona y a qué horas.','La línea del día separa el tiempo en uso del tiempo con la app abierta sin uso (5 minutos sin tocar nada).','La tabla día por día lo compara con las horas reportadas y avisa cuando la app estuvo en uso menos del 40% de esas horas.','Solo la ves tú. El tiempo de conexión se mide desde el 24/12/26.']},
  {f:'2026-12-24',t:'Ingresos: las canceladas ya no salen al registrar',c:['Al registrar un ingreso ya no aparecen las suscripciones Canceladas del cliente, que se confundían con activas.','Si no tiene ninguna activa, verás el aviso Este cliente no tiene suscripciones activas y, debajo, sus deudas pendientes para marcarlas.','Si el cliente quiere volver, créale una en Nueva suscripción. Los ingresos anteriores de las canceladas se conservan y se pueden corregir igual.']},
@@ -1752,7 +1757,7 @@ async function esave(o){
  const pn1=!eid&&!$('#dlg').open&&NF&&NF.k===ek;if(pn1)NF=null;
  if(sub){const nx=o.cubre_hasta||ames(spc(sub)||o.fecha,PER[sub.periodicidad]||1),{error:e2}=await db.from('suscripciones').update({proximo_cobro:nx}).eq('id',sub.id);
   toast(e2?'Ingreso registrado, pero no se pudo mover el próximo cobro de la suscripción: '+emsg(e2):`Ingreso registrado. Próximo cobro de la suscripción: ${fdate(nx)}.`);$('#dlg').close();await rl(ek,'suscripciones');return view()}
- if(ek==='cancelaciones'&&eid){const r0=D.cancelaciones.find(y=>y.id===eid);if(r0&&r0.suscripcion_id&&r0.suscripcion_id!==o.suscripcion_id)await cmove({r:{id:eid,suscripcion_id:null},old:r0.suscripcion_id,est:r0.estado})}
+ if(ek==='cancelaciones'&&eid){const r0=D.cancelaciones.find(y=>y.id===eid);if(r0&&r0.suscripcion_id&&r0.suscripcion_id!==o.suscripcion_id)await cmove({r:{id:eid,suscripcion_id:null},old:CIDS(r0),est:r0.estado})}
  if(ek==='cancelaciones'&&o.suscripcion_id){const x=D.suscripciones.find(y=>y.id===o.suscripcion_id),ne=cdest(x,o.estado||'por cancelar');const{error:e3}=await db.from('suscripciones').update({estado:ne}).eq('id',o.suscripcion_id);toast(e3?'Cancelación guardada, pero no se pudo cambiar la suscripción: '+emsg(e3):eid?'Cancelación actualizada':ne==='activa'?`Cancelación registrada: la suscripción sigue Activa hasta el ${fdate(spc(x))}`:'Cancelación registrada: la suscripción quedó Por cancelar');$('#dlg').close();await rl(ek,'suscripciones');return view()}
  $('#dlg').close();await rl(ek,...(DEPS[ek]||[]));
  if(ek==='clientes'&&!eid&&NCLI&&NI.k==='pagos'){const c=[...D.clientes].filter(x=>(o.documento||'')===(x.documento||'')&&o.nombre===x.nombre).sort((a,b)=>a.created_at<b.created_at?1:-1)[0];NCLI=null;
@@ -1811,9 +1816,11 @@ async function rdep(k){const ks=DEPS[k];if(ks&&await rl(...ks))rview()}
 // Días que cubre un ingreso entre Desde y Hasta (30 por mes completo, como al registrarlo)
 const pdur=(a,b)=>{for(let n=1;n<=731;n++)if(aper(a,n)===b)return n;return dd(a,b)};
 // Cancelación movida a otra suscripción: la nueva toma el estado de la cancelación; la anterior vuelve a Activa si no le queda otra cancelación pendiente
-async function cmove({r,old,est}){const nw=r.suscripcion_id&&D.suscripciones.find(x=>x.id===r.suscripcion_id),ov=old&&D.suscripciones.find(x=>x.id===old),M2=[];
- if(nw){const ne=cdest(nw,est);if(nw.estado!==ne)M2.push([nw,ne])}
- if(ov&&['por cancelar','cancelada'].includes(ov.estado)&&ov.estado===cdest(ov,est)&&!D.cancelaciones.some(c=>c.id!==r.id&&c.suscripcion_id===ov.id&&c.estado!=='recuperada'))M2.push([ov,'activa']);
+// (old = las suscripciones que tenía antes: varias si el plan es de varios perfiles)
+async function cmove({r,old,est}){const M2=[];
+ for(const nw of CSUS(r)){const ne=cdest(nw,est);if(nw.estado!==ne)M2.push([nw,ne])}
+ for(const id of old){const ov=!chas(r,id)&&D.suscripciones.find(x=>x.id===id);
+  if(ov&&['por cancelar','cancelada'].includes(ov.estado)&&ov.estado===cdest(ov,est)&&!D.cancelaciones.some(c=>c.id!==r.id&&chas(c,ov.id)&&c.estado!=='recuperada'))M2.push([ov,'activa'])}
  for(const[x,e]of M2){const{error}=await db.from('suscripciones').update({estado:e}).eq('id',x.id);if(error)toast('No se pudo cambiar el estado de '+sidt(x)+': '+emsg(error));else x.estado=e}
  if(M2.length)toast(M2.map(([x,e])=>`${sidt(x)} → ${scap(e)}`).join(' · '))}
 async function sv(el,k){if(!canEdit())return;const id=el.dataset.id,f=el.name,v=el.value===''?(k==='deudas'&&f==='abonado'?0:null):el.value,o={[f]:v};   // Abonado vacío = $0 (la base no acepta vacío)
@@ -1829,7 +1836,7 @@ async function sv(el,k){if(!canEdit())return;const id=el.dataset.id,f=el.name,v=
   if(f==='cubre_hasta'){if(n.cubre_desde&&v){const du=pdur(n.cubre_desde,v);if(du>0&&Number(x.duracion)!==du){o.duracion=du;PDH=`Duración ajustada a ${du} días`}}}
   else if(n.cubre_desde&&Number(n.duracion)>0){const h=aper(n.cubre_desde,n.duracion);if(h!==x.cubre_hasta){o.cubre_hasta=h;PDH=`Cubre hasta ajustado al ${fdate(h)}`}}}}
  // Cancelaciones: al cambiar la suscripción, la nueva toma el estado de la cancelación y la anterior vuelve a Activa (si no tiene otra cancelación pendiente)
- let CMV=null;if(k==='cancelaciones'&&f==='suscripcion_id'){const r=D.cancelaciones.find(y=>y.id===id);if(r&&r.suscripcion_id!==v)CMV={r,old:r.suscripcion_id,est:r.estado}}
+ let CMV=null;if(k==='cancelaciones'&&f==='suscripcion_id'){const r=D.cancelaciones.find(y=>y.id===id);if(r&&r.suscripcion_id!==v){CMV={r,old:CIDS(r),est:r.estado};const n=D.suscripciones.find(y=>y.id===v);o.otras=n?cotr(n,id):[]}}
  if(k==='pagos'&&f==='suscripcion_id'){const s=D.suscripciones.find(y=>y.id===v);if(nopg(s)&&(D.pagos.find(y=>y.id===id)||{}).suscripcion_id!==v){toast(nopm(s));return view()}}
  const run=()=>db.from(k).update(o).eq('id',id);
  if(k==='gastos'){const g=D.gastos.find(x=>x.id===id),cz=g&&g.registrado!==false&&gcruce({...g,[f]:v},id);if(cz)toast(gcmsg(cz))}
@@ -1914,7 +1921,7 @@ function ce(td,k,id,fk){
  if(k==='cuentas'&&fk==='clave')return cclave(id);   // la contraseña siempre se cambia en su ventana, que luego muestra a quién avisar
 if(k==='cancelaciones'&&fk==='motivo')cmotf(byId(D.cancelaciones,id));
  const f=M[k].f.find(x=>x[0]===fk);if(!f||td.querySelector('[name]'))return;
- const r=D[k].find(x=>x.id===id);td.classList.add('ed');CTLR=r;td.innerHTML=ctl(f,r[fk]??'',`data-id="${id}"`);CTLR=null;
+ const r=D[k].find(x=>x.id===id);td.classList.add('ed');CTLR=k==='cancelaciones'?{...r,cgr:r.id}:r;td.innerHTML=ctl(f,r[fk]??'',`data-id="${id}"`);CTLR=null;
  const el=td.querySelector('[name]'),fo=td.querySelector('.cbi,.dpi')||el;let done=0;
  const save=async()=>{if(done)return;done=1;if(String(r[fk]??'')!==el.value){const ct=k==='pagos'&&fk==='monto'&&cpG(r).length>1?cpT(r):null;await sv(el,k);const nt=ct!=null?cpT(r):null;if(ct!=null&&nt!==ct)toast(`Ojo: el comprobante ${cpno(r.comprobante)} ahora suma ${money(nt)} (antes ${money(ct)}). Si lo que llegó no cambió, ajusta también el valor de otra de sus suscripciones.`)}view()};
  if(fo!==el){el.onchange=save;fo.addEventListener('keydown',e=>{if(e.key==='Escape'){done=1;view()}});fo.addEventListener('blur',()=>setTimeout(()=>{if(!done){done=1;view()}},150))}
@@ -2768,10 +2775,12 @@ async function dest(id,v){if(!canEdit())return;const d0=byId(D.deudas,id);
  if(v==='pagada'&&d0&&dsining(d0,id)){xres('deudas');if(await preg('Falta el ingreso de esta deuda',`La deuda <b>${esc(gno(d0.num,'D'))}</b> de <b>${esc(CL(d0).nombre||'este usuario')}</b> por <b>${money(ndsal(d0))}</b> solo queda Pagada cuando se registra el ingreso que la paga.`,'Registrar el ingreso',false,false,'Ahora no'))dpagar(id);return}
  const{error}=await db.from('deudas').update({estado:v}).eq('id',id);if(error){toast(emsg(error));return xres('deudas')}const r=D.deudas.find(x=>x.id===id);if(r)r.estado=v;xres('deudas');toast({pagada:'Deuda marcada como pagada',expirada:'Deuda marcada como Expirada'}[v]||'Deuda en mora')}
 // Deudas: mensaje para el cliente (suspensión + factura) que se copia desde la columna Mensaje
+// Perfiles de una deuda: si nació al cancelar un plan de varios perfiles (se guardan una detrás de la otra), van todos
+const dpfs=r=>{const s=r.suscripcion_id&&D.suscripciones.find(x=>x.id===r.suscripcion_id),t=Date.parse(r.created_at),c=s&&(D.cancelaciones||[]).find(x=>(x.otras||[]).length&&chas(x,s.id)&&t-Date.parse(x.created_at)>=0&&t-Date.parse(x.created_at)<60000);return c?csids(c):s?sidt(s):''};
 const dplt=r=>{const p=D.planes.find(x=>x.id===r.plan_id),s=r.suscripcion_id&&D.suscripciones.find(x=>x.id===r.suscripcion_id);return p?pn(p.plataforma_id):(s?pn(pa(CA(s))):'')},
- dfac=r=>{const s=r.suscripcion_id&&D.suscripciones.find(x=>x.id===r.suscripcion_id),pl=dplt(r),id=s?sidt(s):'',n=Number(r.dias)||0;
+ dfac=(r,pf)=>{const pl=dplt(r),id=pf||dpfs(r),n=Number(r.dias)||0;
   return tlim(mtpl(AJ('msg_fact'),{factura:gno(r.num,'D'),nombre:CL(r).nombre||'',valor:money(r.monto),dias:tdias(n),plataforma:pl,perfil:id,plan:ndpl(r).pl}))},
- dmsg=r=>tlim(mtpl(AJ('msg_susp'),{plataforma:dplt(r),perfil:ndpl(r).sid,plan:ndpl(r).pl,nombre:CL(r).nombre||''}))+'\n\n'+dfac(r);   // el párrafo de la factura (dfac) también va en el mensaje de una cancelación con deuda
+ dmsg=r=>tlim(mtpl(AJ('msg_susp'),{plataforma:dplt(r),perfil:dpfs(r),plan:ndpl(r).pl,nombre:CL(r).nombre||''}))+'\n\n'+dfac(r);   // el párrafo de la factura (dfac) también va en el mensaje de una cancelación con deuda
 // Deudas y Cancelaciones: mismo diseño y funciones que Suscripciones (tabla genérica XP)
 const XCL=(k,w)=>[
  {k:'doc',g:'u',h:'Documento',w:110,t:r=>CL(r).documento||'',r:r=>esc(CL(r).documento)||'—',e:r=>CL(r).id?['clientes',r.cliente_id,'documento']:null},
@@ -2804,7 +2813,7 @@ const XP={
   C:[{k:'num',h:'N.º',ht:'Consecutivo de la cancelación',w:64,cls:'mu',t:r=>gno(r.num,'C'),n:r=>r.num??null,r:r=>gno(r.num,'C')||'—'},
    xfec('cancelaciones','fecha','Solicitud'),
    ...XCL('cancelaciones'),
-   {k:'sid',g:'s',h:'ID',w:90,t:r=>{const x=CSU(r);return x?sidt(x):''},r:r=>{const x=CSU(r);return x?ctag(CA(x),sidt(x)):'—'},e:r=>['cancelaciones',r.id,'suscripcion_id']},
+   {k:'sid',g:'s',h:'ID',w:90,t:r=>csids(r),r:r=>CSUS(r).map(x=>`<div class="csi">${ctag(CA(x),sidt(x))}</div>`).join(' ')||'—',e:r=>['cancelaciones',r.id,'suscripcion_id']},
    {k:'plat',g:'s',h:'Plataforma',w:100,t:r=>{const x=CSU(r);return x?pn(pa(CA(x))):''},r:r=>{const x=CSU(r);return x?esc(pn(pa(CA(x)))):'—'}},
    {k:'plan',g:'s',h:'Plan',w:90,t:r=>{const x=CSU(r);return x?planof(x)||'':''},r:r=>{const x=CSU(r);return x?esc(planof(x))||'—':'—'}},
    {k:'hasta',g:'s',h:'Pagado hasta',ht:'Hasta cuándo tiene pagada la suscripción: ese día se puede dar de baja',w:96,t:r=>{const x=CSU(r);return x&&spc(x)?fdate(spc(x)):''},n:r=>{const x=CSU(r);return x&&spc(x)||null},r:r=>{const x=CSU(r),f=x&&spc(x);return f?`<span class="${r.estado==='por cancelar'&&f<=today()?'bad':''}">${fdate(f)}</span>${r.estado==='por cancelar'&&f>today()?'<small class="csva">Sigue activa</small>':''}`:'—'}},
@@ -2814,26 +2823,46 @@ const XP={
    {k:'estado',h:'Estado',w:130,t:r=>scap(r.estado),r:r=>canEdit()?`<select class="dest ${CES[r.estado]||''}" onchange="canest('${r.id}',this.value)">${['por cancelar','cancelada','recuperada'].map(x=>`<option value="${x}" ${x===r.estado?'selected':''}>${scap(x)}</option>`).join('')}</select>`:`<span class="pill">${esc(scap(r.estado))}</span>`},
    {k:'msg',h:'Mensaje',ht:'Copia el mensaje de la cancelación para el cliente (si se registró con una deuda sin pagar, también la trae)',w:100,t:r=>'',r:r=>cmsgok(r)?`<button type="button" class="rcp" onclick="event.stopPropagation();ccopy(cmsgR(byId(D.cancelaciones,'${r.id}')||{}),'Mensaje copiado')" ondblclick="event.stopPropagation()" title="Copiar el mensaje para el cliente">Copiar</button>`:'<span class="mu">—</span>'}]}};
 // Cancelaciones, columna Otras activas: las demás suscripciones Activas del cliente (cuenta las A*, que siguen activas; no cuenta las C). Al pasar el mouse se ven cuáles son
-const cotact=r=>r.cliente_id?D.suscripciones.filter(s=>s.cliente_id===r.cliente_id&&s.id!==r.suscripcion_id&&s.estado==='activa'):[],
+const cotact=r=>r.cliente_id?D.suscripciones.filter(s=>s.cliente_id===r.cliente_id&&!chas(r,s.id)&&s.estado==='activa'):[],
  cotacr=r=>{if(!r.cliente_id)return '';const L=cotact(r);return L.length?`<span title="${esc(L.map(s=>[sidt(s),pn(pa(CA(s))),planof(s)].filter(Boolean).join(' · ')+(CPEN(s)?' (también pidió cancelarla)':'')).join('\n'))}">${L.length}</span>`:'<span class="mu" title="No tiene otras suscripciones activas">0</span>'};
 // Cancelaciones: suscripción de cada registro y colores del estado
 // Cancelación pendiente de una suscripción. Mientras tenga pago vigente (Pagado hasta después de hoy) sigue Activa con el aviso "Cancela dd/mm/yy";
 // el día que vence lo pagado pasa sola a Por cancelar (C = darla de baja ya).
-const CPEN=s=>(D.cancelaciones||[]).find(c=>c.suscripcion_id===s.id&&c.estado==='por cancelar'),cvig=s=>{const f=spc(s);return !!f&&f>today()},
+// Una cancelación puede llevar varios perfiles: suscripcion_id es el primero y otras (lista de id) los demás del mismo plan.
+const chas=(c,id)=>c.suscripcion_id===id||(c.otras||[]).includes(id),CIDS=c=>[c.suscripcion_id,...(c.otras||[])].filter(Boolean),
+ CSUS=c=>CIDS(c).map(id=>D.suscripciones.find(x=>x.id===id)).filter(Boolean),csids=c=>jy(CSUS(c).map(sidt)),
+ // Perfiles que se cancelan juntos con una suscripción: los del mismo cliente y plan (Perfiles del plan mayor que 1, como Cisne2), estén o no en la misma cuenta.
+ // Si el cliente tiene el plan más de una vez, se separan por fecha de pago y número. ex = cancelación que se está editando: conserva los perfiles que ya tenía.
+ cgrp=(s,ex)=>{if(!s)return[];const c0=ex&&D.cancelaciones.find(c=>c.id===ex);if(c0&&chas(c0,s.id))return CSUS(c0);
+  const p=splan(s),n=unn(p),V=['activa','por cancelar'];if(n<2||!s.cliente_id||!V.includes(s.estado))return[s];
+  const pend=x=>D.cancelaciones.some(c=>c.id!==ex&&c.estado==='por cancelar'&&chas(c,x.id)),
+   L=D.suscripciones.filter(x=>x.cliente_id===s.cliente_id&&V.includes(x.estado)&&(splan(x)||{}).id===p.id&&(x.id===s.id||!pend(x))).sort((a,b)=>String(spc(a)||'').localeCompare(String(spc(b)||''))||(a.num||0)-(b.num||0)),
+   i=Math.floor(L.findIndex(x=>x.id===s.id)/n)*n;return L.slice(i,i+n)},
+ cotr=(s,ex)=>cgrp(s,ex).filter(x=>x.id!==s.id).map(x=>x.id);
+const CPEN=s=>(D.cancelaciones||[]).find(c=>c.estado==='por cancelar'&&chas(c,s.id)),cvig=s=>{const f=spc(s);return !!f&&f>today()},
  cdest=(s,v)=>v==='por cancelar'?(s&&cvig(s)?'activa':'por cancelar'):CSE[v];
 // También corrige al revés: si una con cancelación pendiente quedó en C pero aún tiene pago vigente (por ejemplo, registrada desde una pestaña con una versión vieja), vuelve a A*.
 async function cauto(){if(!canEdit())return;const P=D.suscripciones.filter(s=>CPEN(s)),L=P.filter(s=>s.estado==='activa'&&!cvig(s)),V=P.filter(s=>s.estado==='por cancelar'&&cvig(s));if(!L.length&&!V.length)return;
  let ok=0;for(const[G,e]of[[L,'por cancelar'],[V,'activa']])for(const s of G){const{error}=await db.from('suscripciones').update({estado:e}).eq('id',s.id);if(!error){s.estado=e;ok=1}}if(ok)rview()}
-const CSU=r=>D.suscripciones.find(x=>x.id===r.suscripcion_id),CES={'por cancelar':'warn',cancelada:'bad',recuperada:'ok'},CSE={'por cancelar':'por cancelar',cancelada:'cancelada',recuperada:'activa'};
+const CSU=r=>D.suscripciones.find(x=>x.id===r.suscripcion_id)||CSUS(r)[0],CES={'por cancelar':'warn',cancelada:'bad',recuperada:'ok'},CSE={'por cancelar':'por cancelar',cancelada:'cancelada',recuperada:'activa'};
 // Al cambiar el estado de la cancelación, la suscripción se ajusta: Por cancelar → por cancelar; Cancelada → cancelada; Recuperada → activa
-async function canest(id,v){if(!canEdit())return;const r=D.cancelaciones.find(x=>x.id===id),x0=r&&CSU(r);
+// En un plan de varios perfiles cambian todos juntos, menos los que ya se liberaron (su cupo puede estar vendido)
+async function canest(id,v){if(!canEdit())return;const r=D.cancelaciones.find(x=>x.id===id),S0=r?CSUS(r):[],fr=S0.filter(x=>!(x.estado==='cancelada'&&(D.liberaciones||[]).some(l=>l.suscripcion_id===x.id&&!l.deshecha))),S=S0.length>1?fr:S0,va=S.length>1,ids=jy(S.map(sidt)),
+  x0=S.find(x=>x.estado==='por cancelar')||S.find(x=>x.estado==='activa');
+ if(S0.length>1&&!S.length&&v!=='cancelada'){xres('cancelaciones');return toast('Los cupos de este plan ya se liberaron. Para recuperarlo, primero usa Deshacer en Liberar cupo.')}
  // Cancelada no deja el cupo Disponible: eso se hace en Liberar cupo, y se ofrece aquí mismo
- if(v==='cancelada'&&x0&&x0.cuenta_id&&['activa','por cancelar'].includes(x0.estado)){const vig=x0.estado==='activa';xres('cancelaciones');
-  const q=await preg3(vig?`${sidt(x0)} todavía está Activa`:`¿Liberar también el cupo ${sidt(x0)}?`,vig?`<b>${esc(CL(x0).nombre||'')}</b> tiene pagado hasta el <b>${fdate(spc(x0))}</b>. Ese día pasa sola a Por cancelar y ahí puedes liberar el cupo para volver a venderlo.`:`<b>${esc(CL(x0).nombre||'')}</b> sale de la cuenta. Para que el perfil quede <b>Disponible</b> hay que liberar el cupo: eso también cierra la cancelación.`,vig?'Dejar por ahora':'Liberar cupo','Solo cerrar la cancelación');
+ if(v==='cancelada'&&x0&&x0.cuenta_id){const vig=x0.estado==='activa';xres('cancelaciones');
+  const q=await preg3(vig?`${ids} todavía ${va?'están Activas':'está Activa'}`:va?`¿Liberar también los cupos ${ids}?`:`¿Liberar también el cupo ${ids}?`,vig?`<b>${esc(CL(x0).nombre||'')}</b> tiene pagado hasta el <b>${fdate(spc(x0))}</b>. Ese día ${va?'pasan solas':'pasa sola'} a Por cancelar y ahí puedes liberar ${va?'los cupos para volver a venderlos':'el cupo para volver a venderlo'}.`:va?`<b>${esc(CL(x0).nombre||'')}</b> sale de los ${S.length} perfiles. Para que queden <b>Disponibles</b> hay que liberar cada cupo: al liberar el último se cierra la cancelación.`:`<b>${esc(CL(x0).nombre||'')}</b> sale de la cuenta. Para que el perfil quede <b>Disponible</b> hay que liberar el cupo: eso también cierra la cancelación.`,vig?'Dejar por ahora':va?'Liberar cupos':'Liberar cupo','Solo cerrar la cancelación');
   if(!q)return;if(q==='a')return vig?undefined:ulgo(x0.id)}
  const{error}=await db.from('cancelaciones').update({estado:v}).eq('id',id);if(error){toast(emsg(error));return xres('cancelaciones')}
- if(r){r.estado=v;if(r.suscripcion_id){const x=CSU(r),ne=cdest(x,v);const{error:e2}=await db.from('suscripciones').update({estado:ne}).eq('id',r.suscripcion_id);if(!e2&&x)x.estado=ne;if(e2)toast('Estado guardado, pero no se pudo cambiar la suscripción: '+emsg(e2))}}
- xres('cancelaciones');const x2=r&&CSU(r);toast(v==='cancelada'?'Cancelación cerrada: la suscripción queda cancelada':v==='recuperada'?'¡Cliente recuperado! La suscripción vuelve a Activa':x2&&cvig(x2)?`La suscripción sigue Activa hasta el ${fdate(spc(x2))}; ese día pasa sola a Por cancelar`:'La suscripción queda Por cancelar')}
+ let e2=null;if(r){r.estado=v;for(const x of S){const ne=cdest(x,v),{error:e}=await db.from('suscripciones').update({estado:ne}).eq('id',x.id);if(e)e2=e;else x.estado=ne}}
+ xres('cancelaciones');if(e2)return toast('Estado guardado, pero no se pudo cambiar la suscripción: '+emsg(e2));
+ toast(v==='cancelada'?`Cancelación cerrada: ${va?ids+' quedan canceladas':'la suscripción queda cancelada'}`:v==='recuperada'?`¡Cliente recuperado! ${va?ids+' vuelven a Activa':'La suscripción vuelve a Activa'}`:cqued(S))}
+// Cómo quedan los perfiles al quedar pendiente la cancelación: Activa hasta la fecha pagada, o Por cancelar de una vez
+const cqued=S=>{const va=S.length>1,V=S.filter(cvig),F=[...new Set(V.map(spc))];
+ if(!V.length)return va?`Los ${S.length} perfiles pasan a C (Por cancelar).`:'La suscripción pasa a C (Por cancelar).';
+ if(V.length===S.length&&F.length<2)return va?`Los ${S.length} perfiles siguen Activos (A*) hasta el ${fdate(F[0])}; ese día pasan solos a C.`:`La suscripción sigue Activa (A*) hasta el ${fdate(F[0])}; ese día pasa sola a C.`;
+ return S.map(x=>`${sidt(x)}: ${cvig(x)?`sigue Activa (A*) hasta el ${fdate(spc(x))}`:'pasa a C (Por cancelar)'}`).join(' · ')+'.'};
 const XQ={};
 // Cancelaciones: "+ Añadir cancelación" abre el panel encima de la tabla, como en Ingresos.
 // Documento → Suscripción (si tiene una sola activa queda elegida) → Fecha de solicitud → Motivo → Detalle; Enter pasa al siguiente y en Detalle guarda.
@@ -2841,17 +2870,21 @@ const XQ={};
 const XAW=()=>80;
 const ccl=()=>{const c=NI.k==='cancelaciones'&&NI.v.cliente_id&&D.clientes.find(x=>x.id===NI.v.cliente_id);return c?` · Abajo: solo las cancelaciones de <b>${esc([c.documento,c.nombre].filter(Boolean).join(' · '))}</b>`:''};
 function crow(){cmotf(NI.v);const v=NI.v,F=n=>M.cancelaciones.f.find(f=>f[0]===n),c=D.clientes.find(x=>x.id===v.cliente_id)||{},su=D.suscripciones.find(x=>x.id===v.suscripcion_id);
- CTLR={cliente_id:v.cliente_id||null};const sus=ctl(F('suscripcion_id'),v.suscripcion_id??'');CTLR=null;const pf=su&&spc(su);
+ CTLR={cliente_id:v.cliente_id||null,cgr:NI.id||null};const sus=ctl(F('suscripcion_id'),v.suscripcion_id??'');CTLR=null;const pf=su&&spc(su);
  const R0=NI.id&&D.cancelaciones.find(x=>x.id===NI.id),T={num:R0?gno(R0.num,'C'):'<span class="mu">Nuevo</span>',fecha:ctl(F('fecha'),v.fecha??''),doc:ctl(F('cliente_id'),v.cliente_id??''),nombre:esc(c.nombre||''),wa:WAT(c.whatsapp),sid:sus,
-  plat:su?esc(pn(pa(CA(su)))):'',plan:su?esc(planof(su))||'—':'',hasta:pf?fdate(pf):'',otras:cotacr(v),motivo:ctl(F('motivo'),v.motivo??''),detalle:ctl(F('detalle'),v.detalle??''),estado:R0?scap(R0.estado):'Por cancelar',msg:'<span class="mu">—</span>'},
+  plat:su?esc(pn(pa(CA(su)))):'',plan:su?esc(planof(su))||'—':'',hasta:pf?fdate(pf):'',otras:cotacr(su?{...v,otras:cotr(su,NI.id)}:v),motivo:ctl(F('motivo'),v.motivo??''),detalle:ctl(F('detalle'),v.detalle??''),estado:R0?scap(R0.estado):'Por cancelar',msg:'<span class="mu">—</span>'},
   RQ=['doc','sid','fecha','motivo'],AU={num:1,nombre:1,wa:1,plat:1,plan:1,hasta:1,otras:1,estado:1,msg:1};
  return `<tr class="nr ni" onchange="cch(event)" onkeydown="if(event.key==='Enter'&&event.target.matches('.dpi')){const n=event.target.previousElementSibling.name;setTimeout(()=>cnext(n),0)}else if(event.key==='Enter'&&!event.defaultPrevented&&event.target.matches('input:not(.cbi):not(.dpi)'))nsave()">${XP.cancelaciones.C.map(x=>{const au=AU[x.k],q=RQ.includes(x.k);return `<td class="${x.cls||''}${x.g?' '+GRP[x.g][1]:''} ${au?'nau':'nie'}${q?' nreq':''}"${au?' title="Se completa solo"':q?' title="Obligatorio"':' title="Opcional"'}>${au&&!T[x.k]?'<span>Automático</span>':T[x.k]??''}</td>`}).join('')}<td></td></tr>`}
 // Panel Nueva cancelación (o Editando): mismos títulos, orden y ancho que la tabla de abajo, como en Ingresos
 function cpanel(){if(!(NI.k==='cancelaciones'&&canEdit()))return '';const C=XP.cancelaciones.C,r=NI.id&&byId(D.cancelaciones,NI.id);
  return `<div class="npn"><div class="nph"><div class="npt"><b>${r?'Editando cancelación '+esc(gno(r.num,'C')):'Nueva cancelación'}</b><span class="npl"><span class="nlr">*</span> Obligatorio${NGR}<span class="nlf">${ccl()}</span></span></div><div class="npb"><button type="button" class="g" onclick="nclose()">Cancelar</button><button type="button" class="npg" onclick="nsave()">${r?'Guardar cambios':'Guardar'}</button></div></div>
- <div class="npw"><table class="sheet ssh npx" style="width:${C.reduce((a,c)=>a+c.w,0)+XAW()}px"><colgroup>${C.map(c=>`<col style="width:${c.w}px">`).join('')}<col style="width:${XAW()}px"></colgroup><thead><tr>${C.map((c,i)=>c.g?(C.findIndex(x=>x.g===c.g)===i?`<th colspan="${C.filter(x=>x.g===c.g).length}" class="sgh ${GRP[c.g][2]}">${GRP[c.g][0]}</th>`:''):`<th rowspan="2" class="${c.cls||''}">${c.h}</th>`).join('')}<th rowspan="2"></th></tr><tr>${C.filter(c=>c.g).map(c=>`<th class="${GRP[c.g][1]}">${c.h}</th>`).join('')}</tr></thead><tbody data-ck="xb_cancelaciones">${crow()}</tbody></table></div></div>`}
+ <div class="npw"><table class="sheet ssh npx" style="width:${C.reduce((a,c)=>a+c.w,0)+XAW()}px"><colgroup>${C.map(c=>`<col style="width:${c.w}px">`).join('')}<col style="width:${XAW()}px"></colgroup><thead><tr>${C.map((c,i)=>c.g?(C.findIndex(x=>x.g===c.g)===i?`<th colspan="${C.filter(x=>x.g===c.g).length}" class="sgh ${GRP[c.g][2]}">${GRP[c.g][0]}</th>`:''):`<th rowspan="2" class="${c.cls||''}">${c.h}</th>`).join('')}<th rowspan="2"></th></tr><tr>${C.filter(c=>c.g).map(c=>`<th class="${GRP[c.g][1]}">${c.h}</th>`).join('')}</tr></thead><tbody data-ck="xb_cancelaciones">${crow()}</tbody></table></div>${cplan()}</div>`}
+// Plan de varios perfiles: aviso debajo de la fila con todos los que se cancelan
+function cplan(){const s=D.suscripciones.find(x=>x.id===NI.v.suscripcion_id),p=s&&splan(s),n=unn(p);if(n<2||!['activa','por cancelar'].includes(s.estado))return '';
+ const G=cgrp(s,NI.id),T=G.map(x=>ctag(CA(x),sidt(x))).join(' '),m=unpp(p);
+ return `<div class="cplan">${G.length>1?`<b>${esc(pvn(p))} lleva ${n} perfiles. Se cancelan juntos:</b> ${T}${G.length<n?`<span class="mu">Al cliente le ${n-G.length===1?'falta 1':'faltan '+(n-G.length)}</span>`:m!=null?`<span>Plan completo: <b>${money(m)}</b> al mes</span>`:''}`:`<b>${esc(pvn(p))} lleva ${n} perfiles, pero aquí solo se cancela uno:</b> ${T}`}</div>`}
 function cch(e){const n=e.target.name;if(!n)return;NI.v[n]=e.target.value;
- if(n==='cliente_id'){const A=D.suscripciones.filter(x=>x.cliente_id===NI.v.cliente_id),V=A.filter(x=>['activa','por cancelar'].includes(x.estado));if(!A.some(x=>x.id===NI.v.suscripcion_id))NI.v.suscripcion_id=V.length===1?V[0].id:'';xres('cancelaciones');cnext(NI.v.suscripcion_id?'suscripcion_id':'cliente_id');return}
+ if(n==='cliente_id'){const A=D.suscripciones.filter(x=>x.cliente_id===NI.v.cliente_id),V=A.filter(x=>['activa','por cancelar'].includes(x.estado));if(!A.some(x=>x.id===NI.v.suscripcion_id))NI.v.suscripcion_id=V.length&&cgrp(V[0]).length===V.length?V[0].id:'';xres('cancelaciones');cnext(NI.v.suscripcion_id?'suscripcion_id':'cliente_id');return}
  if(n==='suscripcion_id'){xres('cancelaciones')}
  cnext(n)}
 const CORD=['cliente_id','suscripcion_id','fecha','motivo','detalle'];
@@ -2859,61 +2892,66 @@ function cnext(n){const tr=$('#main tr.ni');if(!tr)return;const Q=CORD.slice(COR
  for(const q of Q){const h=tr.querySelector(`[name=${q}]`);if(!h)continue;const td=h.closest('td'),el=h.type==='hidden'?td&&td.querySelector('.dpi,.cbi'):h;if(el&&!el.disabled&&!el.readOnly){setTimeout(()=>el.focus(),0);return}}}
 // Confirmación antes de guardar una cancelación, con el mensaje para el cliente abajo (listo para copiar).
 // La fecha es el último día de lo pagado (o la fecha de solicitud si ya venció). El radicado es el siguiente consecutivo C.
-const cfin=(s,o)=>{const f=s&&spc(s);return f&&f>(o.fecha||today())?f:(o.fecha||today())},
- cmtx=(s,o,n)=>{const a=s&&CA(s),pl=a?pn(pa(a)):'',pl0=s?planof(s)||'':'';return tlim(mtpl(AJ('msg_canc'),{plataforma:pl,perfil:s?sidt(s):'',plan:pl0,fecha:fdate(cfin(s,o)),radicado:gno(n,'C')}))};
+// En un plan de varios perfiles van todos en el mismo mensaje.
+const cfin=(s,o)=>{const h=o.fecha||today();return [s,...CSUS(o)].reduce((m,x)=>{const f=x&&spc(x);return f&&f>m?f:m},h)},
+ cmtx=(s,o,n)=>{const a=s&&CA(s),pl=a?pn(pa(a)):'',pl0=s?planof(s)||'':'',va=CSUS(o).length>1;return tlim(mtpl(va?String(AJ('msg_canc')).replace(/\{perfil\} \{plan\}/g,'{perfil}, plan {plan}'):AJ('msg_canc'),{plataforma:pl,perfil:va?csids(o):s?sidt(s):'',plan:pl0,fecha:fdate(cfin(s,o)),radicado:gno(n,'C')}))};
 // Mensaje de una cancelación ya guardada (columna Mensaje). No sale en las Recuperadas ni en las que crea Reubicar: ahí el cliente no cancela.
 // Si con ella se generó una deuda (se guardan una detrás de la otra) y sigue sin pagar, la incluye.
 const cmsgok=r=>!!CSU(r)&&r.estado!=='recuperada'&&!/^Reubicado a /.test(r.detalle||''),
- cmsgR=r=>{const s=CSU(r);if(!s)return '';const t0=Date.parse(r.created_at),d=(D.deudas||[]).find(x=>{const t=Date.parse(x.created_at)-t0;return x.suscripcion_id===s.id&&x.registrado!==false&&x.estado==='en mora'&&t>=0&&t<60000});return cmtx(s,r,r.num)+(d?'\n\n'+dfac(d):'')};
+ cmsgR=r=>{const s=CSU(r);if(!s)return '';const t0=Date.parse(r.created_at),d=(D.deudas||[]).find(x=>{const t=Date.parse(x.created_at)-t0;return chas(r,x.suscripcion_id)&&x.registrado!==false&&x.estado==='en mora'&&t>=0&&t<60000});return cmtx(s,r,r.num)+(d?'\n\n'+dfac(d):'')};
 // Deuda al registrar una cancelación: si la fecha de pago ya había pasado el día de la solicitud, se propone una deuda por los días sin pagar,
 // desde la fecha de pago hasta la fecha de solicitud (30 días = un mes, igual que en Deudas). Valor = precio por día del plan × días.
 // No se propone si la suscripción no tiene plan o si ya tiene una deuda que cubre esos días. Solo al registrar, no al editar.
 const cddias=(de,ha)=>{let m=0;while(ames(de,m+1)<=ha)m++;return m*30+dd(ames(de,m),ha)},
- cdeu=(s,o)=>{if(!s)return null;const de=spc(s),ha=o.fecha||today();if(!de||de>=ha)return null;const p=splan(s),
-  ya=(D.deudas||[]).find(x=>x.suscripcion_id===s.id&&x.registrado!==false&&x.desde&&x.desde<ha&&(x.hasta||x.desde)>de);
-  return{cliente_id:o.cliente_id,suscripcion_id:s.id,plan_id:p?p.id:null,desde:de,dias:cddias(de,ha),tipo:'por cobrar',abonado:0,estado:'en mora',registrado:true,ya,sinplan:!p}},
- cdrow=d=>{const{ya,sinplan,...r}=d;return{...r,...dval(r)}};
+ // G = perfiles que se cancelan. El precio por día es el del plan completo: se genera una sola deuda por todos, y si solo deben algunos
+ // (o deben menos días) se cobra esa parte (w).
+ cdeu=(G,o)=>{const ha=o.fecha||today(),V=G.filter(x=>spc(x)&&spc(x)<ha).sort((a,b)=>spc(a).localeCompare(spc(b)));if(!V.length)return null;const s=V[0],de=spc(s),p=splan(s),n=unn(p),dias=cddias(de,ha),
+  ya=(D.deudas||[]).find(x=>V.some(y=>y.id===x.suscripcion_id)&&x.registrado!==false&&x.desde&&x.desde<ha&&(x.hasta||x.desde)>de);
+  return{cliente_id:o.cliente_id,suscripcion_id:s.id,plan_id:p?p.id:null,desde:de,dias,tipo:'por cobrar',abonado:0,estado:'en mora',registrado:true,ya,sinplan:!p,w:n<2?1:Math.min(1,V.reduce((t,x)=>t+cddias(spc(x),ha),0)/(n*dias))}},
+ cdrow=d=>{const{ya,sinplan,w=1,...r}=d,v=dval(r);if(w<1&&v.monto!=null)v.monto=Math.round(v.monto*w/50)*50;return{...r,...v}};
 let CDQ=null;   // deuda propuesta en la ventana abierta: {d, n (número D que tendrá), s, o, cn (número C)}
-function cdtx(){const q=CDQ,on=q&&q.on,t=cmtx(q.s,q.o,q.cn);if(!on)return t;return t+'\n\n'+dfac({...cdrow(q.d),num:q.n})}
+function cdtx(){const q=CDQ,on=q&&q.on,t=cmtx(q.s,q.o,q.cn);if(!on)return t;return t+'\n\n'+dfac({...cdrow(q.d),num:q.n},csids(q.o))}
 const cdfit=()=>{const ta=$('#cdlg textarea.cmsg');if(ta){ta.style.height='auto';ta.style.height=ta.scrollHeight+2+'px'}};   // el mensaje se ve completo, sin barra
 function cdup(){const g=$('#cdlg'),q=CDQ;if(!g||!q)return;const ck=g.querySelector('[name=cdg]'),di=g.querySelector('[name=cdd]');
  q.on=!!(ck&&ck.checked);if(di){const v=Math.max(1,Math.round(Number(di.value)||0));if(di.value!==''&&String(v)!==di.value)di.value=v;if(di.value!=='')q.d.dias=v}
  const r=cdrow(q.d),bx=g.querySelector('.cdbx');if(bx)bx.classList.toggle('off',!q.on);
  const P=g.querySelector('#cdp'),V=g.querySelector('#cdv');if(P)P.textContent=`${fdate(r.desde)} al ${fdate(r.hasta)}`;if(V)V.textContent=money(r.monto);
  CMT=cdtx();const ta=g.querySelector('textarea.cmsg');if(ta)ta.value=CMT;cdfit();const ok=g.querySelector('[data-r="1"]');if(ok)ok.textContent=q.on?'Sí, registrar y generar deuda':'Sí, registrar'}
-async function cconf(o,s,n,ed,dn){const c=D.clientes.find(x=>x.id===o.cliente_id)||{},
-  L=[['Cliente',[c.documento,c.nombre].filter(Boolean).join(' · ')],['Suscripción',s?isl(s):''],['Fecha de solicitud',fdate(o.fecha)],['Motivo',o.motivo],['Detalle',o.detalle]].filter(x=>x[1]);
- const d=ed?null:cdeu(s,o),pd=d&&!d.ya&&!d.sinplan;CDQ=d?{d,n:dn,s,o,cn:n,on:pd}:null;const r=pd&&cdrow(d),pl=pd&&D.planes.find(x=>x.id===d.plan_id);
+async function cconf(o,s,n,ed,dn){const c=D.clientes.find(x=>x.id===o.cliente_id)||{},G=CSUS(o),va=G.length>1,
+  L=[['Cliente',[c.documento,c.nombre].filter(Boolean).join(' · ')],['Suscripción',!s?'':va?`${pn(pa(CA(s)))} ${planof(s)} · Perfiles ${csids(o)}`:isl(s)],['Fecha de solicitud',fdate(o.fecha)],['Motivo',o.motivo],['Detalle',o.detalle]].filter(x=>x[1]);
+ const d=ed?null:cdeu(G,o),pd=d&&!d.ya&&!d.sinplan;CDQ=d?{d,n:dn,s,o,cn:n,on:pd}:null;const r=pd&&cdrow(d),pl=pd&&D.planes.find(x=>x.id===d.plan_id);
  const DB=!d?'':d.ya?`<p class="cdno">Ya hay una deuda (${esc(gno(d.ya.num,'D'))}) que cubre los días sin pagar desde el ${fdate(d.desde)}: no se genera otra.</p>`:d.sinplan?`<p class="cdno">Debía pagar el ${fdate(d.desde)}, pero la suscripción no tiene plan: no se puede calcular la deuda. Si hace falta, regístrala a mano en Deudas.</p>`
   :`<div class="cdbx"><label class="cdck"><input type="checkbox" name="cdg" checked onchange="cdup()"> Generar deuda por los días sin pagar</label>
   <dl class="cddl"><dt>Debía pagar</dt><dd>${fdate(d.desde)}</dd><dt>Periodo adeudado</dt><dd id="cdp">${fdate(r.desde)} al ${fdate(r.hasta)}</dd><dt>Días</dt><dd><input type="number" name="cdd" min="1" step="1" value="${d.dias}" oninput="cdup()" onkeydown="if(event.key==='Enter')event.preventDefault()"></dd>
-  <dt>Plan</dt><dd>${esc(pl?pvn(pl):'')}${pl&&Number(pl.precio)?` (${money(pl.precio)} / 30 días)`:''}</dd><dt>Valor</dt><dd id="cdv" class="cdva">${money(r.monto)}</dd></dl>
+  <dt>Plan</dt><dd>${esc(pl?pvn(pl):'')}${pl&&unn(pl)>1&&d.w===1?` completo (${money(unpp(pl))} / 30 días)`:pl&&Number(pl.precio)?` (${money(pl.precio)}${unn(pl)>1?' por perfil':''} / 30 días)`:''}</dd><dt>Valor</dt><dd id="cdv" class="cdva">${money(r.monto)}</dd></dl>
   <p class="cdn">Queda en Deudas como ${esc(gno(dn,'D'))}, Por cobrar y En mora. Puedes cambiar los días si hace falta.</p></div>`;
  const t=CDQ?cdtx():cmtx(s,o,n);CMT=t;
- const pr=preg(ed?`¿Guardar los cambios de ${gno(n,'C')}?`:'¿Registrar esta cancelación?',`<dl class="icf">${L.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl><p class="mu" style="margin:8px 0 0">${ed?'':s&&cvig(s)?`La suscripción sigue Activa (A*) hasta el ${fdate(spc(s))}; ese día pasa sola a C.`:'La suscripción pasa a C (Por cancelar).'}</p>${ed||d?'':'<p class="mu" style="margin:4px 0 0">No hay días sin pagar: no se genera deuda.</p>'}${DB}
+ const pr=preg(ed?`¿Guardar los cambios de ${gno(n,'C')}?`:va?'¿Cancelar el plan completo?':'¿Registrar esta cancelación?',`<dl class="icf">${L.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl><p class="mu" style="margin:8px 0 0">${ed?'':esc(cqued(G))}</p>${ed||d?'':'<p class="mu" style="margin:4px 0 0">No hay días sin pagar: no se genera deuda.</p>'}${DB}
  <div class="cmh"><b>Mensaje para el cliente</b><button type="button" class="g" onclick="ccopy(CMT,'Mensaje copiado')">Copiar mensaje</button></div><textarea readonly class="cmsg">${esc(t)}</textarea>`,ed?'Sí, guardar':pd?'Sí, registrar y generar deuda':'Sí, registrar',false);cdfit();const ok=await pr;
  const q=CDQ;CDQ=null;if(!ok)return false;return{deuda:q&&q.on?cdrow(q.d):null}}
 let CMT='';
 // Editar una cancelación: se abre en la misma fila de arriba, igual que al registrarla (la fila original se oculta mientras tanto)
 function cedit(id){const r=D.cancelaciones.find(x=>x.id===id);if(!r||!canEdit())return;const v={};['cliente_id','suscripcion_id','fecha','motivo','detalle'].forEach(k=>v[k]=r[k]??'');NI={k:'cancelaciones',id,v};view();sup();nfoc()}
+const cpend=(G,id)=>{for(const x of G){const c=D.cancelaciones.find(y=>y.id!==id&&y.estado==='por cancelar'&&chas(y,x.id));if(c)return`${sidt(x)} ya tiene una cancelación pendiente (${gno(c.num,'C')}).`}return ''};
 async function cupd(o){const id=NI.id,r=D.cancelaciones.find(x=>x.id===id)||{},s1=D.suscripciones.find(x=>x.id===o.suscripcion_id);if(s1&&s1.cliente_id!==o.cliente_id)return toast('Esa suscripción no es de este usuario.');
- const ab=D.cancelaciones.find(x=>x.id!==id&&x.suscripcion_id===o.suscripcion_id&&x.estado==='por cancelar');if(ab)return toast(`${sidt(s1)} ya tiene una cancelación pendiente (${gno(ab.num,'C')}).`);
+ const G=cgrp(s1,id),ab=cpend(G,id);if(ab)return toast(ab);o.otras=G.filter(x=>x.id!==o.suscripcion_id).map(x=>x.id);
  if(!await cconf(o,s1,r.num,1))return;
  const{error}=await db.from('cancelaciones').update(o).eq('id',id);if(error)return toast(emsg(error));
- let e2=null;if(r.suscripcion_id!==o.suscripcion_id){const s0=D.suscripciones.find(x=>x.id===r.suscripcion_id);
-  if(s0&&r.estado!=='cancelada'&&['por cancelar','activa'].includes(s0.estado)&&!D.cancelaciones.some(x=>x.id!==id&&x.suscripcion_id===s0.id&&x.estado==='por cancelar')){({error:e2}=await db.from('suscripciones').update({estado:'activa'}).eq('id',s0.id));if(!e2)s0.estado='activa'}
-  const ne=cdest(s1,r.estado||'por cancelar');if(!e2){({error:e2}=await db.from('suscripciones').update({estado:ne}).eq('id',o.suscripcion_id));if(!e2&&s1)s1.estado=ne}}
+ let e2=null;const old=CIDS(r),nw=CIDS(o);if(old.some(x=>!nw.includes(x))||nw.some(x=>!old.includes(x))){
+  for(const s0 of CSUS(r))if(!nw.includes(s0.id)&&r.estado!=='cancelada'&&['por cancelar','activa'].includes(s0.estado)&&!cpend([s0],id)){const{error:e}=await db.from('suscripciones').update({estado:'activa'}).eq('id',s0.id);if(e)e2=e;else s0.estado='activa'}
+  for(const x of G){const ne=cdest(x,r.estado||'por cancelar'),{error:e}=await db.from('suscripciones').update({estado:ne}).eq('id',x.id);if(e)e2=e;else x.estado=ne}}
  Object.assign(r,o);NI={k:null,v:{}};view();nbg('cancelaciones','suscripciones');toast(e2?'Cancelación actualizada, pero no se pudo cambiar la suscripción: '+emsg(e2):`✓ Cancelación ${gno(r.num,'C')} actualizada`)}
 async function csave(o){if(NI.id)return cupd(o);const s1=D.suscripciones.find(x=>x.id===o.suscripcion_id);if(s1&&s1.cliente_id!==o.cliente_id)return toast('Esa suscripción no es de este usuario.');
- const ab=D.cancelaciones.find(x=>x.id!==NI.id&&x.suscripcion_id===o.suscripcion_id&&x.estado==='por cancelar');if(ab)return toast(`${sidt(s1)} ya tiene una cancelación pendiente (${gno(ab.num,'C')}).`);
- await rl('cancelaciones','deudas');const pn0=D.cancelaciones.reduce((m,x)=>Math.max(m,Number(x.num)||0),0)+1,dn0=D.deudas.reduce((m,x)=>Math.max(m,Number(x.num)||0),0)+1,cf=await cconf(o,s1,pn0,0,dn0);if(!cf)return;
+ await rl('cancelaciones','deudas','suscripciones');const s=D.suscripciones.find(x=>x.id===o.suscripcion_id);if(!s)return toast('Esa suscripción ya no existe.');
+ const G=cgrp(s),ab=cpend(G);if(ab)return toast(ab);o.otras=G.filter(x=>x.id!==s.id).map(x=>x.id);
+ const pn0=D.cancelaciones.reduce((m,x)=>Math.max(m,Number(x.num)||0),0)+1,dn0=D.deudas.reduce((m,x)=>Math.max(m,Number(x.num)||0),0)+1,cf=await cconf(o,s,pn0,0,dn0);if(!cf)return;
  const{data:ins,error}=await db.from('cancelaciones').insert({...o,estado:'por cancelar'}).select();if(error)return toast(emsg(error));
- const ne=cdest(s1,'por cancelar'),{error:e2}=await db.from('suscripciones').update({estado:ne}).eq('id',o.suscripcion_id);if(!e2&&s1)s1.estado=ne;
+ let e2=null;const qd=cqued(G);for(const x0 of G){const x=D.suscripciones.find(y=>y.id===x0.id)||x0,ne=cdest(x,'por cancelar'),{error:e}=await db.from('suscripciones').update({estado:ne}).eq('id',x.id);if(e)e2=e;else x.estado=ne}
  let dr=null,e3=null;if(cf.deuda){const r3=await db.from('deudas').insert(cf.deuda).select();e3=r3.error;dr=r3.data&&r3.data[0];if(dr)nloc('deudas',[dr])}   // deuda por los días sin pagar
  nloc('cancelaciones',ins);NI=nini('cancelaciones');view();nfoc();nbg('cancelaciones','suscripciones','deudas');
  const rn=ins&&ins[0]&&ins[0].num;   // al terminar siempre se abre la ventana con el mensaje definitivo, como en Ingresos
- cmsgd(cmtx(s1,o,rn||pn0)+(dr?'\n\n'+dfac(dr):''),cf.deuda&&!dr?'La deuda no se pudo crear: este mensaje es solo el de la cancelación.':'Cópialo y envíaselo por WhatsApp para confirmarle la cancelación.');
- toast(e2?'Cancelación registrada, pero no se pudo cambiar la suscripción: '+emsg(e2):e3?'Cancelación registrada, pero la deuda no se pudo crear: '+emsg(e3)+'. Regístrala a mano en Deudas.':`✓ Cancelación registrada: ${s1?sidt(s1):'la suscripción'} ${ne==='activa'?`sigue Activa hasta el ${fdate(spc(s1))} y ese día pasa sola a Por cancelar`:'quedó Por cancelar'}.${dr?` Deuda ${gno(dr.num,'D')} por ${money(dr.monto)} (${dr.dias} ${Number(dr.dias)===1?'día':'días'}) creada en Deudas.`:''} Puedes seguir con la siguiente o cerrar el panel.`)}
+ cmsgd(cmtx(s,o,rn||pn0)+(dr?'\n\n'+dfac(dr,csids(o)):''),cf.deuda&&!dr?'La deuda no se pudo crear: este mensaje es solo el de la cancelación.':'Cópialo y envíaselo por WhatsApp para confirmarle la cancelación.');
+ toast(e2?'Cancelación registrada, pero no se pudo cambiar la suscripción: '+emsg(e2):e3?'Cancelación registrada, pero la deuda no se pudo crear: '+emsg(e3)+'. Regístrala a mano en Deudas.':`✓ Cancelación registrada: ${csids(o)}. ${qd}${dr?` Deuda ${gno(dr.num,'D')} por ${money(dr.monto)} (${dr.dias} ${Number(dr.dias)===1?'día':'días'}) creada en Deudas.`:''} Puedes seguir con la siguiente o cerrar el panel.`)}
 const xcol=k=>Object.fromEntries(XP[k].C.map(c=>[c.k,{t:c.t,n:c.n}]));
 const xlist=k=>{const w=nrm(XQ[k]||'').split(/\s+/).filter(Boolean),C=XP[k].C,fc=NI.k===k&&k==='cancelaciones'&&NI.v.cliente_id;return tfa(k,D[k].filter(r=>{if(fc&&r.cliente_id!==fc)return false;if(NI.k===k&&NI.id===r.id)return false;if(!w.length)return true;const h=nrm(C.map(c=>c.t(r)).join(' '));return w.every(x=>h.includes(x))}),xcol(k))};
 function xrows(k,L0){const we=canEdit(),C=XP[k].C;
@@ -3051,7 +3089,7 @@ function fichav(){const c=byId(D.clientes,FID);if(!c)return;const we=canEdit(),b
    pag:['Pagos',P.length,()=>tb(['Fecha','Comprobante','Pagó','Cubre','Valor'],P.slice(0,60).map(p=>[fdate(p.fecha),p.comprobante!=null?esc(cpno(p.comprobante)):'—',p.deuda_id?'Deuda '+esc(IDN(p)):esc(sidt(SU(p))||'—'),p.cubre_desde?`${fdate(p.cubre_desde)} a ${fdate(p.cubre_hasta)}`:'—',`<b>${money(p.monto)}</b>`]),'Todavía no tiene pagos.')+(P.length>60?`<p class="mu fvac">Se muestran los últimos 60 de ${P.length}. Los demás están en Ingresos.</p>`:'')],
    deu:['Deudas',DE.length,()=>tb(['N.º','Plan','Periodo','Valor','Abonado','Estado'],DE.map(d=>{const q=ndpl(d);return[esc(gno(d.num,'D')),esc([q.pf,q.pl].filter(Boolean).join(' · ')||'—'),d.desde?`${fdate(d.desde)} a ${fdate(d.hasta)}`:'—',money(d.monto),money(d.abonado||0),pill(d.estado)]}),'No tiene deudas.')],
    cup:['Cupones',CU.length,()=>tb(['Código','Oferta','Solicitado','Estado'],CU.map(u=>[`<b>${esc(u.codigo)}</b>`,esc((byId(D.ofertas||[],u.oferta_id)||{}).nombre||'—'),fdate(cdia(u.created_at)),ocest(u)]),'No ha solicitado cupones.')],
-   can:['Cancelaciones',CN.length,()=>tb(['N.º','Solicitud','Suscripción','Motivo','Estado'],CN.map(x=>[esc(gno(x.num,'C')),fdate(x.fecha),esc(CSU(x)?sidt(CSU(x)):'—'),esc(x.motivo||'—'),pill(x.estado)]),'Nunca ha cancelado.')]};
+   can:['Cancelaciones',CN.length,()=>tb(['N.º','Solicitud','Suscripción','Motivo','Estado'],CN.map(x=>[esc(gno(x.num,'C')),fdate(x.fecha),esc(csids(x)||'—'),esc(x.motivo||'—'),pill(x.estado)]),'Nunca ha cancelado.')]};
  let g=$('#fdlg');if(!g||!g.open)g=wdlg('fdlg','');g.className='fdlg';
  g.innerHTML=`<div class="fin2"><header><div class="fav">${esc(String(c.nombre||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase())}</div><div class="fnm"><h3>${esc(c.nombre||'Sin nombre')}</h3><div>${pill(cest(c))}${mo?` <span class="pill bad">${tdias(mo)} en mora</span>`:''}${c.retencion_en?' <span class="pill warn">Podría irse</span>':''} <span class="mu">Usuario desde hace ${age(edad(c))}</span></div></div><button type="button" class="g" data-x aria-label="Cerrar">✕</button></header>
  <div class="fct">${cp(c.documento,'Documento')}${cp(c.whatsapp,'WhatsApp')}${cp(c.email,'Correo')}${cp(c.email2,'Correo secundario')}</div>
@@ -4406,6 +4444,8 @@ const ulc=()=>D.suscripciones.filter(s=>s.estado==='por cancelar'&&s.cuenta_id),
  ulcli=S=>{const G=new Map;for(const x of ulotros(S)){if(!G.has(x.cliente_id))G.set(x.cliente_id,{id:x.cliente_id,c:CL(x),S:[]});G.get(x.cliente_id).S.push(x)}return [...G.values()]},
  ulmsg=(g,pw)=>{const s=g.S[0],a=CA(s),pl=(D.plataformas.find(x=>x.id===pa(a))||{}).nombre||'la plataforma',n=(g.c.nombre||'').trim().split(/\s+/)[0],pf=sinpf(s)?[]:g.S.map(x=>[x.perfil_id,x.perfil].filter(Boolean).join(' ')).filter(Boolean);
   return `Hola${n?' '+n:''}, te informamos que actualizamos los datos de acceso de tu cuenta de ${pl}. Tus nuevos datos son:\n\nCorreo: ${a.email||''}\nContraseña: ${pw}${pf.length?(pf.length>1?'\nPerfiles: ':'\nPerfil: ')+pf.join(', '):''}`},
+ // Perfiles del mismo plan cancelado que faltan por liberar: la cancelación se cierra con el último
+ ulfal=(cp,S)=>cp?CSUS(cp).filter(x=>!S.some(s=>s.id===x.id)&&['activa','por cancelar'].includes(x.estado)):[],
  ulsug=()=>{const s=UL.sid&&byId(D.suscripciones,UL.sid),a=s&&CA(s);return pwgen(a?cid(a):'',null,a?pa(a):null)};   // formato de Configuración → Cuentas
 function ullist(){const w=nrm(UL.q).split(/\s+/).filter(Boolean);
  const ok=s=>{if(!w.length)return true;const c=CL(s),t=nrm([sidt(s),gno(s.num,'S'),c.documento,c.nombre,uplt(s)].join(' '));return w.every(x=>t.includes(x))},L=ulc().sort((a,b)=>String(spc(a)||'').localeCompare(String(spc(b)||'')));
@@ -4455,7 +4495,7 @@ function ulprev(S){const a=CA(S[0]),va=S.length>1,pw=UL.pwv.trim(),I=ulitems(S),
   ${s.perfil_clave?R('Clave',esc(s.perfil_clave),'<span class="mu">Vacía</span>'):''}
   ${rckna(s)?'':R('Regla ✓',s.regla_estado==='activa'?'Marcada':'Sin marcar','Sin marcar')}
   ${R(esc(gno(s.num,'S')),pill(s.estado),pill('cancelada')+'<small class="mu ulsm">Guarda sus ingresos</small>')}
-  ${R('Cancelación',cp?`Pendiente ${esc(gno(cp.num,'C'))}`:'<span class="mu">Sin registro</span>',cp?'Cancelada':undefined)}`};
+  ${R('Cancelación',cp?`Pendiente ${esc(gno(cp.num,'C'))}`:'<span class="mu">Sin registro</span>',cp?(ulfal(cp,S).length?`Sigue pendiente<small class="mu ulsm">Se cierra al liberar ${esc(jy(ulfal(cp,S).map(sidt)))}</small>`:'Cancelada'):undefined)}`};
  return `${P.length?`<div class="uot">${va?P.map(s=>`${esc(sidt(s))} todavía tiene <b>${tdias(uldias(s))}</b> pagados (hasta ${esc(fdate(spc(s)))}).`).join('<br>')+`<br>Si liberas ahora, ${P.length===1?'ese cliente pierde':'esos clientes pierden'} esos días.`:`Todavía tiene <b>${tdias(uldias(P[0]))}</b> pagados (hasta ${esc(fdate(spc(P[0])))}). Si liberas el cupo ahora, el cliente pierde esos días.`}</div>`:''}
  <div class="upt"><div class="upr uph"><span></span><span>Antes</span><span>Después</span></div>
   ${UL.pw?R('Contraseña',esc(a.clave||'—'),pw?`<b>${esc(pw)}</b>`:'<span class="ubd">Falta escribirla</span>'):''}
@@ -4491,8 +4531,8 @@ async function ulrun(){if(!canEdit())return;const S=ulS();if(!S.length)return to
 async function ullib(s,a,pw,ac,gr){const cp=CPEN(s),o=sidt(s),ant={s:{estado:s.estado,regla_estado:s.regla_estado||null,notas:s.notas||null},cn:cp?{id:cp.id,estado:cp.estado}:null,...ac,...(gr?{grupo:gr}:{})};
  const nota=`Cupo liberado · ${fdate(today())}`;
  const{error:e1}=await db.from('suscripciones').update({estado:'cancelada',regla_estado:null,notas:s.notas?nota+' | '+s.notas:nota}).eq('id',s.id);
- if(e1)return{o,no:emsg(e1)};
- let e2=null;if(cp)({error:e2}=await db.from('cancelaciones').update({estado:'cancelada'}).eq('id',cp.id));
+ if(e1)return{o,no:emsg(e1)};s.estado='cancelada';
+ let e2=null;if(cp&&!ulfal(cp,[s]).length)({error:e2}=await db.from('cancelaciones').update({estado:'cancelada'}).eq('id',cp.id));
  const p=D.planes.find(x=>x.id===upl(s)),pz=p&&PDISP.includes(String(p.nombre||'').trim().toLowerCase());
  const{data:nd,error:e3}=await db.from('suscripciones').insert({cliente_id:null,cuenta_id:a.id,perfil_id:s.perfil_id,perfil_clave:null,perfil:null,estado:'disponible',monto:0,periodicidad:'mensual',plan_id:pz?p.id:null,inicio:null,proximo_cobro:null,regla_estado:null}).select('id').single();
  const{data:lr,error:e4}=await db.from('liberaciones').insert({fecha:today(),suscripcion_id:s.id,cliente_id:s.cliente_id,cuenta_id:a.id,cancelacion_id:cp?cp.id:null,disponible_id:nd?nd.id:null,id_perfil:o,clave_cambiada:!!pw,por:UEM||null,antes:ant}).select('id').single();if(e4)console.warn('Historial de cupos liberados:',emsg(e4));
@@ -4516,8 +4556,8 @@ async function uldes(...ids){if(!canEdit())return;const R=(D.liberaciones||[]).f
  if(UL.done&&UL.done.its.some(x=>ok.some(o=>o.id===x.lid))){const q=UL.done.its.filter(x=>!ok.some(o=>o.id===x.lid));UL=q.length?{...UL,done:{...UL.done,its:q}}:{...UL,done:null,sid:ok[0].sid,m:Object.fromEntries(ok.map(o=>[o.sid,true])),pw:null,pwv:'',av:{},ck:{}}}
  view();toast(er?`No se pudo deshacer${ok.length?' todo':''}: ${er}`:`Deshecho: ${ok.map(o=>o.n).join(', ')} ${ok.length>1?'vuelven':'vuelve'} a Por cancelar.`)}
 function uldone(){const D0=UL.done,its=D0.its,va=its.length>1,sb=id=>id&&D.suscripciones.find(x=>x.id===id),ds=its.map(x=>sb(x.did)).filter(Boolean),d=ds[0],os=esc(its.map(x=>x.o).join(', ')),ld=its.filter(x=>x.lid).map(x=>x.lid),
-  bi=its.find(x=>x.sid===UN.lib),bd=bi&&sb(bi.did),bk=bd&&bd.estado==='disponible'&&!UN.done&&UN.cli&&D.clientes.find(x=>x.id===UN.cli);
- return `<section class="pn3 udn"><div class="udh"><div><h4>✓ ${va?`${its.length} cupos liberados`:`Cupo ${os} liberado`}</h4><p class="mu">${its.map(x=>{const s=sb(x.sid);return s?`${esc(CL(s).nombre||'')} salió de ${esc(x.o)} y ${esc(gno(s.num,'S'))} quedó Cancelada. `:''}).join(va?'<br>':'')}${va?'<br>':''}<b>${os}</b> ${va?'quedaron Disponibles':'quedó Disponible'}${D0.pw?' y la contraseña de la cuenta quedó guardada':''}.</p></div><span class="row" style="margin:0">${ld.length?`<button type="button" class="g" onclick="uldes(${ld.map(x=>`'${x}'`).join(',')})">Deshacer${ld.length>1?' todo':''}</button>`:''}${bk?`<button type="button" class="g" onclick="ulreset()">Liberar otro</button><button type="button" onclick="unback('${bd.id}')">Volver a Nueva suscripción · ${esc(bk.nombre||'')}</button>`:'<button type="button" onclick="ulreset()">Liberar otro</button>'}</span></div>${d?ucta(d,'Liberado',false,ds.map(x=>x.id)):''}</section>`}
+  bi=its.find(x=>x.sid===UN.lib),bd=bi&&sb(bi.did),fal=[...new Set(its.map(x=>sb(x.sid)).filter(Boolean).flatMap(x=>ulfal(CPEN(x),[])))].filter(x=>x.estado==='por cancelar'),bk=bd&&bd.estado==='disponible'&&!UN.done&&UN.cli&&D.clientes.find(x=>x.id===UN.cli);
+ return `<section class="pn3 udn"><div class="udh"><div><h4>✓ ${va?`${its.length} cupos liberados`:`Cupo ${os} liberado`}</h4><p class="mu">${its.map(x=>{const s=sb(x.sid);return s?`${esc(CL(s).nombre||'')} salió de ${esc(x.o)} y ${esc(gno(s.num,'S'))} quedó Cancelada. `:''}).join(va?'<br>':'')}${va?'<br>':''}<b>${os}</b> ${va?'quedaron Disponibles':'quedó Disponible'}${D0.pw?' y la contraseña de la cuenta quedó guardada':''}.${fal.length?`<br>Del mismo plan ${fal.length===1?'falta':'faltan'} por liberar <b>${esc(jy(fal.map(sidt)))}</b>. La cancelación se cierra al liberar el último.`:''}</p></div><span class="row" style="margin:0">${ld.length?`<button type="button" class="g" onclick="uldes(${ld.map(x=>`'${x}'`).join(',')})">Deshacer${ld.length>1?' todo':''}</button>`:''}${fal.map(x=>`<button type="button" class="g" onclick="ulsel('${x.id}',true)">Liberar ${esc(sidt(x))}</button>`).join('')}${bk?`<button type="button" class="g" onclick="ulreset()">Liberar otro</button><button type="button" onclick="unback('${bd.id}')">Volver a Nueva suscripción · ${esc(bk.nombre||'')}</button>`:'<button type="button" onclick="ulreset()">Liberar otro</button>'}</span></div>${d?ucta(d,'Liberado',false,ds.map(x=>x.id)):''}</section>`}
 // Historial: los más recientes primero; se filtra por cuenta, perfil, cliente o suscripción
 function ulhlist(){const w=nrm(ULQ).split(/\s+/).filter(Boolean),L=(D.liberaciones||[]).slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).filter(r=>{if(!w.length)return true;const a=byId(D.cuentas,r.cuenta_id)||{},c=byId(D.clientes,r.cliente_id)||{},su=byId(D.suscripciones,r.suscripcion_id)||{};
   const t=nrm([r.id_perfil,a.codigo,cid(a),a.email,c.nombre,c.documento,gno(su.num,'S'),r.por].join(' '));return w.every(x=>t.includes(x))});
@@ -4529,7 +4569,7 @@ function ulhist(){return `<section class="pn3 uhs"><div class="uht"><h4>Cupos li
 // Antes de borrar guarda una copia completa de la fila y de lo que estaba unido a ella (ingresos, deudas, cancelaciones, reubicaciones, cupos liberados)
 // en la tabla borrados, para poder deshacerlo con todo como estaba.
 let UB={q:'',sid:null,done:null},UBQ='';
-const ubrel=s=>({pagos:(D.pagos||[]).filter(x=>x.suscripcion_id===s.id),deudas:(D.deudas||[]).filter(x=>x.suscripcion_id===s.id),cancelaciones:(D.cancelaciones||[]).filter(x=>x.suscripcion_id===s.id),
+const ubrel=s=>({pagos:(D.pagos||[]).filter(x=>x.suscripcion_id===s.id),deudas:(D.deudas||[]).filter(x=>x.suscripcion_id===s.id),cancelaciones:(D.cancelaciones||[]).filter(x=>chas(x,s.id)),
   reubicaciones:(D.reubicaciones||[]).filter(x=>x.suscripcion_id===s.id),liberaciones:(D.liberaciones||[]).filter(x=>x.suscripcion_id===s.id),liberaciones_disp:(D.liberaciones||[]).filter(x=>x.disponible_id===s.id)});
 // Busca por ID exacto (sin importar mayúsculas): ID del perfil (N123A) o número de suscripción (S0390 o solo 390)
 function ubfind(q){const v=nrm(String(q||'').replace(/\s+/g,''));if(!v)return[];const n=/^s?0*(\d+)$/.test(v)?+v.replace(/\D/g,''):null;
@@ -4709,7 +4749,7 @@ const GUIA=[
   ["Reubicar","Pasa a un cliente a un perfil Disponible de otra cuenta. 1) Busca la suscripción. 2) Elige el destino. 3) Decide si cambias la contraseña anterior. 4) Elige el motivo. Conserva su número, precio y fecha de pago."],
   ["Después de reubicar","El perfil anterior queda en C hasta que lo liberes, para no venderlo mientras el cliente aún pueda entrar. Sigue la lista Antes de terminar."],
   ["Solicitudes del portal","Está dentro de Reubicar: los clientes que pidieron otra cuenta. Marca las tareas de cada uno y pasa a Resuelta. Reiniciar 30 días le permite pedir otra de inmediato."],
-  ["Liberar cupo","Deja Disponible un perfil Por cancelar. 1) Elige la suscripción, o varias de la misma cuenta. 2) Decide si cambias la contraseña. 3) Avisa a los demás clientes. 4) Confirma lo que hiciste en la plataforma."],
+  ["Liberar cupo","Deja Disponible un perfil Por cancelar. 1) Elige la suscripción, o varias de la misma cuenta. 2) Decide si cambias la contraseña. 3) Avisa a los demás clientes. 4) Confirma lo que hiciste en la plataforma. Si el plan cancelado lleva varios perfiles, libera cada uno: la cancelación se cierra con el último."],
   ["Cotizar","Calcula cuánto paga un cliente por suscripciones nuevas, renovaciones y deudas. No registra nada. Puedes copiar la imagen o el mensaje."],
   ["Acoplar en Cotizar","Deja todo pago hasta la misma fecha de una de sus suscripciones. Si quedan menos días de un mes, usa el mes siguiente y te avisa."],
   ["Borrar suscripción","Quita una fila creada por error; sus ingresos y deudas se conservan."],
@@ -4746,6 +4786,7 @@ const GUIA=[
   ["Filtros avanzados","Sirven para buscar por fechas, valores, estado y más, incluidos los Anulados."]]},
  {ic:"cancelaciones",t:"Cancelaciones",d:"Los clientes que piden cancelar.",p:[
   ["Registrar","+ Añadir cancelación abre el panel: escribe el documento, elige la suscripción, la fecha y el motivo. Al guardar tienes el mensaje para el cliente con su radicado."],
+  ["Planes de 2 o 3 perfiles","En ID sale una sola opción con todos los perfiles del plan, por ejemplo P100E y P101C. Se cancelan juntos, con un radicado, un mensaje y una sola deuda si debe días. No se puede cancelar solo uno."],
   ["Si aún tiene días pagados","La suscripción sigue Activa (A*) y pasa sola a Por cancelar cuando vence lo pagado."],
   ["Si canceló tarde","La ventana propone una deuda por los días que usó sin pagar. Quita la marca si no la quieres generar."],
   ["Otras activas","Cuántas suscripciones activas más tiene el cliente, sin contar la que está cancelando ni las que están Por cancelar (C). Pasa el mouse sobre el número para ver cuáles son."],
