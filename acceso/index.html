@@ -1474,6 +1474,7 @@ let NTF='todas';
 // Novedades de cada versión publicada: al publicar un cambio, agrega arriba una entrada (fecha aaaa-mm-dd, título y cambios en español sencillo).
 // Cada entrada sale como notificación "Actualización" durante 30 días, hasta que la persona la archive.
 const VERSIONES=[   // d:1 = la novedad solo le sale al dueño
+ {f:'2026-12-27',t:'Nueva suscripción: Studio busca cupo en cuentas Studio',c:['Al elegir el plan Studio de HBO, la app recomienda un perfil Disponible de una cuenta Studio. Antes recomendaba cuentas HBO.','Si no hay cupo en cuentas Studio, funciona igual que en Netflix: ves los cupos Studio que se pueden liberar o, con un aviso, los Disponibles de otros tipos de cuenta.','Los demás planes siguen igual.']},
  {f:'2026-12-27',t:'Ingresos: ordena las cuentas de destino',c:['En Configuración → Ingresos, en la tabla Cuentas de recaudo, arrastra cada cuenta desde los puntos de la izquierda para cambiar su lugar.','En ese mismo orden salen en Cuenta de destino al registrar un ingreso y en Nueva suscripción. Se guarda solo y vale para todo el equipo.','Mientras no muevas ninguna, siguen como antes. Las cuentas nuevas quedan al final.']},
  {f:'2026-12-26',t:'Logo de Marketitech en el menú',c:['Arriba del menú lateral ahora sale el logo de Marketitech en lugar de la palabra Aplicación.','Con los nombres del menú ocultos, sale el ícono de la M.']},
  {f:'2026-12-26',t:'Liberar cupo: nombre de la regla',c:['En Confirma en la plataforma, la casilla Eliminar correo de la regla ahora muestra el nombre de la regla, con botón para copiarlo y buscarla en Outlook.','Es el mismo nombre de la columna N de Suscripciones. Debajo siguen los correos que debes quitar.']},
@@ -4467,8 +4468,10 @@ function unback(did){UN.lib=null;if(unn(D.planes.find(x=>x.id===UN.pl))>1){const
 // (por ejemplo Netflix Buena / Excelente), van solo esas; si no hay cupo en ellas, se ofrecen las demás con aviso (OT).
 // Oro, Econo y Plan Z: solo los Disponibles de ese mismo plan.
 // Tipo de cuenta de un plan de venta: se aprende de las suscripciones actuales. Ej.: Azul y Rojo se venden en cuentas Buena; Verde y Naranja en Excelente; Cartoon en cuentas HBO.
-// Se toma el plan de cuenta más usado con ese plan (por nombre, sin importar la versión). Si el plan aún no tiene ventas, el plan de cuenta que se llame igual.
+// Primero, el plan de cuenta que se llame igual, si hay cuentas de ese tipo (Studio busca cupo en cuentas Studio, aunque se haya vendido más en cuentas HBO).
+// Si no, el plan de cuenta más usado con ese plan (por nombre, sin importar la versión).
 function untipo(pl){const pf=pl.plataforma_id,nm=nrm(String(pl.nombre||'').trim()),C={};
+ if(D.cuentas.some(a=>pa(a)===pf&&a.estado!=='inactiva'&&unm(a.plan_id)===nm))return new Set([nm]);
  D.suscripciones.forEach(x=>{if(!URE.includes(x.estado)||!x.plan_id||unm(x.plan_id)!==nm)return;const a=CA(x);if(pa(a)!==pf||!a.plan_id)return;const k=unm(a.plan_id);C[k]=(C[k]||0)+1});
  const mx=Math.max(0,...Object.values(C));if(mx)return new Set(Object.keys(C).filter(k=>C[k]===mx));
  return new Set(D.cuentas.some(a=>pa(a)===pf&&unm(a.plan_id)===nm)?[nm]:[])}
@@ -5132,7 +5135,7 @@ const GUIA=[
   ["Lo que se calcula solo","El Precio sale del plan; el Día de pago, del último ingreso; la Mora, de los días que pasaron. Si cambias el plan, el precio pasa al del plan nuevo."],
   ["Clave del perfil","Es el PIN del perfil, no la contraseña de la cuenta. Escribe - si no tiene. Spotify no maneja perfiles."]]},
  {ic:"suscripciones",t:"Herramientas de Suscripciones",d:"Están en Suscripciones, en la pestaña Herramientas. Todas tienen los pasos a la izquierda y la vista previa a la derecha.",p:[
-  ["Nueva suscripción","1) Busca el cliente. 2) Elige plataforma y plan. 3) Elige el perfil: la app recomienda uno. 4) Si ya pagó, registra el pago ahí mismo, junto con sus otras suscripciones o deudas. Al final tienes los mensajes y la lista de pendientes."],
+  ["Nueva suscripción","1) Busca el cliente. 2) Elige plataforma y plan. 3) Elige el perfil: la app recomienda uno del tipo de cuenta de ese plan (Azul en cuentas Buena, Studio en cuentas Studio). Si no hay cupo, te muestra los que puedes liberar o los de otros tipos de cuenta. 4) Si ya pagó, registra el pago ahí mismo, junto con sus otras suscripciones o deudas. Al final tienes los mensajes y la lista de pendientes."],
   ["Copiar correos de los clientes","Al terminar en Nueva suscripción o en Reubicar, este botón copia los correos de los clientes de esa cuenta para la regla de Outlook. Solo entran los que están Activa o Gratis en ese momento; los Por cancelar y Pausada no se copian."],
   ["Planes de 2 o 3 perfiles","Al elegir uno, como Cisne2, vienen marcados todos los perfiles que lleva; pueden ser de cuentas distintas. El precio es el del plan completo y se paga con un solo comprobante. Se crea una suscripción por perfil. Si faltan cupos, no deja crear hasta completarlos."],
   ["Preguntar nombre de los perfiles","En los planes de 2 o más perfiles, la lista de pendientes empieza con esta casilla. Muestra el nombre que quedó en cada perfil: confírmalo con el cliente antes de crearlos en la plataforma. En YouTube y Spotify no sale."],
