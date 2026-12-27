@@ -1453,6 +1453,7 @@ let NTF='todas';
 // Novedades de cada versión publicada: al publicar un cambio, agrega arriba una entrada (fecha aaaa-mm-dd, título y cambios en español sencillo).
 // Cada entrada sale como notificación "Actualización" durante 30 días, hasta que la persona la archive.
 const VERSIONES=[   // d:1 = la novedad solo le sale al dueño
+ {f:'2026-12-26',t:'Liberar cupo: aviso antes de salir',c:['Si vas a cerrar o actualizar la página con un cupo a medias, el navegador te pregunta antes de salir.','Sale cuando ya elegiste cambiar la contraseña o marcaste algún paso, y todavía no has pulsado Liberar cupo.','Si sales de todas formas, la contraseña nueva y los pasos marcados se pierden: quédate y pulsa Liberar cupo.']},
  {f:'2026-12-26',t:'Nueva suscripción: preguntar el nombre de los perfiles',c:['Al crear una suscripción de un plan de 2 o más perfiles, la lista de pendientes empieza con una casilla nueva: Preguntar nombre de los perfiles.','Debajo ves el nombre que quedó en cada perfil, para confirmarlo con el cliente antes de crearlos en la plataforma.']},
  {f:'2026-12-26',t:'Plataformas: los Oro sin habilitar no cuentan',c:['En Cuentas → Plataformas, los cupos Oro de Netflix que no están habilitados ya no bajan la ocupación ni salen en Faltan.','Al tocar Netflix ves Oro sin habilitar, con las cuentas donde puedes habilitarlos si los vas a vender.']},
  {f:'2026-12-26',t:'Cuentas: estado por plataforma',c:['Cuentas tiene una pestaña nueva, Plataformas. Por cada plataforma ves el % de ocupación y cuántas suscripciones hay Activas, Gratis, Por cancelar y Disponibles.','Faltan son los cupos que el plan de la cuenta permite y que no están creados en Suscripciones.','Toca una plataforma para ver su ocupación por tipo de cupo y por plan, qué cuentas tienen cupo y cuáles se van a liberar.','Toca un número para ver esas suscripciones ya filtradas, o una cuenta para abrirla en Cuentas.']},
@@ -4658,6 +4659,9 @@ async function imgout(bp,nm,cp){
 // Si la cuenta tiene 2 o más en C se liberan juntas con un solo cambio de contraseña: UL.sid es la elegida (define la cuenta) y UL.m las marcadas.
 // Cada una queda en el historial por separado, unidas por antes.grupo.
 let UL={q:'',sid:null,m:{},pw:null,pwv:'',av:{},ck:{},done:null},ULQ='';
+// A medias: ya eligió cambiar la contraseña o marcó algo, y todavía no pulsa Liberar cupo. Si cierra o actualiza la página, el navegador pregunta antes.
+const ulmed=()=>!UL.done&&canEdit()&&!!ulact()&&(UL.pw===true||[UL.ck,UL.av].some(o=>Object.values(o).some(Boolean)));
+addEventListener('beforeunload',e=>{if(ulmed()){e.preventDefault();e.returnValue=''}});
 // ── Liberar cupo al registrar una cancelación: los mismos pasos, en una ventana encima de Cancelaciones (LQ). Un grupo por cuenta: G = [[ids de la cuenta]…].
 // Solo se ofrece para los perfiles en C; los que aún tienen días pagados se liberan cuando vencen.
 let LQ=null;const ulv=()=>LQ?lqr():view(),ulp=n=>LQ?n-1:n;   // en la ventana no va el paso 1 (elegir la suscripción)
@@ -5008,7 +5012,7 @@ const GUIA=[
   ["Reubicar","Pasa a un cliente a un perfil Disponible de otra cuenta. 1) Busca la suscripción. 2) Elige el destino. 3) Decide si cambias la contraseña anterior. 4) Elige el motivo. Conserva su número, precio y fecha de pago."],
   ["Después de reubicar","El perfil anterior queda en C hasta que lo liberes, para no venderlo mientras el cliente aún pueda entrar. Sigue la lista Antes de terminar."],
   ["Solicitudes del portal","Está dentro de Reubicar: los clientes que pidieron otra cuenta. Marca las tareas de cada uno y pasa a Resuelta. Reiniciar 30 días le permite pedir otra de inmediato."],
-  ["Liberar cupo","Deja Disponible un perfil Por cancelar. 1) Elige la suscripción, o varias de la misma cuenta. 2) Decide si cambias la contraseña. 3) Avisa a los demás clientes. 4) Confirma lo que hiciste en la plataforma. Si el plan cancelado lleva varios perfiles, libera cada uno: la cancelación se cierra con el último."],
+  ["Liberar cupo","Deja Disponible un perfil Por cancelar. 1) Elige la suscripción, o varias de la misma cuenta. 2) Decide si cambias la contraseña. 3) Avisa a los demás clientes. 4) Confirma lo que hiciste en la plataforma. Si el plan cancelado lleva varios perfiles, libera cada uno: la cancelación se cierra con el último. Nada se guarda hasta pulsar Liberar cupo: si cierras o actualizas la página antes, el navegador te pregunta si quieres salir."],
   ["Cotizar","Calcula cuánto paga un cliente por suscripciones nuevas, renovaciones y deudas. No registra nada. Puedes copiar la imagen o el mensaje."],
   ["Acoplar en Cotizar","Deja todo pago hasta la misma fecha de una de sus suscripciones. Si quedan menos días de un mes, usa el mes siguiente y te avisa."],
   ["Borrar suscripción","Quita una fila creada por error; sus ingresos y deudas se conservan."],
