@@ -1475,6 +1475,7 @@ let NTF='todas';
 // Novedades de cada versión publicada: al publicar un cambio, agrega arriba una entrada (fecha aaaa-mm-dd, título y cambios en español sencillo).
 // Cada entrada sale como notificación "Actualización" durante 30 días, hasta que la persona la archive.
 const VERSIONES=[   // d:1 = la novedad solo le sale al dueño
+ {f:'2026-12-28',t:'Reubicar: se ve el perfil del cliente',c:['En Reubicar, al buscar y al elegir la suscripción, ahora sale el perfil del cliente: su letra o número y su nombre, por ejemplo A Juan.','Si el perfil no tiene nombre guardado, dice Sin nombre.','La vista previa también muestra el nombre del perfil.']},
  {f:'2026-12-28',t:'Nuevo gasto: datos de la cuenta más claros',c:['En Gastos → Añadir gasto, la sección Cuenta muestra el correo completo.','El último pago se ve en una franja con cada dato aparte: valor, fecha en que se pagó, hasta cuándo cubría y medio de pago.','Clientes activos pasó arriba a la derecha y Forma de pago quedó junto a la contraseña.']},
  {f:'2026-12-27',t:'Herramientas en una sola fila',c:['En Suscripciones → Herramientas los botones ahora son compactos: solo el icono y el nombre, en una fila. Queda más espacio para trabajar.','La herramienta abierta se ve en azul.','Si dejas el mouse sobre un botón, sale para qué sirve.','Los botones de Crear cuenta e Inactivar cuenta, en Cuentas, se ven igual.']},
  {f:'2026-12-27',t:'Nueva herramienta: Añadir cupo',c:['En Suscripciones → Herramientas está Añadir cupo: crea los perfiles que le faltan a una cuenta que ya existe, sin importar archivos.','Al abrirla salen las cuentas con cupos por crear. Eliges una y la letra o el número del perfil ya viene sugerido.','La vista previa muestra cómo queda la cuenta y avisa si se pasa de los cupos de su plan.','El cupo queda Disponible para venderlo en Nueva suscripción. Si te equivocas, usa Deshacer.']},
@@ -4276,10 +4277,13 @@ const UPX=new Set,UPB=/problema/i,
 // Abre o cierra el detalle sin elegir la cuenta ni redibujar la lista
 function uptg(e,b,id){e.preventDefault();e.stopPropagation();const o=!UPX.has(id);o?UPX.add(id):UPX.delete(id);b.textContent=o?'Ocultar detalle':'Ver detalle';b.setAttribute('aria-expanded',o);const d=b.closest('.udo').querySelector('.udl');if(d)d.hidden=!o}
 const unote=s=>`Reubicado de ${sidt(s)} · ${fdate(today())}`;
+// Perfil de la suscripción en Reubicar: letra o número + nombre del perfil (por ejemplo "A Juan"). Si el nombre es la misma letra, cuenta como sin nombre. Spotify no maneja perfiles
+const upfn=s=>{const n=String(s.perfil||'').trim();return n&&nrm(n)!==nrm(String(s.perfil_id||''))?n:''},
+ upfl=s=>sinpf(s)||!(s.perfil_id||upfn(s))?'':`<small>Perfil: <span style="font-weight:600;color:var(--tx)">${esc([s.perfil_id,upfn(s)].filter(Boolean).join(' '))}</span>${upfn(s)?'':' · Sin nombre'}</small>`;
 function ulist(){const w=nrm(UR.q).split(/\s+/).filter(Boolean);if(!w.length)return '<p class="mu ue">Escribe el documento, el nombre del cliente o el ID del perfil (por ejemplo N123A).</p>';
  const L=D.suscripciones.filter(s=>[...URE,'pausada'].includes(s.estado)&&s.cuenta_id).filter(s=>{const c=CL(s),t=nrm([sidt(s),gno(s.num,'S'),c.documento,c.nombre,uplt(s)].join(' '));return w.every(x=>t.includes(x))}).sort((a,b)=>URA(b)-URA(a)).slice(0,8);
  if(!L.length)return '<p class="mu ue">No hay suscripciones Activas o Gratis con esa búsqueda.</p>';
- return L.map(s=>{const c=CL(s),ok=URA(s);return `<button type="button" class="uit${ok?'':' uno'}" ${ok?`onclick="usel('${s.id}')"`:`disabled title="${URNO}"`}>${ctag(CA(s),sidt(s))}<span class="uin"><b>${esc(c.nombre||'Sin nombre')}</b><small>${esc([c.documento,uplt(s),gno(s.num,'S')].filter(Boolean).join(' · '))}</small>${ok?'':`<small class="unor">No se puede reubicar: solo Activas o Gratis</small>`}</span>${pill(s.estado)}</button>`}).join('')}
+ return L.map(s=>{const c=CL(s),ok=URA(s);return `<button type="button" class="uit${ok?'':' uno'}" ${ok?`onclick="usel('${s.id}')"`:`disabled title="${URNO}"`}>${ctag(CA(s),sidt(s))}<span class="uin"><b>${esc(c.nombre||'Sin nombre')}</b><small>${esc([c.documento,uplt(s),gno(s.num,'S')].filter(Boolean).join(' · '))}</small>${upfl(s)}${ok?'':`<small class="unor">No se puede reubicar: solo Activas o Gratis</small>`}</span>${pill(s.estado)}</button>`}).join('')}
 function uq(v){UR.q=v;const e=$('#urs');if(e)e.innerHTML=ulist()}
 function usel(id){const s=D.suscripciones.find(x=>x.id===id);if(!URA(s)){toast(URNO);return view()}UR.sid=id;UR.done=null;UR.pw=false;UR.pwv='';UR.mo='';UR.mn=false;UR.mv='';const d=s&&(udest(s)[0]||udest(s,1)[0]);UR.did=d?d.x.id:null;view()}
 function ureset(){UR={...UR,q:'',sid:null,did:null,pw:false,pwv:'',mo:'',mn:false,mv:'',done:null};view();setTimeout(()=>{const i=$('#urq');if(i)i.focus()},0)}
@@ -4341,7 +4345,7 @@ async function pstask(id,k,on){if(!canEdit())return;const r=PSL().find(x=>x.id==
  view();nav();toast(fin?'✓ Solicitud resuelta':'Guardado')}
 function ureub(){if(UR.done)return udone();
  const s=UR.sid&&D.suscripciones.find(x=>x.id===UR.sid),we=canEdit();
- const st1=`<section class="pn3 ust"><h4><span class="usn">1</span>Suscripción a reubicar</h4>${s?`<div class="uit sel">${ctag(CA(s),sidt(s))}<span class="uin"><b>${esc(CL(s).nombre||'Sin nombre')}</b><small>${esc([CL(s).documento,uplt(s),gno(s.num,'S')].filter(Boolean).join(' · '))}</small></span>${pill(s.estado)}<button type="button" class="g" onclick="ureset()">Cambiar</button></div>`:`<input id="urq" type="search" autocomplete="off" placeholder="Documento, nombre o ID del perfil" value="${esc(UR.q)}" oninput="uq(this.value)"><div id="urs" class="urs">${ulist()}</div>`}</section>`;
+ const st1=`<section class="pn3 ust"><h4><span class="usn">1</span>Suscripción a reubicar</h4>${s?`<div class="uit sel">${ctag(CA(s),sidt(s))}<span class="uin"><b>${esc(CL(s).nombre||'Sin nombre')}</b><small>${esc([CL(s).documento,uplt(s),gno(s.num,'S')].filter(Boolean).join(' · '))}</small>${upfl(s)}</span>${pill(s.estado)}<button type="button" class="g" onclick="ureset()">Cambiar</button></div>`:`<input id="urq" type="search" autocomplete="off" placeholder="Documento, nombre o ID del perfil" value="${esc(UR.q)}" oninput="uq(this.value)"><div id="urs" class="urs">${ulist()}</div>`}</section>`;
  if(!s)return `<div class="ugr"><div class="ucol">${st1}</div><aside class="pn3 upv"><h4>Vista previa</h4><p class="mu">Elige una suscripción para ver cómo quedará.</p></aside></div>`;
  if(!URA(s))return `<div class="ugr"><div class="ucol">${st1}<p class="uot">${URNO} Esta está ${esc(cap(s.estado))}. Pulsa Cambiar para elegir otra.</p></div><aside class="pn3 upv"><h4>Vista previa</h4><p class="mu">Elige una suscripción Activa o Gratis para ver cómo quedará.</p></aside></div>`;
  let Ds=udest(s);const OT=!Ds.length;if(OT)Ds=udest(s,1);const d=Ds.find(u=>u.x.id===UR.did),a0=CA(s),c=CL(s),pl=ucpl(s),pf=(D.plataformas.find(x=>x.id===pa(a0))||{}).nombre||'la plataforma';
@@ -4354,6 +4358,7 @@ function ureub(){if(UR.done)return udone();
   ${R('Suscripción',esc(gno(s.num,'S')))}
   ${R('Cliente',esc(c.nombre||'—'))}
   ${R('ID del perfil',ctag(a0,sidt(s)),ctag(d.a,sidt(d.x)))}
+  ${sinpf(s)?'':R('Nombre del perfil',esc(upfn(s)||'Sin nombre'),s.perfil||!upfn(d.x)?undefined:esc(upfn(d.x)))}
   ${R('Cuenta',esc(a0.email||'—'),esc(d.a.email||'—'))}
   ${OT?R('Plan de la cuenta',esc(pl),`<b>${esc(ucpl(d.x))}</b>`)+R('Plan del cliente',esc(uplt(s)||'—')):''}
   ${R('Próximo pago',esc(fdate(s.proximo_cobro)||'—'))}
@@ -5243,7 +5248,7 @@ const GUIA=[
   ["Preguntar nombre de los perfiles","En los planes de 2 o más perfiles, la lista de pendientes empieza con esta casilla. Muestra el nombre que quedó en cada perfil: confírmalo con el cliente antes de crearlos en la plataforma. En YouTube y Spotify no sale."],
   ["Crear el perfil","En la lista Antes de terminar, esta casilla muestra la letra o el número y el nombre del perfil que debes crear, por ejemplo D Juan. Sale igual en Reubicar."],
   ["Si no hay cupos","El paso 3 muestra los perfiles por liberar. Liberar y usar libera uno y te trae de vuelta con ese perfil ya elegido."],
-  ["Reubicar","Pasa a un cliente a un perfil Disponible de otra cuenta. 1) Busca la suscripción. 2) Elige el destino. 3) Decide si cambias la contraseña anterior. 4) Elige el motivo. Conserva su número, precio y fecha de pago."],
+  ["Reubicar","Pasa a un cliente a un perfil Disponible de otra cuenta. 1) Busca la suscripción: debajo del cliente sale su perfil, por ejemplo A Juan. 2) Elige el destino. 3) Decide si cambias la contraseña anterior. 4) Elige el motivo. Conserva su número, precio y fecha de pago."],
   ["Después de reubicar","El perfil anterior queda en C hasta que lo liberes, para no venderlo mientras el cliente aún pueda entrar. Sigue la lista Antes de terminar."],
   ["Solicitudes del portal","Está dentro de Reubicar: los clientes que pidieron otra cuenta. Marca las tareas de cada uno y pasa a Resuelta. Reiniciar 30 días le permite pedir otra de inmediato."],
   ["Liberar cupo","Deja Disponible un perfil Por cancelar. 1) Elige la suscripción, o varias de la misma cuenta: ahí ves el motivo de la cancelación. 2) Decide si cambias la contraseña: revisa la sugerida, pulsa Usar esta contraseña y marca cuando la cambies en la plataforma. 3) Avisa a los demás clientes: copia el celular y el mensaje, y marca Avisado. 4) Confirma que borraste el perfil y que eliminaste el correo de la regla: ahí ves el nombre de la regla y el correo, los dos con botón para copiar. Si el plan cancelado lleva varios perfiles, libera cada uno: la cancelación se cierra con el último. Nada se guarda hasta pulsar Liberar cupo: si cierras o actualizas la página antes, el navegador te pregunta si quieres salir."],
