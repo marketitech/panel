@@ -153,3 +153,7 @@ Los planes tienen ahora su propia pestaña en Configuración, con Plataforma, Pl
 ## Actualización: más columnas en Suscripciones
 
 Columnas nuevas en `suscripciones` (ya aplicado): notas, dia_pago, perfil, perfil_id, inicio, regla_nombre, regla_asuntos, regla_destinatario, regla_estado. En la tabla también se ven Email y Contraseña de acceso (de la cuenta), Precio (monto) y Días en mora (calculado). Las columnas de la regla van agrupadas bajo "Regla".
+
+## Actualización: descargar solo lo que cambió
+
+La app ya no vuelve a bajar todas las tablas cada 2 minutos: la función `cambios_desde` dice qué filas cambiaron y se traen solo esas. Archivo: `supabase/53_cambios.sql` (ya aplicado). Si se crea una tabla nueva que la app carga completa (lista `TBS`), hay que ponerle también el disparador `zz_cambios` y añadirla al conteo de `cambios_desde`.

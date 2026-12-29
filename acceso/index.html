@@ -612,7 +612,7 @@ async function boot(){
  if(SUPABASE_URL.includes('TU-PROYECTO'))toast('Falta configurar SUPABASE_URL y SUPABASE_KEY en index.html');
  const{data:{session}}=await db.auth.getSession();
  apend(false);$('#auth').hidden=!!session;$('#app').hidden=!session;if(session&&!D.pagos)$('#main').innerHTML='<p class="mu" style="padding:48px 8px;font-size:15px"><span class="spn" style="display:inline-block;vertical-align:-1px;margin-right:6px"></span>Cargando tus datos…</p>';
- if(session){UID=session.user.id;UEM=session.user.email||'';const{data:ac}=await db.rpc('mi_acceso');if(ac==='pendiente')return apend(true);   // sin aprobar no se cargan datos
+ if(session){UID=session.user.id;UEM=session.user.email||'';DPRE=cdesde(null);const{data:ac}=await db.rpc('mi_acceso');if(ac==='pendiente')return apend(true);   // sin aprobar no se cargan datos
   const[{data:r}]=await Promise.all([db.rpc('mi_rol'),loadAll(),vload()]);if(r==='cliente'){await db.auth.signOut();$('#auth').hidden=false;$('#app').hidden=true;return toast('Este ingreso es para el equipo. Los clientes entran en app.marketitech.com')}ROL=r||'admin';vivo();setTimeout(cauto,0);setTimeout(oaut,1500);cxini();const R0=mroute();if(R0){cur=R0.k;CFG=R0.c;CT=R0.ct;CIN=R0.ci||false;if(R0.u)UR.k=R0.u}nav();view();const n=tareas().length;if(n&&localStorage.getItem('tavi')!==today()){localStorage.setItem('tavi',today());toast(`Hay ${n} ${n===1?'cuenta':'cuentas'} por pagar.`)}}   // el aviso sale solo una vez al día; el botón Tareas siempre muestra cuántas hay
 }
 // Trae una tabla completa en páginas de 1000. La primera página dice cuántas filas hay y las demás se piden todas a la vez (no una tras otra).
@@ -624,10 +624,44 @@ async function todas(k,ord){const pg=(i,c)=>{let q=db.from(k).select('*',c?{coun
  const V=new Set;return{data:L.filter(x=>!V.has(x.id)&&V.add(x.id))}}
 const TBS=()=>[...new Set([...Object.keys(M),'empleados','horas_trabajadas','reubicaciones','liberaciones','ajustes','borrados','portal_solicitudes','roles','revision_reglas','revisiones'])],ORD=k=>k==='horas_trabajadas'?null:k==='equipo'?'invitado_en':'created_at';
 let SYNC=0;
-async function loadAll(){await Promise.all(TBS().map(async k=>{const{data,error}=await todas(k,ORD(k));if(error){if(!['liberaciones','ajustes','borrados'].includes(k))toast(error.message);D[k]=[]}else D[k]=k==='planes'?pvpdf(data):data}));SYNC=Date.now()}
-// Recarga solo las tablas indicadas (no toda la base); devuelve true si algo cambió
-async function rl(...ks){let ch=false;await Promise.all([...new Set(ks)].filter(k=>TBS().includes(k)).map(async k=>{const{data,error}=await todas(k,ORD(k));if(k==='planes'&&data)pvpdf(data);if(!error&&JSON.stringify(data)!==JSON.stringify(D[k])){D[k]=data;ch=true}}));return ch}
-// Datos en vivo: los cambios de otras personas llegan por Supabase Realtime; como respaldo se revisa al volver a la ventana y cada 2 minutos.
+// Descargar solo lo que cambió. Al abrir la app se traen todas las tablas; después la base (función cambios_desde) dice qué filas se crearon, editaron
+// o borraron desde la última vez y se traen solo esas. h = hasta dónde va lo descargado, uid = para quién, d = dueño de los datos, full y ver = última descarga completa y última comprobación.
+// Seguros: cada 10 minutos se compara cuántas filas hay en la base y aquí, y si una tabla no cuadra se vuelve a traer completa; además hay una descarga completa cada 6 horas.
+const DSY={h:null,uid:null,d:null,full:0,ver:0,err:0},DFULL=6*3600e3,DVER=600e3,DMAX=400;
+let DPRE=null,DCOLA=Promise.resolve(),DSIG=null;
+const cdesde=(h,c)=>db.rpc('cambios_desde',{...(h?{p_desde:h}:{}),p_conteo:!!c},{get:true}).then(r=>r.error||!r.data?null:r.data,()=>null);
+// Una descarga a la vez: dos al mismo tiempo podrían dejar una fila vieja encima de una nueva. Las que se piden mientras otra corre comparten la siguiente.
+function sinc(){if(DSIG)return DSIG;const p=DCOLA.then(()=>{DSIG=null;return sinc0()});DSIG=p;DCOLA=p.catch(()=>{});return p}
+async function loadAll(){if((await sinc()).mal)toast('No se pudieron traer los últimos cambios. Revisa tu conexión.')}
+// Descarga completa. El punto "hasta" se pide antes que las tablas: lo que cambie mientras bajan se vuelve a traer en la siguiente.
+async function dtodo(){const u=UID,mio=DSY.uid===u,ch=new Set,pre=DPRE;DPRE=null;const c=(pre&&await pre)||await cdesde(null);let mal=!c;
+ await Promise.all(TBS().map(async k=>{const{data,error}=await todas(k,ORD(k));
+  if(error){mal=true;if(!mio&&!['liberaciones','ajustes','borrados'].includes(k))toast(error.message);if(!mio||!D[k]){D[k]=[];ch.add(k)}return}
+  if(k==='planes')pvpdf(data);if(!mio||JSON.stringify(data)!==JSON.stringify(D[k])){D[k]=data;ch.add(k)}}));
+ Object.assign(DSY,{uid:u,h:mal?(mio?DSY.h:null):c.hasta,d:c?c.dueno:DSY.d,full:Date.now(),ver:0,err:0});SYNC=Date.now();ch.mal=mal;return ch}
+// Mismo orden en que la base entrega cada tabla: lo más reciente primero (sin fecha, de primero) y luego por id
+function dord(k,L){const o=ORD(k);return L.sort((a,b)=>{if(o){const x=a[o],y=b[o];if(x!==y){if(x==null)return -1;if(y==null)return 1;return x<y?1:-1}}return a.id<b.id?-1:a.id>b.id?1:0})}
+// Pone en la tabla las filas nuevas o editadas y quita las borradas; devuelve true si algo cambió
+function dmez(k,F,B){const N=new Map(F.map(x=>[x.id,x])),L=[];let ch=false;
+ for(const x of D[k]||[]){if(B.has(x.id)){ch=true;continue}const n=N.get(x.id);if(n){N.delete(x.id);if(JSON.stringify(n)!==JSON.stringify(x)){ch=true;L.push(n);continue}}L.push(x)}
+ if(N.size){ch=true;L.push(...N.values())}if(ch)D[k]=dord(k,L);return ch}
+async function sinc0(){if(!DSY.h||DSY.uid!==UID||Date.now()-DSY.full>DFULL)return dtodo();
+ const u=UID,vr=Date.now()-DSY.ver>DVER,c=await cdesde(DSY.h,vr)||await cdesde(DSY.h,vr);
+ // Sin respuesta (por ejemplo, sin internet): se deja lo que hay y se vuelve a intentar en unos segundos; si sigue fallando, cada 10 minutos prueba la descarga completa
+ if(!c){SYNC=0;if(++DSY.err>=3&&Date.now()-DSY.full>DVER)return dtodo();const x=new Set;x.mal=true;return x}
+ DSY.err=0;if(UID!==u||c.dueno!==DSY.d||BigInt(c.hasta)<BigInt(DSY.h))return dtodo();
+ const ch=new Set,T=TBS();let mal=false;
+ const ent=async k=>{const{data,error}=await todas(k,ORD(k));if(error){mal=true;return}if(k==='planes')pvpdf(data);if(JSON.stringify(data)!==JSON.stringify(D[k])){D[k]=data;ch.add(k)}};
+ await Promise.all(c.cambios.filter(x=>T.includes(x.t)).map(async({t,i,b})=>{if(i.length>DMAX)return ent(t);
+  const P=[];for(let j=0;j<i.length;j+=100)P.push(db.from(t).select('*').in('id',i.slice(j,j+100)));
+  const R=await Promise.all(P);if(R.some(r=>r.error)){mal=true;return}
+  const F=R.flatMap(r=>r.data),V=new Set(F.map(x=>x.id));if(t==='planes')pvpdf(F);
+  if(dmez(t,F,new Set([...b,...i.filter(x=>!V.has(x))])))ch.add(t)}));
+ if(vr&&c.conteo&&!mal){await Promise.all(T.filter(k=>c.conteo[k]!=null&&c.conteo[k]!==(D[k]||[]).length).map(ent));if(!mal)DSY.ver=Date.now()}
+ if(!mal)DSY.h=c.hasta;SYNC=Date.now();ch.mal=mal;return ch}
+// Trae lo que cambió; devuelve true si cambió alguna de las tablas indicadas. Si cambió otra, la pantalla se actualiza enseguida (sin interrumpir).
+async function rl(...ks){const ch=await sinc();if([...ch].some(k=>!ks.includes(k))){RP=1;clearTimeout(RTT);RTT=setTimeout(vivor,400)}return ks.some(k=>ch.has(k))}
+// Datos en vivo: los cambios de otras personas llegan por Supabase Realtime; como respaldo se revisa al volver a la ventana y cada 2 minutos (solo se traen las filas que cambiaron, ver sinc).
 // Mientras se está escribiendo en un campo o hay una ventana abierta, la actualización espera para no interrumpir.
 let RT=null,RQ=new Set(),RTT=0,RP=0;
 const ocup=()=>{const a=document.activeElement;return $('#dlg').open||!!(a&&a!==document.body&&!a.matches('#q,#sq,#iq,[id^=xq_],input[type=search]')&&a.matches('input:not([type=checkbox]):not(.tfi),textarea,select'))};
@@ -1476,6 +1510,7 @@ let NTF='todas';
 // Cada entrada sale como notificación "Actualización" durante 30 días, hasta que la persona la archive.
 const VERSIONES=[   // d:1 = la novedad solo le sale al dueño
  {f:'2026-12-28',t:'Crear el perfil: copia el nombre',c:['Al terminar una Nueva suscripción, la casilla Crear el perfil tiene un botón para copiar la letra o el número con el nombre, por ejemplo D Juan.','Copiar no marca la casilla: márcala cuando ya hayas creado el perfil.','En Reubicar sale igual, porque usa la misma lista.']},
+ {f:'2026-12-28',t:'La app gasta menos datos',c:['La app ahora descarga solo lo que cambió. Antes volvía a descargar todo cada 2 minutos, aunque nada hubiera cambiado.','Todo se ve y se usa igual: los cambios del equipo siguen llegando solos.','Cada 10 minutos la app comprueba que no falte ni sobre nada, y cada 6 horas vuelve a descargar todo.','En Suscripciones, ↻ Actualizar trae los últimos cambios y hace esa comprobación en el momento.']},
  {f:'2026-12-28',t:'Reubicar: sin cuentas No pagar',c:['En Reubicar ya no se sugieren perfiles de cuentas con Instrucción de pago No pagar.','Si algún perfil Disponible quedó por fuera por eso, un aviso debajo de la lista dice cuántos son.','Si la cuenta cambia a otra instrucción, por ejemplo Pagar, sus perfiles vuelven a salir.']},
  {f:'2026-12-28',t:'Crear cuenta: guarda el último cambio de contraseña',c:['Al crear una cuenta con contraseña, Último cambio queda con la fecha de ese día. Antes quedaba vacío.','La vista previa de Crear cuenta también muestra esa fecha.','Si creas la cuenta sin contraseña, Último cambio sigue vacío hasta que la pongas.']},
  {f:'2026-12-28',t:'Reubicar: nuevo orden de columnas',c:['Al terminar de reubicar, la tabla con las suscripciones de la cuenta sale en este orden: ID, ID de perfil (la letra o el número), Perfil, Plan (versión), Nombre del cliente, WhatsApp y Estado.','Plan y WhatsApp son nuevos en esta tabla. El WhatsApp tiene botón para copiarlo.','Regla y la casilla ✓ siguen al final.']},
@@ -2437,7 +2472,7 @@ async function cobsave(){if(!canEdit()||!COBE)return;for(const d of COBDAYS)if(!
  const r={clave:'cobro_msgs',valor:JSON.stringify(Object.fromEntries(COBDAYS.map(d=>[d,COBE[d]])))},ex=(D.ajustes||[]).find(x=>x.clave===r.clave);const{data,error}=ex&&ex.id?await db.from('ajustes').update({valor:r.valor}).eq('id',ex.id).select().single():await db.from('ajustes').insert(r).select().single();if(error)return toast('No se pudo guardar: '+emsg(error));
  D.ajustes=[...(D.ajustes||[]).filter(x=>x.clave!==r.clave),data];COBE=null;view();toast('✓ Mensajes de cobro guardados')}
 // Botón Actualizar de Suscripciones: vuelve a traer los datos de todos los módulos sin recargar la página
-async function srld(b){if(b.disabled)return;b.disabled=true;b.textContent='Actualizando…';SYNC=Date.now();try{await rl(...TBS());rview();toast('Tabla actualizada')}catch(e){toast('No se pudo actualizar. Revisa tu conexión.')}finally{const n=$('#srl');if(n){n.disabled=false;n.textContent='↻ Actualizar'}}}
+async function srld(b){if(b.disabled)return;b.disabled=true;b.textContent='Actualizando…';SYNC=Date.now();try{DSY.ver=0;if((await sinc()).mal)throw 0;rview();toast('Tabla actualizada')}catch(e){toast('No se pudo actualizar. Revisa tu conexión.')}finally{const n=$('#srl');if(n){n.disabled=false;n.textContent='↻ Actualizar'}}}
 function sres(){const L=slist(),b=$('#sbody'),c=$('#sct');if(b)b.innerHTML=srows(L);if(c)c.textContent=scnt(L);if($('#usbody'))usres();prog()}
 // Pestañas de Suscripciones: Todas, Canceladas y Herramientas (Reubicar, Liberar cupo, Cotizar, Nueva suscripción y Borrar)
 const stabs=()=>{const H=cur==='sherr',b=(k,on,t,x='')=>`<button type="button" role="tab" aria-selected="${on}" class="${on?'on':''}" onclick="stgo('${k}')"${x}>${t}</button>`;
@@ -5212,6 +5247,7 @@ const GUIA=[
   ["Tareas","Créala con responsable y fecha límite. Empezar y Terminar marcan su avance."],
   ["Ganancia del mes","Ingresos menos gastos de cuentas menos horas trabajadas, comparado con el mes anterior. Las flechas ‹ › cambian de mes. Abajo ves los últimos 6 meses y cuánto deja cada plataforma. No cuenta gastos en borrador ni anulados. Los pagos traídos del Excel que cubrieron varias suscripciones se cuentan una sola vez."],
   ["Horas trabajadas","Al llegar, cada persona pulsa Empecé a trabajar. Haz clic en un día del calendario para anotar horas; el pago de la quincena se calcula con el valor por hora."],
+  ["Datos al día","Los cambios del equipo llegan solos: no tienes que recargar la página. La app descarga solo lo que cambió y, cada 10 minutos, comprueba que no falte ni sobre nada. Si se va internet, sigues viendo lo último que cargó y se pone al día al volver."],
   ["Pestañas de abajo","Cada módulo que abres queda en la barra de abajo, tal como lo dejaste. Arrástralas para ordenarlas y ciérralas con ✕."]]},
  {ic:"notificaciones",t:"Notificaciones",d:"Lo que el equipo tiene pendiente y las novedades de la app. Está en la campana, abajo en el menú.",p:[
   ["Tipos de aviso","Cobros a clientes, Dar de baja, Reglas sin crear, Solicitudes del portal, Otros y Actualizaciones (los cambios de la app en los últimos 30 días). Se ordenan en Urgente, Próximos días y Para revisar."],
