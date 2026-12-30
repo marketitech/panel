@@ -440,6 +440,11 @@ nav,.auth{--ac:#fcc131;--acd:#ebb32e;--soft:#fef5de;--act:#0f172a}
 .cobr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}.cobr input{width:72px;padding:3px 6px;border:1px solid var(--bd);border-radius:6px;font:inherit;margin-left:4px}.cobr .d{margin-left:auto}
 @media(max-width:1600px){.cobg{grid-template-columns:1fr}.cobpv{position:static;max-width:640px}}
 .pt[data-m=cobros]{--mc:#0e7490;--mb:#ecfeff}.pti[data-m=cobros]{background:#ecfeff;--mc:#0e7490}nav button[data-m=cobros]{background:#ecfeff;--mc:#0e7490}nav button[data-m=cobros]:hover{background:#cffafe}nav button[data-m=cobros].on{background:#cffafe;box-shadow:inset 4px 0 #0e7490}body[data-m=cobros]{--ac:#0e7490;--soft:#ecfeff;--act:#fff;--acd:color-mix(in srgb,#0e7490 82%,#000)}
+.pt[data-m=cpag]{--mc:#6d28d9;--mb:#f5f3ff}.pti[data-m=cpag]{background:#f5f3ff;--mc:#6d28d9}nav button[data-m=cpag]{background:#f5f3ff;--mc:#6d28d9}nav button[data-m=cpag]:hover{background:#ede9fe}nav button[data-m=cpag].on{background:#ede9fe;box-shadow:inset 4px 0 #6d28d9}body[data-m=cpag]{--ac:#6d28d9;--soft:#f5f3ff;--act:#fff;--acd:color-mix(in srgb,#6d28d9 82%,#000)}
+.cpc{display:flex;align-items:stretch;gap:8px;margin:0 0 12px}.cpds{display:grid;grid-template-columns:repeat(7,minmax(92px,1fr));gap:8px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}.cpdy{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;margin:0;padding:8px 12px;background:var(--sf);color:var(--tx);border:1px solid var(--bd);border-radius:10px;font-weight:400;white-space:nowrap}.cpdy:hover{background:var(--soft);color:var(--tx)}.cpdy span{font-size:13px;color:var(--mu)}.cpdy b{font-size:16px}.cpdy small{font-size:13px;font-weight:600;color:var(--ac)}.cpdy.bad small{color:#b91c1c}.cpdy.z small{color:var(--mu);font-weight:400}.cpdy.on,.cpdy.on:hover{background:var(--soft);border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}.cpa{margin:0;padding:0 12px;font-size:20px}
+.cpf{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.cpf .nchips{margin:0}.cpf .nchips i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}.cpf .nchips .tn{margin-left:4px}.cpgr{display:flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap}.cpr{margin:12px 0}.cpir{display:flex;align-items:center;gap:8px;margin:0;white-space:nowrap;font-size:13px}.cpir .dpi{width:136px;height:38px;margin:0}
+#cpt{max-height:max(320px,calc(100vh - 330px))}.cptb tr.cpg,.cptb tr.cpg:hover{cursor:default}.cptb tr.cpg td,.cptb tr.cpg:hover td{background:#f8fafc;padding:10px 8px}.cpe{max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cpi{background:#fef3c7;color:#78350f;border-radius:6px;padding:1px 7px;font-weight:600}.cpb{margin:0;padding:5px 14px;font-size:13px}.cpl>div{display:grid;grid-template-columns:110px minmax(0,1fr) auto;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #f1f5f9;font-size:14px}.cpl b{overflow-wrap:anywhere}.cpl .rcp{margin:0;padding:6px 8px;background:var(--sf);color:var(--tx);border:1px solid var(--bd)}.cpl .rcp:hover{background:var(--soft)}.cpl .rcp.ok{background:#ecfdf5;color:#047857}
+@media(max-width:760px){.cpc{flex-wrap:wrap}.cpdy{padding:8px 10px}.cpc::before{content:'';order:4;flex:0 0 100%}.cpa{order:5}.cpds{order:5;flex:1 1 0}.cpds~.cpdy{order:0}.cpir{width:100%}}
 .cobvs{position:sticky;top:0;z-index:2;background:var(--sf);padding:8px 0;margin:0 0 8px}
 .cobot .cobid{display:table;margin:2px 0}
 .plzx{display:inline-block;background:#fffbeb;border:1px solid #fde68a;color:#78350f;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600}.cobtb td>small.plzx{display:block;box-sizing:border-box;width:0;min-width:100%;margin-top:4px;padding:1px 5px;font-size:12px}.cobb2 button{font-size:13px}.cobh .warn,.cbtc .warn{color:#b45309}.plzb{display:block;width:100%;margin-top:5px}.plzt tr{cursor:default}.plzn{max-width:220px;overflow-wrap:anywhere}.plza{display:flex;gap:6px}.cbmz{border-top:1px solid var(--bd);border-radius:0 0 8px 8px}
@@ -502,7 +507,7 @@ input.inx{appearance:none;-webkit-appearance:none;flex:none;width:32px;height:32
 <label>Contraseña<input id="pw" type="password" minlength="6" required autocomplete="current-password"></label>
 <div class="row"><button type="button" class="g" id="signup">Crear cuenta</button><button>Entrar</button></div>
 </form><div id="pend" class="apd" hidden></div></div>
-<div id="app" class="app" hidden><nav id="nav"></nav><section><header class="tb"><div class="tbr"><input id="q" type="search" placeholder="Buscar por ID, correo, plataforma, plan o cliente" aria-label="Buscar en Cuentas" autocomplete="off"><button id="tbtn" class="g tk" type="button" onclick="gpag()" title="Abre Gastos → Por pagar" aria-label="Cuentas por pagar"></button></div><div id="tabs" class="tabs"></div></header><main id="main"></main><div id="ptbar" class="ptbar"></div></section></div>
+<div id="app" class="app" hidden><nav id="nav"></nav><section><header class="tb"><div class="tbr"><input id="q" type="search" placeholder="Buscar por ID, correo, plataforma, plan o cliente" aria-label="Buscar en Cuentas" autocomplete="off"><button id="tbtn" class="g tk" type="button" onclick="gpag()" title="Abre el módulo Pagos" aria-label="Cuentas por pagar"></button></div><div id="tabs" class="tabs"></div></header><main id="main"></main><div id="ptbar" class="ptbar"></div></section></div>
 <dialog id="dlg"><form id="frm"></form></dialog><div id="toast" role="status" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
@@ -684,7 +689,7 @@ function vivo(){if(RT)return;
  addEventListener('focus',todo);document.addEventListener('visibilitychange',todo);setInterval(()=>{if(Date.now()-SYNC>120000)todo()},15000);setInterval(oaut,60000)}
 
 // Navegación
-const tabs={resumen:'Panel',notificaciones:'Notificaciones',...Object.fromEntries(Object.entries(M).filter(([,m])=>!m.hide).flatMap(([k,m])=>k==='suscripciones'?[[k,m.t],['cobros','Cobros']]:[[k,m.t]])),rendimiento:'Rendimiento',utilidades:'Utilidades',config:'Configuración',guia:'Guía'};
+const tabs={resumen:'Panel',notificaciones:'Notificaciones',...Object.fromEntries(Object.entries(M).filter(([,m])=>!m.hide).flatMap(([k,m])=>k==='suscripciones'?[[k,m.t],['cobros','Cobros']]:k==='gastos'?[['cpag','Pagos'],[k,m.t]]:[[k,m.t]])),rendimiento:'Rendimiento',utilidades:'Utilidades',config:'Configuración',guia:'Guía'};
 tabs.cancelaciones='Cancelaciones';   // Cancelaciones, Deudas y Saldos a favor son un solo módulo en el menú (Cancelaciones), con tres pestañas adentro
 // Fuera de la lista del menú: Notificaciones va en la campana de abajo; Deudas es una pestaña de Cancelaciones
 // Portal es una página de Usuarios; las herramientas de suscripciones (Reubicar, Liberar cupo, Cotizar, Nueva y Borrar) son de Suscripciones. Se abren desde el submenú.
@@ -697,6 +702,7 @@ const IC={portal:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M1
  cuentas:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
  suscripciones:'<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
  cobros:'<circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>',
+ cpag:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/>',
  pagos:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
  gastos:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
  deudas:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
@@ -798,10 +804,10 @@ function go(k,c=false,ct=false,ci=false,eq=0){if(k==='portal')PCL=null;
  if(k==='config'&&!c&&!eq){const l=localStorage.getItem('cfgl');if(l&&MCFG[l]){k=l;c=true}}
  if(!c&&CDK.includes(k))localStorage.setItem('cdl',k);if(c&&MCFG[k])localStorage.setItem('cfgl',k);else if(k==='config')localStorage.setItem('cfgl','config');{const o=PTO||ptk();PTO=null;if(o!==ptkf(k,c))PSC[o]=ptscr()}cur=k;CFG=c;CT=ct;CIN=!ct&&ci||false;nav();view();const i=FOC[k]&&$(FOC[k]);if(i)i.focus({preventScroll:true})}
 // Enlace de cada módulo: la dirección termina en #/nombre-del-módulo (por ejemplo #/cuentas), así se puede recargar, guardar o compartir
-const MSLUG={utilidades:'crear-cuenta',sherr:'herramientas-suscripciones',resumen:'panel',clientes:'usuarios',pagos:'ingresos',horas:'horas-trabajadas',config:'configuracion'},mslug=k=>MSLUG[k]||k,
+const MSLUG={utilidades:'crear-cuenta',sherr:'herramientas-suscripciones',resumen:'panel',clientes:'usuarios',pagos:'ingresos',cpag:'pagos',horas:'horas-trabajadas',config:'configuracion'},mslug=k=>MSLUG[k]||k,
  mroute=()=>{const[h,c]=decodeURIComponent(location.hash.replace(/^#\/?/,'')).toLowerCase().split('/');
   // Configuración: #/configuracion (equipo) o #/configuracion/<módulo>; también se aceptan los enlaces viejos #/<módulo>/configuracion
-  if(h==='cuentas'&&c==='por-pagar'){GT='pagar';return{k:'gastos',c:false,ct:false}}   // enlace viejo: la lista está en Gastos → Por pagar
+  if(h==='cuentas'&&c==='por-pagar')return{k:'cpag',c:false,ct:false};   // enlace viejo: la lista está en el módulo Pagos
   if(h==='utilidades'||h==='crear-cuenta'){const u=UTL.find(t=>t.k===c&&utg(t.k)==='utilidades');return{k:'utilidades',c:false,ct:false,u:u?u.k:'cuenta'}}   // Utilidades ya no es un módulo: Crear cuenta está en Cuentas
   if(h==='configuracion'&&c){const m=Object.keys(MCFG).find(x=>mslug(x)===c);if(m)return{k:m,c:true,ct:false}}
   if(h==='horas-trabajadas'&&!c)PNT='horas';if(h==='resumen'||h==='horas-trabajadas')return{k:'resumen',c:false,ct:false};   // enlaces viejos
@@ -1213,7 +1219,7 @@ function gclr(){GQ='';GFT='todos';GFL={};TF.gastos={f:{},c:null,d:1};view()}
 // Actualiza la tabla, el total, el historial y los gráficos sin tocar la fila que se está registrando
 function gres(){const S=(q,f)=>{const e=$(q);if(e)e.innerHTML=f()};S('#gchips',gchips);if(!$('#gtbs'))return;S('#gtbs',gtabs);
  if($('#gbody')){const L=glist();$('#gbody').innerHTML=grows(L);$('#gtot').innerHTML=gtotal(L);prog()}
- S('#gpg',gpagar);S('#gult',gult);S('#gpan',gpan);tbadge()}
+ S('#gult',gult);S('#gpan',gpan);tbadge()}
 function gmon(i){const d=i.value.replace(/\D/g,''),s=i.parentNode.querySelector('.gsa');i.nextElementSibling.value=d;i.value=d?'$ '+d.replace(/\B(?=(\d{3})+(?!\d))/g,'.'):'';if(s)s.hidden=!!d||!s.dataset.v}
 // Acepta el monto sugerido (el último pagado en esa cuenta)
 function gsug(b){const i=b.parentNode.querySelector('.mon');i.value=b.dataset.v;gmon(i);i.dispatchEvent(new Event('change',{bubbles:true}))}
@@ -1409,10 +1415,9 @@ function gtab(){const L=glist(),we=canEdit(),W=[5.5,7,8,8,8.5,8.5,5,8.5,8.5,12.5
  <tbody id="gbody" data-ck="gnw">${grows(L)}</tbody>
  <tfoot><tr><td colspan="3" class="r mu">Total registrado</td><td class="r" id="gtot">${gtotal(L)}</td><td colspan="8"></td></tr></tfoot></table></div>`}
 let GT='lista';
-function gtabs(){const n=tareas().filter(x=>x.d<=0).length;
- return [['lista','Todos los gastos'],['pagar','Por pagar'+(n?` <span class="tn bad">${n}</span>`:'')],['ind','Indicadores']].map(([k,l])=>`<button type="button" role="tab" aria-selected="${GT===k}" class="${GT===k?'on':''}" onclick="gtset('${k}')">${l}</button>`).join('')}
+function gtabs(){return [['lista','Todos los gastos'],['ind','Indicadores']].map(([k,l])=>`<button type="button" role="tab" aria-selected="${GT===k}" class="${GT===k?'on':''}" onclick="gtset('${k}')">${l}</button>`).join('')}
 function gtset(k){if(GT===k)return;GT=k;view()}
-const gpage=()=>`<div class="top"><h2>Gastos</h2><div class="gsr">${GT==='pagar'?'':gbar()}${canEdit()?gsvh():''}</div></div>${GT==='pagar'?'':gbar2()}<div class="utb"><div class="ptb" id="gtbs" role="tablist">${gtabs()}</div></div><div id="gres">${GT==='pagar'?`<div id="gpg">${gpagar()}</div>`:GT==='ind'?`<div id="gult">${gult()}</div><div id="gpan">${gpan()}</div>`:gtab()}</div>`;
+const gpage=()=>`<div class="top"><h2>Gastos</h2><div class="gsr">${gbar()}${canEdit()?gsvh():''}</div></div>${gbar2()}<div class="utb"><div class="ptb" id="gtbs" role="tablist">${gtabs()}</div></div><div id="gres">${GT==='ind'?`<div id="gult">${gult()}</div><div id="gpan">${gpan()}</div>`:gtab()}</div>`;
 
 // Horas trabajadas: calendario mensual por empleado y pago por quincena
 let HE=null,HM=today().slice(0,7);
@@ -1500,10 +1505,12 @@ async function roldel(id){const r=byId(D.roles,id);if(!isAdmin()||!r)return;cons
 // Tareas: alertas para todo el equipo. Se calculan de los datos, no se asignan a nadie y se quitan solas al hacer el trabajo.
 // Pagar una cuenta: aparece TDIAS días antes de que termine lo pagado (último gasto; si no hay gastos, la fecha de renovación de la cuenta)
 const TDIAS=7;
-function tareas(){const t=today(),L=[];
- for(const a of D.cuentas||[]){if(!cpagar(a))continue;const F=(D.gastos?GR():[]).filter(g=>g.cuenta_id===a.id).map(gf2).filter(Boolean).sort(),f=F.length?F[F.length-1]:a.renovacion;if(!f)continue;
-  const d=dd(t,f);if(d<=TDIAS)L.push({d,f,a,pago:F.length>0})}
- return L.sort((x,y)=>x.d-y.d||String(cid(x.a)).localeCompare(String(cid(y.a)),'es',{numeric:true}))}
+// cpbase: todas las cuentas que se pagan, con su fecha de pago (f) y los días que faltan (d); f y d quedan en null si la cuenta no tiene fecha. Las que dicen No pagar llevan np
+function cpbase(){const t=today(),G=new Map();
+ for(const g of D.gastos?GR():[]){const f=g.cuenta_id&&gf2(g);if(f&&(!G.has(g.cuenta_id)||f>G.get(g.cuenta_id)))G.set(g.cuenta_id,f)}
+ return (D.cuentas||[]).filter(cpagar).map(a=>{const f=G.get(a.id)||a.renovacion||null;return{a,f,d:f?dd(t,f):null,pago:G.has(a.id),np:unpg(a)}})}
+const cpord=(x,y)=>String(cid(x.a)).localeCompare(String(cid(y.a)),'es',{numeric:true});
+function tareas(){return cpbase().filter(x=>!x.np&&x.d!=null&&x.d<=TDIAS).sort((x,y)=>x.d-y.d||cpord(x,y))}
 const tdias=n=>`${n} ${n===1?'día':'días'}`,tcuando=d=>d<0?`Venció hace ${tdias(-d)}`:d===0?'Vence hoy':`Vence en ${tdias(d)}`;
 function tbadge(){const L=tareas(),u=L.filter(x=>x.d<=0).length;const nb=document.querySelector('#nav button[data-m=notificaciones]');if(nb){const o=nb.querySelector('.nbg');o&&o.remove();nb.insertAdjacentHTML('beforeend',nbdg())}
  $('#tbtn').innerHTML=`${ico('tareas')}<span>Cuentas por pagar</span>${L.length?`<b class="tn${u?' bad':''}">${L.length}</b>`:''}`}
@@ -1513,6 +1520,7 @@ let NTF='todas';
 // Novedades de cada versión publicada: al publicar un cambio, agrega arriba una entrada (fecha aaaa-mm-dd, título y cambios en español sencillo).
 // Cada entrada sale como notificación "Actualización" durante 30 días, hasta que la persona la archive.
 const VERSIONES=[   // d:1 = la novedad solo le sale al dueño
+ {f:'2026-12-30',t:'Nuevo módulo Pagos',c:['En el menú, encima de Gastos, está Pagos: muestra qué cuentas de plataformas toca pagar.','Arriba eliges el día: Vencidas, hoy, los días siguientes o Todas. Cada día dice cuántas cuentas tiene. Con las flechas o con Ir a la fecha ves otros días.','Filtra por plataforma, agrupa por fecha o por plataforma y mira cuánto pagarías, según el último pago de cada cuenta.','Al elegir una cuenta, la vista previa muestra el correo, la contraseña, la forma de pago y el último pago. Pagar abre Gastos con la cuenta ya elegida.','Reemplaza la pestaña Por pagar de Gastos. El botón Cuentas por pagar de arriba ahora abre Pagos.','Las cuentas con instrucción No pagar ya no suman en las cuentas por pagar: salen aparte, en No pagar.']},
  {f:'2026-12-29',t:'Liberar cupo: renovación de la cuenta',c:['En Liberar cupo ahora ves la fecha de Renovación de la cuenta, en la lista y en la vista previa. Si la cuenta no la tiene, dice Sin fecha.','Ya no salen la fecha de pago ni el ID de la suscripción (por ejemplo S0011).','Si al cliente le quedan días pagados, la vista previa te sigue avisando cuántos pierde.']},
  {f:'2026-12-29',t:'Liberar cupo: fecha de cancelación',c:['En Liberar cupo, cada suscripción Por cancelar muestra su Fecha de cancelación, encima del motivo.','También sale en la vista previa, en la fila Cancelación. Así la ves cuando liberas el cupo desde Cancelaciones.','Es la fecha de solicitud que está en Cancelaciones. Si la suscripción no tiene una cancelación registrada, dice Sin registro.']},
  {f:'2026-12-29',t:'Corregido: el saldo a favor no se creaba',c:['Al registrar una cancelación con saldo a favor, el saldo no se guardaba y el mensaje salía sin él. Ya se crea bien.','Si algún día el saldo no se puede crear, la cancelación tampoco se guarda: la app te avisa el motivo y puedes volver a intentarlo.']},
@@ -1749,18 +1757,55 @@ function npage(){const T=notifs(1),A=T.filter(x=>!x.ar),AR=T.filter(x=>x.ar),ARC
  <div class="nchips"><button class="${NTF==='todas'?'on':''}" onclick="NTF='todas';view()">Todas<b>${A.length}</b></button>${Object.entries(NTT).map(([k,v])=>{const c=A.filter(x=>x.k===k).length;return `<button class="${NTF===k?'on':''}" onclick="NTF='${k}';view()">${v[2]}<b>${c}</b></button>`}).join('')}<button class="narch${ARC?' on':''}" onclick="NTF='arch';view()">Archivadas<b>${AR.length}</b></button></div>
  ${L.length?(ARC?`<div class="ncols"><section class="ncol">${L.map(card).join('')}</section></div>`:`${V.length?`<div class="nnov">${sec('Novedades de la app',V)}</div>`:''}<div class="ncols"><section class="ncol">${sec('Urgente: vencidas o para hoy',U,O.length?'Nada urgente por ahora.':'')}</section><section class="ncol">${sec('Próximos días',P,O.length?'Nada para los próximos días.':'')}${sec('Para revisar cuando puedas',R)}</section></div>`)
   :`<p class="nvac">${ARC?'No tienes notificaciones archivadas.':'No hay notificaciones. Todo está al día.'}</p>`}`}
-// Panel de Gastos: cuentas que deben pagarse ahora (vencidas o que vencen hoy) y las de los próximos días
-function gpagar(){const L=tareas(),now=L.filter(x=>x.d<=0),prox=L.filter(x=>x.d>0),we=canEdit(),
-  sf=D.cuentas.filter(a=>cpagar(a)&&!a.renovacion&&!GR().some(g=>g.cuenta_id===a.id)).sort((a,b)=>cid(a).localeCompare(cid(b),'es',{numeric:true})).map(a=>({a})),
-  row=x=>{const last=GR().filter(g=>g.cuenta_id===x.a.id).sort((p,q)=>(p.inicio<q.inicio?1:-1))[0],pl=D.planes.find(y=>y.id===x.a.plan_id);
-   return `<tr><td>${chip(x.a)}</td><td>${esc(pl?RL.planes(pl):'')}</td><td><span class="pill ${x.d==null?'mu':x.d<0?'bad':x.d===0?'warn':'mu'}">${x.d==null?'Sin fecha':tcuando(x.d)}</span></td><td>${x.f?fdate(x.f):'—'}</td><td class="n"><b class="gua${nEst(x.a,'activa')?'':' z'}">${nEst(x.a,'activa')}</b></td><td class="r">${last?money(last.monto):'—'}</td><td class="a">${we?`<button onclick="tpay('${x.a.id}')">Pagar</button>`:''}</td></tr>`},
-  tb=R=>`<div class="sheetw"><table class="sheet gpt"><colgroup>${[9,22,17,11,11,12,18].map(w=>`<col style="width:${w}%">`).join('')}</colgroup><thead><tr><th>Cuenta</th><th>Plan</th><th>Vencimiento</th><th>Pagada hasta</th><th class="ck">Clientes activos</th><th class="r">Último pago</th><th></th></tr></thead><tbody>${R.map(row).join('')}</tbody></table></div>`;
- return `<h3 class="sh3 gp1">Cuentas por pagar ahora <span class="mu">· ${now.length}</span>${inf('Solo cuentas activas (con algún cliente con suscripción activa o por cancelar) cuyo pago ya venció o vence hoy. '+'"Pagar" abre el gasto con la cuenta ya elegida.')}</h3>
- ${now.length?tb(now):'<p class="mu gpv">Ninguna cuenta está pendiente de pago hoy.</p>'}
- ${prox.length?`<h3 class="sh3">Próximos ${TDIAS} días <span class="mu">· ${prox.length}</span></h3>${tb(prox)}`:''}
- ${sf.length?`<h3 class="sh3">Sin fecha de pago <span class="mu">· ${sf.length}</span></h3><p class="mu gdi">Cuentas activas que no tienen gastos registrados ni fecha de renovación. Registra su primer gasto o escribe la fecha en Cuentas.</p>${tb(sf)}`:''}`}
-// Cuentas por pagar: la única lista está en Gastos → Por pagar. El botón de arriba y la cifra del Panel llegan aquí
-function gpag(){GT='pagar';cur==='gastos'&&!CFG?view():go('gastos')}
+// Módulo Pagos (clave cpag; la clave pagos es Ingresos): qué cuentas de plataformas toca pagar, por día y por plataforma. Es la única lista de cuentas por pagar.
+// CPD: qué se ve ('hoy', una fecha aaaa-mm-dd, 'venc' vencidas, 'ahora' vencidas y hoy, 'all' todas, 'sf' sin fecha, 'np' No pagar). CPW: primer día de la tira (null = hoy). CPP: plataforma. CPG: agrupar por ('f' fecha, 'p' plataforma)
+let CPD='hoy',CPW=null,CPP='',CPG='p',CPS=null,CPQ='';
+const cpdia=k=>k==='hoy'?today():k,cpfd=f=>new Date(f+'T00:00:00').toLocaleDateString('es-CO',{weekday:'long'}),
+ cpen=(x,k)=>k==='np'?x.np:!x.np&&(k==='sf'?x.d==null:k==='all'?x.d!=null:k==='venc'?x.d<0&&x.d!=null:k==='ahora'?x.d!=null&&x.d<=0:x.f===cpdia(k)),
+ cptit=k=>({hoy:'Hoy',venc:'Vencidas',ahora:'Vencidas y hoy',all:'Todas las fechas',sf:'Sin fecha de pago',np:'No pagar'}[k]||`${cap(cpfd(k))} ${fdate(k)}`),
+ cpval=a=>{const g=ultg(a);return g&&g.monto!=null?Number(g.monto):a.valor!=null?Number(a.valor):null},
+ cpq=x=>{const w=nrm(CPQ).split(/\s+/).filter(Boolean);if(!w.length)return true;const h=nrm([cid(x.a),x.a.email,pn(pa(x.a)),cppl(x.a),x.a.forma_pago,x.a.instr].join(' '));return w.every(y=>h.includes(y))},
+ cppl=a=>{const p=byId(D.planes,a.plan_id);return p?pvn(p):''},
+ cpin=a=>String(a.instr||'').replace(/^\d+\s*/,''),
+ cpst=x=>`<span class="pill ${x.d==null?'mu':x.d<0?'bad':x.d===0?'warn':'mu'}">${x.d==null?'Sin fecha':tcuando(x.d)}</span>`,
+ cpsum=L=>{let t=0,s=0;for(const x of L){const v=cpval(x.a);v==null?s++:t+=v}return{t,s}},
+ cpmon=L=>{const z=cpsum(L);return z.t?`Estimado ${money(z.t)}${z.s?` · ${z.s} sin valor`:''}`:'Sin valores anteriores'},
+ cpcta=n=>`${n} ${n===1?'cuenta':'cuentas'}`;
+function cpset(k){CPD=k;CPS=null;CPG=['venc','ahora','all'].includes(k)?'f':'p';cprf(1)}
+function cpmov(n){CPW=n?addd(CPW||today(),n):null;if(CPW===today())CPW=null;if(!n){CPD='hoy';CPG='p';CPS=null}cprf(1)}
+function cpir(e){const v=e.target.value;if(!/^\d{4}-\d\d-\d\d$/.test(v))return;CPW=v===today()?null:v;cpset(v===today()?'hoy':v)}
+function cpgo(id){CPS=id;cprf();if(innerWidth<=1600){const p=$('#cppv');p&&p.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+// Tira de días: Vencidas, 7 días y Todas; cada una dice cuántas cuentas hay
+function cpcal(B){const n=k=>B.filter(x=>cpen(x,k)).length,t=today(),w0=CPW||t,D7=[0,1,2,3,4,5,6].map(i=>addd(w0,i)),nv=n('venc'),nf=n('sf'),np=n('np'),
+  on=k=>CPD===k||k==='hoy'&&CPD===t||CPD==='ahora'&&(k==='venc'||k==='hoy'),
+  b=(k,a,c,m,x='')=>`<button type="button" class="cpdy${on(k)?' on':''}${m?'':' z'}${x}" aria-pressed="${on(k)}" onclick="cpset('${k}')" title="${esc(cptit(k))}: ${cpcta(m)}"><span>${a}</span><b>${c}</b><small>${m?cpcta(m):'Nada'}</small></button>`;
+ return `<div class="cpc">${b('venc','Atrasadas','Vencidas',nv,nv?' bad':'')}<button type="button" class="g cpa" onclick="cpmov(-7)" title="7 días antes" aria-label="7 días antes">‹</button><div class="cpds">${D7.map(f=>{const k=f===t?'hoy':f;return b(k,f===t?'Hoy':f===addd(t,1)?'Mañana':cap(cpfd(f)),fdate(f).slice(0,5),n(k),f<t&&n(k)?' bad':'')}).join('')}</div><button type="button" class="g cpa" onclick="cpmov(7)" title="7 días después" aria-label="7 días después">›</button>${b('all','Todas','Las fechas',n('all'))}${nf?b('sf','Sin','Fecha',nf):''}${np?b('np','Instrucción','No pagar',np):''}</div>`}
+function cpv(){const B=cpbase(),V=B.filter(x=>cpen(x,CPD)&&cpq(x)),P=new Map();V.forEach(x=>P.set(pa(x.a),(P.get(pa(x.a))||0)+1));if(CPP&&!P.has(CPP))P.set(CPP,0);
+ const we=canEdit(),L=V.filter(x=>!CPP||pa(x.a)===CPP),nom=x=>pn(pa(x.a)),fk=x=>x.d==null?1e9:x.d<0?1e6-x.d:x.d;   // orden por fecha: hoy, los próximos días y luego las vencidas, de la más reciente a la más vieja
+ if(['venc','ahora'].includes(CPD))L.sort((x,y)=>y.d-x.d||cpord(x,y));else L.sort((x,y)=>fk(x)-fk(y)||cpord(x,y));
+ const K=new Map();L.forEach(x=>{const k=CPG==='f'?x.f||'':pa(x.a)||'';K.has(k)?K.get(k).push(x):K.set(k,[x])});
+ const GG=[...K.values()];if(CPG==='p')GG.sort((a,b)=>nom(a[0]).localeCompare(nom(b[0]),'es'));
+ const O=GG.flat();if(!O.some(x=>x.a.id===CPS))CPS=O[0]?O[0].a.id:null;const sel=O.find(x=>x.a.id===CPS);
+ const row=x=>{const a=x.a,g=ultg(a),i=cpin(a);return `<tr class="${a.id===CPS?'shl':''}" onclick="cpgo('${a.id}')"><td>${chip(a)}</td>${CPG==='f'?`<td>${ptag(a)}</td>`:''}<td>${esc(cppl(a))||'<span class="mu">—</span>'}</td><td class="cpe" title="${esc(a.email||'')}">${esc(a.email||'')}</td>${CPG==='p'?`<td class="cobc">${x.f?fdate(x.f):'<span class="mu">—</span>'}</td>`:''}<td class="cobc">${cpst(x)}</td><td class="cobc">${i?`<span class="${/^pagar$/i.test(i)?'mu':'cpi'}">${esc(i)}</span>`:'<span class="mu">—</span>'}</td><td class="cobc">${esc(a.forma_pago||'')||'<span class="mu">—</span>'}</td><td class="n">${nEst(a,'activa')}</td><td class="n">${g&&g.monto!=null?money(g.monto):'<span class="mu">—</span>'}</td><td class="n">${we?`<button type="button" class="cpb" onclick="event.stopPropagation();tpay('${a.id}')" title="Abre Gastos con esta cuenta ya elegida">Pagar</button>`:''}</td></tr>`},
+  hg=Q=>{const x=Q[0];return `<tr class="cpg"><td colspan="10">${CPG==='p'?eptag(pa(x.a)):`<b>${x.f?`${cap(cpfd(x.f))} ${fdate(x.f)}`:'Sin fecha'}</b>`} <span class="mu">${CPG==='f'&&x.d!=null?tcuando(x.d)+' · ':''}${cpcta(Q.length)} · ${cpmon(Q)}</span></td></tr>`},
+  vac=CPP||CPQ.trim()?'Ninguna cuenta coincide con la plataforma o la búsqueda.':CPD==='hoy'?'✓ No hay cuentas por pagar hoy.':CPD==='venc'||CPD==='ahora'?'✓ No hay cuentas vencidas.':'No hay cuentas por pagar en esta fecha.';
+ const c=$('#sct');if(c)c.textContent=cpcnt(B);
+ return `${cpcal(B)}<div class="cpf"><div class="nchips" role="group" aria-label="Filtrar por plataforma"><button type="button" class="${CPP?'':'on'}" aria-pressed="${!CPP}" onclick="CPP='';cprf(1)">Todas <span class="tn">${V.length}</span></button>${[...P].sort((a,b)=>pn(a[0]).localeCompare(pn(b[0]),'es')).map(([p,n])=>`<button type="button" class="${CPP===p?'on':''}" aria-pressed="${CPP===p}" onclick="CPP=CPP==='${p}'?'':'${p}';cprf(1)"><i style="background:${pcol(p)}"></i>${esc(pn(p))} <span class="tn">${n}</span></button>`).join('')}</div>
+  <div class="cpgr"><span class="mu">Agrupar por</span><div class="ptb">${[['f','Fecha'],['p','Plataforma']].map(([k,l])=>`<button type="button" class="${CPG===k?'on':''}" aria-pressed="${CPG===k}" onclick="CPG='${k}';cprf(1)">${l}</button>`).join('')}</div></div></div>
+ <p class="cpr"><b>${esc(cptit(CPD))}</b> <span class="mu">· ${cpcta(L.length)}${L.length?` · ${cpmon(L)}`:''}</span>${inf(CPD==='np'?'Cuentas con Instrucción de pago No pagar. No suman en las cuentas por pagar. La instrucción se cambia en Cuentas.':CPD==='sf'?'Cuentas activas sin gastos registrados ni fecha de renovación. Registra su primer gasto o escribe la fecha en Cuentas.':'El estimado suma el último pago de cada cuenta. Solo salen cuentas con clientes activos o por cancelar. No salen las que dicen No pagar ni las marcadas No renovar.')}</p>
+ ${O.length?`<div class="cobg"><div class="cobtw" id="cpt"><table class="cobtb cptb"><thead><tr><th>Cuenta</th>${CPG==='f'?'<th>Plataforma</th>':''}<th>Plan</th><th>Correo</th>${CPG==='p'?'<th>Fecha de pago</th>':''}<th>Vencimiento</th><th>Instrucción</th><th>Forma de pago</th><th class="n">Clientes activos</th><th class="n">Último pago</th><th></th></tr></thead><tbody data-ck="cpag${CPG}">${GG.map(Q=>hg(Q)+Q.map(row).join('')).join('')}</tbody></table></div>${cppv(sel)}</div>`:`<p class="mu cobvac">${vac}</p>`}`}
+// Vista previa: lo que se necesita para pagar la cuenta, con botones de copiar
+function cppv(x){if(!x)return '';const a=x.a,g=ultg(a),cp=t=>t?`<button type="button" class="rcp" data-t="${esc(t)}" onclick="rcp(this)" title="Copiar" aria-label="Copiar">${CPY}</button>`:'',l=(t,v,c)=>`<div><span class="mu">${t}</span><b>${v||'—'}</b>${c||''}</div>`,m=a.forma_pago&&MPA(a.forma_pago);
+ return `<aside class="cobpv" id="cppv"><h4>${ctag(a)} ${esc(cppl(a))}</h4><p style="margin:8px 0 12px">${cpst(x)} <span class="mu">${x.f?'Fecha de pago '+fdate(x.f):''}</span></p>
+ <div class="cpl">${l('Correo',esc(a.email||''),cp(a.email))}${l('Contraseña',a.clave?'••••••':'',cp(a.clave))}${l('Instrucción',esc(cpin(a)))}${l('Forma de pago',m?`<button type="button" class="mdl" onclick="medd(this.textContent)" title="Ver los datos del medio de pago">${esc(a.forma_pago)}</button>`:esc(a.forma_pago||''))}${l('Clientes activos',String(nEst(a,'activa')))}</div>
+ <h5>Último pago</h5><p style="margin:0 0 12px">${g?`<b>${money(g.monto)}</b> <span class="mu">el ${fdate(g.fecha)} · cubre hasta el ${fdate(gf2(g))}</span>`:'<span class="mu">Sin gastos registrados</span>'}</p>
+ <div class="cobbt">${canEdit()?`<button type="button" onclick="tpay('${a.id}')" title="Abre Gastos con esta cuenta ya elegida">Pagar</button>`:''}<button type="button" class="g" onclick="gocta('${a.id}')">Ver en Cuentas</button></div></aside>`}
+const cpcnt=(B=cpbase())=>{const h=B.filter(x=>cpen(x,'hoy')).length,v=B.filter(x=>cpen(x,'venc')).length;return `${h} hoy · ${v} ${v===1?'vencida':'vencidas'}`};
+function cppg(){return `<div class="top gtop gtl"><h2>Pagos <span class="mu sct" id="sct">${cpcnt()}</span></h2><div class="gsr"><label class="cpir" onchange="cpir(event)">Ir a la fecha ${dp('cpf','')}</label><div class="gq"><input id="cpq" type="search" value="${esc(CPQ)}" placeholder="Buscar por ID, correo, plan o forma de pago" oninput="CPQ=this.value;cprf(1)" autocomplete="off"></div></div></div><div id="cpr">${cpv()}</div>`}
+// arr: la tabla vuelve arriba (cambió la lista); si no, conserva la posición
+function cprf(arr){const b=$('#cpr');if(!b||cur!=='cpag')return;const o=$('#cpt'),z=o?o.scrollTop:0,y=scrollY,ds=b.querySelector('.cpds'),x=ds?ds.scrollLeft:0;b.innerHTML=cpv();const n=$('#cpt'),d2=b.querySelector('.cpds');if(n&&!arr)n.scrollTop=z;if(d2)d2.scrollLeft=x;scrollTo(0,y)}
+// El botón Cuentas por pagar y la cifra del Panel abren Pagos con las vencidas y las de hoy
+function gpag(){CPD='ahora';CPG='f';CPP='';CPQ='';CPS=null;CPW=null;cur==='cpag'&&!CFG?view():go('cpag')}
 // Desde una tarea: abre en Gastos el registro nuevo con la cuenta ya elegida
 function tpay(id){
  if(GN&&!GN.id&&GN.v.cuenta_id&&GN.v.cuenta_id!==id)toast('Primero completa o descarta el gasto que está en el panel Nuevo gasto.');
@@ -1831,7 +1876,7 @@ function prog(){pgreset();
 function pgchk(){document.querySelectorAll('#main tr.pgm').forEach(s=>{let k=0;while(s.isConnected&&s.getBoundingClientRect().top<innerHeight+600&&k++<3)s._mas&&s._mas()})}
 document.addEventListener('scroll',()=>{clearTimeout(pgchk.t);pgchk.t=setTimeout(pgchk,60)},true);
 function view0(){
- ACT=new Set(D.suscripciones.filter(s=>['activa','por cancelar'].includes(s.estado)).map(s=>s.cliente_id));nfcb();tbar();tbadge();$('#main').className=!CFG&&['cuentas','config','gastos','clientes','suscripciones','cobros','pagos','deudas','saldos','cancelaciones','ofertas','utilidades','sherr','portal','notificaciones','rendimiento'].includes(cur)?'wide':'';
+ ACT=new Set(D.suscripciones.filter(s=>['activa','por cancelar'].includes(s.estado)).map(s=>s.cliente_id));nfcb();tbar();tbadge();$('#main').className=!CFG&&['cuentas','config','gastos','clientes','suscripciones','cobros','cpag','pagos','deudas','saldos','cancelaciones','ofertas','utilidades','sherr','portal','notificaciones','rendimiento'].includes(cur)?'wide':'';
  $('#q').hidden=CFG||cur!=='cuentas';   // es el buscador de Cuentas; cada módulo tiene el suyo
  if(CFG&&MCFG[cur])return $('#main').innerHTML=`<div class="top"><h2>Configuración</h2></div>${ctbs()}<p class="mu gdi">${MCFG[cur].d}</p>`+MCFG[cur].h();
  if(cur==='resumen')return $('#main').innerHTML=panel();
@@ -1841,6 +1886,7 @@ function view0(){
  if(cur==='rendimiento'){$('#main').innerHTML=rpage();return rgneed()}
  if(cur==='notificaciones')return $('#main').innerHTML=npage();
  if(cur==='cobros')return $('#main').innerHTML=cpage();
+ if(cur==='cpag'){const o=$('#cpt'),z=o?o.scrollTop:0;$('#main').innerHTML=cppg();const n=$('#cpt');if(n&&z)n.scrollTop=z;return}
  if(cur==='ofertas')return $('#main').innerHTML=opage();
  if(cur==='config')return $('#main').innerHTML='<div class="top"><h2>Configuración</h2></div>'+ctbs()+eqpage();
  if(cur==='clientes'&&UT!=='lista')return $('#main').innerHTML=`<div class="top gtop gtl"><h2>Usuarios</h2><div class="gsr"></div></div><div class="utb">${utabs()}</div>`+informe(UT);
@@ -5369,7 +5415,7 @@ const GUIA=[
   ["Tipos de aviso","Cobros a clientes, Dar de baja, Reglas sin crear, Solicitudes del portal, Otros y Actualizaciones (los cambios de la app en los últimos 30 días). Se ordenan en Urgente, Próximos días y Para revisar."],
   ["Resolver","Cada aviso trae un botón que te lleva directo a resolverlo, con la lista ya filtrada. Se quita solo cuando el trabajo queda hecho."],
   ["Archivar","Lo quita solo de tu bandeja. Si el aviso cambia, vuelve a salir. En Archivadas puedes recuperarlo con Desarchivar."],
-  ["Cuentas por pagar","No salen aquí: el botón de arriba a la derecha abre la lista en Gastos → Por pagar."]]},
+  ["Cuentas por pagar","No salen aquí: el botón de arriba a la derecha abre la lista en Pagos."]]},
  {ic:"clientes",t:"Usuarios",d:"Todas las personas registradas. Un cliente ya compró; un lead todavía no.",p:[
   ["Ficha del usuario","Haz clic en su nombre: ves sus suscripciones, pagos, deudas, cupones y cancelaciones, cuánto paga al mes y cuánto debe. Desde ahí puedes editarlo, cotizar o registrar un ingreso."],
   ["Historial de pagos para el cliente","En su ficha, abre Pagos y pulsa Enviar historial al cliente. Elige cuántos pagos incluir, revisa la vista previa y pulsa Copiar imagen para pegarla en WhatsApp. Los pagos del mismo día salen juntos. En los traídos del Excel que cubrieron varias suscripciones sale solo el total."],
@@ -5442,8 +5488,15 @@ const GUIA=[
   ["Corregir","El lápiz abre el ingreso en el formulario, con el antes y el después. Para cambiar el cupón hay que eliminar el ingreso y registrarlo otra vez."],
   ["Eliminar","Si era el último ingreso, la fecha de pago vuelve a la anterior. Si pagó varias suscripciones, eliges si borras una fila o todo el comprobante."],
   ["Evita repetidos","No deja cubrir dos veces los mismos días, y avisa si ya hay un comprobante igual. Si se va internet al guardar, no lo repite."]]},
+ {ic:"cpag",t:"Pagos",d:"Qué cuentas de plataformas toca pagar, por día y por plataforma.",p:[
+  ["Elegir el día","Arriba están Vencidas, los próximos 7 días y Todas, con el número de cuentas de cada uno. Las flechas ‹ › pasan de 7 en 7 días e Ir a la fecha abre el día que escribas."],
+  ["Filtrar y agrupar","Toca una plataforma para ver solo sus cuentas. Agrupar por cambia los grupos entre Fecha y Plataforma, cada uno con su número de cuentas y su estimado."],
+  ["Estimado","Suma el último pago de cada cuenta; si no tiene, usa el valor escrito en Cuentas. Dice cuántas no tienen valor."],
+  ["Vista previa","Haz clic en una cuenta para ver su correo, contraseña, forma de pago y último pago, con botones para copiar."],
+  ["Pagar","Abre Gastos con la cuenta ya elegida. Al confirmar el gasto, la cuenta pasa sola a su siguiente fecha de pago."],
+  ["Qué cuentas salen","Las que tienen clientes activos o por cancelar. La fecha es el final del último gasto o, si no hay gastos, la renovación de la cuenta. No salen las marcadas No renovar; las que dicen No pagar están aparte y no suman."],
+  ["Cuentas por pagar","El botón de arriba a la derecha abre Pagos con las vencidas y las de hoy. Su número incluye también las de los próximos 7 días."]]},
  {ic:"gastos",t:"Gastos",d:"Lo que pagas por las cuentas.",demo:"<span class=\"pill mu\">Borrador</span> → <button type=\"button\" class=\"grb\" tabindex=\"-1\">Confirmar gasto</button> → <span class=\"pill ok\">Registrado</span> 🔒",p:[
-  ["Por pagar","Es la única lista de cuentas por pagar: las vencidas y las de hoy, las de los próximos días y las que no tienen fecha. Pagar abre el gasto con la cuenta ya elegida. También llegas con el botón Cuentas por pagar de arriba."],
   ["Registrar un gasto","+ Añadir gasto abre el panel y se guarda como borrador al elegir la cuenta. Complétalo y pulsa Confirmar gasto."],
   ["Datos de la cuenta","Al elegir la cuenta ves su correo completo y la contraseña, con botón para copiarlos, la forma de pago y los clientes activos. Debajo, el último pago: valor, fecha, hasta cuándo cubría y medio de pago."],
   ["Cubre desde","Se llena con el final del pago anterior. Si quedan días sin cubrir o se cruza con otro gasto, sale un aviso."],
