@@ -1525,6 +1525,7 @@ let NTF='todas';
 // Novedades de cada versión publicada: al publicar un cambio, agrega arriba una entrada (fecha aaaa-mm-dd, título y cambios en español sencillo).
 // Cada entrada sale como notificación "Actualización" durante 30 días, hasta que la persona la archive.
 const VERSIONES=[   // d:1 = la novedad solo le sale al dueño
+ {f:'2026-12-31',t:'Cobros: mensajes de 11, 12 y 13 días más directos',c:['Los mensajes M11, M12 y M13 ahora son más cortos, personales y directos.','Puedes cambiarlos en Configuración → Cobros, con vista previa.']},
  {f:'2026-12-31',t:'Cobros: días 11, 12 y 13 con su mensaje',c:['En Cobros hay tres días nuevos: 11, 12 y 13 días de atraso, cada uno con su mensaje listo para copiar (M11, M12 y M13).','La última lista ahora es Más de 13 días. Sigue sin mensaje fijo: se escribe uno personal.','Puedes cambiar los textos en Configuración → Cobros, con vista previa.']},
  {f:'2026-12-31',t:'Nuevos colores de las plataformas',c:['Cada plataforma tiene ahora un solo color, basado en el de su marca, y sus etiquetas llevan letra blanca para leerse mejor.','Es el mismo color en tablas, listas, gráficos y en el portal de clientes.','Los colores parecidos se separaron: Netflix, YouTube y Gmail; Prime Video y Paramount; Crunchyroll y Vix.']},
  {f:'2026-12-30',t:'Mensaje de pago: la tarifa solo si la cambias',c:['Al registrar un ingreso, el mensaje para el cliente ya no menciona el cambio de tarifa por su cuenta.','Si pulsas Cambiar a (por ejemplo Cambiar a Azul3), el aviso se agrega al mensaje en ese momento y lo ves antes de copiarlo.','Si el pago cubre varias suscripciones, solo se avisa de las que cambiaste. Si ya habías copiado el mensaje, cópialo otra vez después de cambiar.']},
@@ -2363,9 +2364,9 @@ const COBDAYS=[0,2,4,5,6,7,8,9,10,11,12,13],COBMAX=13,   // COBMAX: último día
  COBM0='{nombre} hoy es tu fecha de pago de {plataformas} 📅\n\nEstamos atentos por si necesitas algo. M0',
  COBM2=d=>'Hola ¿Cómo estás? 😊\n\nNotamos que el pago del {fecha} aún está pendiente.\n\n¿Tuviste algún inconveniente? Cuéntanos para ayudarte. M'+d,
  // Textos propios de los días 11 a 13 (los demás ya se editaron en Configuración → Cobros)
- COBMX={11:'{nombre} ¿pudiste ver mi mensaje anterior?\n\nEl pago de {plataformas} sigue pendiente desde el {fecha}.\n\n¿Puedes hacerlo hoy? Si no te es posible, abona desde $2.000 y ampliamos tu plazo. M11',
-  12:'Queremos que conserves tu suscripción a {plataformas}.\n\nYa son {dias} de atraso y podría suspenderse en cualquier momento.\n\n¿Qué te impide ponerte al día? Cuéntame y buscamos una solución. M12',
-  13:'{nombre} necesito tu respuesta para saber qué hacer con tu suscripción a {plataformas}.\n\nResponde con un número:\n\n1. Pago hoy.\n2. Abono desde $2.000 y amplío mi plazo.\n3. Quiero cancelar, para que el saldo no siga aumentando.\n\nSi no recibimos respuesta, podríamos suspenderla. M13'},
+ COBMX={11:'{nombre}, tu pago de {plataformas} está pendiente desde el {fecha}.\n\nNecesito que lo hagas hoy. Si no puedes, abona desde $2.000 y dime qué día pagas el resto. M11',
+  12:'{nombre}, ya son {dias} de atraso en {plataformas}.\n\nNo puedo mantener tu suscripción habilitada sin el pago.\n\n¿Vas a continuar, sí o no? M12',
+  13:'{nombre}, llevas {dias} sin pagar {plataformas}. Necesito tu respuesta hoy:\n\n1. Pago hoy.\n2. Abono desde $2.000 y te digo qué día pago el resto.\n3. Cancelo la suscripción.\n\nSi no me respondes, la voy a suspender. M13'},
  COBMD=()=>Object.fromEntries(COBDAYS.map(d=>[d,d===0?COBM0:COBMX[d]||COBM2(d)])),
  ajj=(k,d)=>{const r=(D.ajustes||[]).find(x=>x.clave===k);try{const v=JSON.parse(r&&r.valor||'null');return v==null?d:v}catch(e){return d}},
  // Guardado: { "0": texto, "2": texto, ... }. Acepta también el formato anterior (lista con d y t)
@@ -5501,7 +5502,7 @@ const GUIA=[
  {ic:"cobros",t:"Cobros",d:"A quién cobrarle hoy, con el mensaje listo para copiar.",p:[
   ["Elegir el día","El menú de arriba tiene Hoy, los días de atraso (2 y del 4 al 13), Más de 13 días y Con plazo. Cada uno dice cuántos faltan. Solo salen suscripciones Activas."],
   ["Buscar un cliente","Escribe su nombre, WhatsApp, documento o ID. Arriba sale si está en el día abierto y debajo, En otros días, aunque aún no venza o tenga plazo. Ahí mismo puedes Registrar pago o dar Plazo, y Ver en… abre el día con su mensaje."],
-  ["Cobrar","Copiar mensaje marca al cliente como ✓ Cobrado para todo el equipo. Si ya se le cobró hoy en otro día de la lista, también sale cobrado. Haz clic en Cobrado para quitar la marca."],
+  ["Cobrar","Cada día tiene su mensaje, del M0 al M13, que se cambia en Configuración → Cobros. Copiar mensaje marca al cliente como ✓ Cobrado para todo el equipo. Si ya se le cobró hoy en otro día de la lista, también sale cobrado. Haz clic en Cobrado para quitar la marca."],
   ["Más de 13 días","No tiene mensaje fijo: escríbele uno personal y marca si le cobraste. Al día siguiente vuelve a Pendiente."],
   ["Registrar pago","El botón $ abre Ingresos con el cliente y lo que debe ya marcados. Si ya pagó, sale solo de la lista."],
   ["Dar plazo","Elige hasta cuándo espera el cliente. Mientras dura, no sale en Cobros ni en los avisos. Al llegar la fecha vuelve con la etiqueta Plazo vencido. Su fecha de pago no cambia."],
