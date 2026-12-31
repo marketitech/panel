@@ -126,8 +126,11 @@ const usuario=c=>String(c||'').replace(/[^0-9A-Za-z]/g,'').toLowerCase();
 const fecha=s=>{if(!s)return '';const[y,m,d]=String(s).slice(0,10).split('-');return `${d}/${m}/${y.slice(-2)}`};
 const DIN=new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}),dinero=n=>DIN.format(+n||0);
 const cap=s=>{s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1)};
-const COL={netflix:'#e50914',disney:'#113ccf',hbo:'#5b2bd6',max:'#5b2bd6',prime:'#00a8e1',spotify:'#1db954',youtube:'#ff0000',crunchyroll:'#f47521',paramount:'#0064ff',vix:'#ff5a00',universal:'#1a1a1a'};
-const color=(n,c)=>/^#[0-9a-f]{6}$/i.test(c||'')&&c!=='#000000'?c:(Object.entries(COL).find(([k])=>String(n||'').toLowerCase().includes(k))||[,'#475569'])[1];
+const COL={netflix:'#e50914',disney:'#316777',hbo:'#000000',max:'#000000',prime:'#0070f0',spotify:'#12813a',youtube:'#a30031',crunchyroll:'#a65e00',paramount:'#0046b8',vix:'#d04a00',gmail:'#c04a5e',universal:'#1a1a1a'};
+// Mismos colores que la app del equipo (PBR en acceso/index.html). Van con letra blanca: si uno es muy claro, se oscurece hasta un contraste de 4.5:1
+const blan=c=>{let k=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));const L=()=>{const[r,g,b]=k.map(v=>v/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
+ while(1.05/(L()+.05)<4.5)k=k.map(v=>Math.floor(v*.98));return '#'+k.map(v=>v.toString(16).padStart(2,'0')).join('')};
+const color=(n,c)=>blan(/^#[0-9a-f]{6}$/i.test(c||'')&&c!=='#000000'?c:(Object.entries(COL).find(([k])=>String(n||'').toLowerCase().includes(k))||[,'#475569'])[1]);
 let TOT;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(TOT);TOT=setTimeout(()=>t.hidden=true,3000)};
 const ver=id=>['v-login','v-clave','v-cuentas','v-carga'].forEach(x=>$('#'+x).hidden=x!==id);
 let TAB='acceso',DAT=null,CED='',PW0='';
