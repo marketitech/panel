@@ -693,6 +693,16 @@ body.vid :where(#main) :where(.sheetw,.tw,.rgw,.cobtw,.card,.pn3,.rgkc,.npn,.cob
 .eqc>h2{font-size:18px;margin:0}.eqc .rls,.eqc .asb{margin-top:0}.eqc .rlc{background:rgba(255,255,255,.55)}.eqt{padding:14px 0 0}.eqt>.top,.eqt>.cvt{padding:0 18px}.eqt>.tw{border-width:1px 0 0;border-radius:0 0 8px 8px;margin:0;background:none;box-shadow:none}.eqt+.eqc,.eqc+.mpw{margin-top:0}
 .eqg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;align-items:start}.eqg>*{margin:0!important;max-width:none}
 .gai{display:inline-flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;border-radius:7px;background:color-mix(in srgb,var(--mc) 15%,#fff);color:var(--mc)}.gai svg{width:20px;height:20px;stroke-width:2}.gac[open]>summary .gai{background:var(--mc);color:#fff}
+/* Suscripciones: estados en color pleno con letra blanca, indicadores encima de la tabla y botón grande para copiar los datos de acceso */
+.se-a{--e:#0b8537}.se-c{--e:#c2410c}.se-g{--e:#7c3aed}.se-d{--e:#2563eb}.se-p{--e:#475569}.se-x{--e:#b91c1c}.se-t{--e:#14233f}
+body.vid .pill.sle[class*=" se-"]{background:var(--e);color:#fff}
+#main #skp{display:flex;gap:8px;max-width:calc(100% - 260px)!important;margin:0 0 10px}
+#skp button{flex:1 1 0;min-width:0;max-width:190px;display:flex;align-items:center;gap:8px;height:42px;margin:0;padding:0 12px 0 8px;border:0;border-radius:8px;background:var(--pop);color:#14233f;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 0 0 1px rgba(40,64,104,.16),0 2px 6px -1px rgba(40,64,104,.2)}
+#skp button:hover{background:color-mix(in srgb,var(--e) 12%,#fff)}#skp button:focus-visible{outline:2px solid #14233f;outline-offset:2px}
+#skp i{flex:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:6px;background:var(--e);color:#fff;font-style:normal;font-size:13px;font-weight:700}#skp b{margin-left:auto;font-size:18px;font-variant-numeric:tabular-nums}
+#skp button.on{background:var(--e);color:#fff}#skp button.on i{background:#fff;color:var(--e)}
+.ssh button.rcp.rcg{display:flex;align-items:center;justify-content:center;width:calc(100% + 8px);max-width:none;height:32px;margin:-4px;padding:0}.ssh button.rcg svg{width:20px;height:20px}
+@media(max-width:1060px){#main #skp{max-width:none!important}#skp button{flex:1 1 auto;gap:6px;padding:0 8px 0 6px}#skp b{font-size:16px}}@media(max-width:760px){#main #skp{display:grid;grid-template-columns:1fr 1fr}#skp button{max-width:none}}
 </style>
 </head>
 <body class="vid">
@@ -1777,6 +1787,7 @@ let NTF='todas';
 // Novedades de cada versión publicada: al publicar un cambio, agrega arriba una entrada (fecha aaaa-mm-dd, título y cambios en español sencillo).
 // Cada entrada sale como notificación "Actualización" durante 30 días, hasta que la persona la archive.
 const VERSIONES=[   // d:1 = la novedad solo le sale al dueño
+ {f:'2027-01-01',t:'Suscripciones: indicadores y estados más visibles',c:['Encima de la tabla ves cuántas suscripciones hay Activas, Por cancelar, Gratuitas, Disponibles y el Total. Haz clic en uno para ver solo esas.','Si buscas o filtras, los indicadores cuentan solo lo que encontraste.','Las letras de Estado tienen colores vivos y letra blanca: A verde, C naranja, G morado, D azul.','El botón para copiar los datos de acceso es más grande.','Las suscripciones de Paramount ya no llevan regla: su casilla ✓ no sale y tampoco cuentan como reglas por crear.']},
  {f:'2027-01-01',t:'Botones de color parejo',c:['Las pestañas, los filtros y los botones ya no tienen degradado: cada uno lleva un solo color parejo, un poco translúcido. También en el Portal de clientes.','Con el módulo Códigos, el menú vuelve a mostrar todos sus botones sin tener que desplazarlo; antes Notificaciones quedaba escondido en algunas pantallas.']},
  {f:'2027-01-01',t:'Nuevo módulo Códigos',c:['Debajo de Cobros está Códigos: reúne los correos de Netflix, HBO y Disney+ que traen un código o piden actualizar el hogar, con su cuenta, su perfil y su cliente.','Cuando los correos estén conectados, cada cliente verá su código o su botón de hogar en el Portal, sin escribirte.','Si el nombre del perfil no coincide con ninguno, sale resaltado y con Asignar eliges de quién es.','Los correos se conectan en Configuración → Códigos. Lo hace un administrador.']},
  {f:'2027-01-01',t:'Portal de clientes con el nuevo estilo',c:['El Portal de clientes ahora tiene el paisaje, las tarjetas de cristal y el logo de la app del equipo. Las opciones y los pasos son los mismos.']},
@@ -2434,7 +2445,7 @@ let NAC={a:null,t:0,m:null};const nact=s=>{if(NAC.a!==D.suscripciones||Date.now(
 const SC2=[
  {k:'num',h:'N.º',ht:'Consecutivo de la suscripción',w:64,cls:'mu',t:s=>gno(s.num,'S'),n:s=>s.num??null,r:s=>gno(s.num,'S')||'—'},
  {k:'plan',h:'Plan',w:120,t:planof,r:s=>esc(planof(s))||'—',e:s=>['suscripciones',s.id,'plan_id']},
- {k:'estado',h:'<svg class="sthi" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="Estado" role="img"><circle cx="12" cy="12" r="9.5"/><path d="m7.5 12.3 3 3 6-6.3"/></svg>',ht:'Estado',w:62,cls:'ck sec',t:s=>(SLET[s.estado]||'')+' '+scap(s.estado)+(s.estado==='activa'&&CPEN(s)?' Cancela '+fdate(spc(s)):''),r:s=>{const cp=s.estado==='activa'&&CPEN(s)&&spc(s);return `<span class="pill sle ${BG[s.estado]||'mu'}" title="${cp?`Activa · Pidió cancelar: el ${fdate(spc(s))}, cuando vence lo pagado, pasa sola a C (Por cancelar)`:esc(scap(s.estado))}">${SLET[s.estado]||'?'}${cp?'*':''}</span>`},e:s=>['suscripciones',s.id,'estado']},
+ {k:'estado',h:'<svg class="sthi" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="Estado" role="img"><circle cx="12" cy="12" r="9.5"/><path d="m7.5 12.3 3 3 6-6.3"/></svg>',ht:'Estado',w:62,cls:'ck sec',t:s=>(SLET[s.estado]||'')+' '+scap(s.estado)+(s.estado==='activa'&&CPEN(s)?' Cancela '+fdate(spc(s)):''),r:s=>{const cp=s.estado==='activa'&&CPEN(s)&&spc(s);return `<span class="pill sle se-${(SLET[s.estado]||'p').toLowerCase()}" title="${cp?`Activa · Pidió cancelar: el ${fdate(spc(s))}, cuando vence lo pagado, pasa sola a C (Por cancelar)`:esc(scap(s.estado))}">${SLET[s.estado]||'?'}${cp?'*':''}</span>`},e:s=>['suscripciones',s.id,'estado']},
  {k:'doc',g:'u',h:'Documento',w:110,t:s=>CL(s).documento||'',r:s=>esc(CL(s).documento)||'—',e:s=>['clientes',s.cliente_id,'documento']},
  {k:'nombre',g:'u',h:'Nombre',w:170,t:s=>CL(s).nombre||'',r:s=>esc(CL(s).nombre)||'—',e:s=>['clientes',s.cliente_id,'nombre']},
  {k:'nact',g:'u',h:'A',ht:'Activas: total de suscripciones activas del usuario (incluye las que están por cancelar)',w:64,cls:'r',t:s=>s.cliente_id?String(nact(s)):'',n:s=>s.cliente_id?nact(s):null,r:s=>s.cliente_id?String(nact(s)):'—'},
@@ -2447,7 +2458,7 @@ const SC2=[
  {k:'sid',h:'ID',ht:'ID de la suscripción: cuenta + ID del perfil',w:100,t:sidt,r:s=>sidt(s)?esc(sidt(s)):'—'},
  {k:'mail',g:'c',h:'Correo',w:190,t:s=>CA(s).email||'',r:s=>esc(CA(s).email)||'—',e:s=>CA(s).id?['cuentas',CA(s).id,'email']:null},
  {k:'clave',g:'c',h:'🔑',ht:'Contraseña',w:130,t:s=>CA(s).clave||'',r:s=>esc(CA(s).clave)||'—',e:s=>CA(s).id?['cuentas',CA(s).id,'clave']:null},
- {k:'acc',g:'c',h:'🗝️',ht:'Datos de acceso',w:70,t:s=>sacc(s)?'Datos de acceso':'',r:s=>sacc(s)?`<button type="button" class="rcp" data-t="${esc(sacc(s))}" onclick="rcp(this)" title="Copiar el mensaje con los datos de acceso" aria-label="Copiar">${CPY}</button>`:'<span class="mu">—</span>'},
+ {k:'acc',g:'c',h:'🗝️',ht:'Datos de acceso',w:70,t:s=>sacc(s)?'Datos de acceso':'',r:s=>sacc(s)?`<button type="button" class="rcp rcg" data-t="${esc(sacc(s))}" onclick="rcp(this)" title="Copiar el mensaje con los datos de acceso" aria-label="Copiar los datos de acceso">${CPY}</button>`:'<span class="mu">—</span>'},
  {k:'inicio',h:'Inicio',ht:'Fecha de inicio',w:95,t:s=>s.inicio?fdate(s.inicio):'',n:s=>s.inicio||null,r:s=>s.inicio?`<span title="Se pone sola con la fecha en que se crea la suscripción">${fdate(s.inicio)}</span>`:'—'},
  {k:'dpago',g:'v',h:'Día',ht:'Día de pago (fecha en que vence lo que cubre su último pago)',w:84,cls:'r',t:s=>sdt(s),n:s=>s.proximo_cobro?Date.parse(String(s.proximo_cobro).slice(0,10)):null,r:s=>sdt(s)?`<span title="${s.proximo_cobro?'Fecha en que vence lo que cubre su último pago':'Día de pago importado (aún sin fecha)'}">${sdt(s)}</span>`:'—'},
  {k:'precio',g:'v',h:'Precio',w:95,cls:'r',t:s=>sprecio(s)==null?'':money(sprecio(s)),n:s=>sprecio(s),r:s=>sprecio(s)==null?'<span class="mu" title="El plan no tiene PVP Mes en Configuración → Planes">—</span>':`<b title="PVP Mes del plan ${esc(planof(s))}, según Configuración → Planes">${money(sprecio(s))}</b>`},
@@ -2578,10 +2589,10 @@ async function pwsave(){if(!canEdit()||!PWE)return;const cl=F=>({b:F.b.filter(p=
 // Regla: cada dato es un botón que lo copia para pegarlo donde se necesite
 // Nombre de la regla (columna N): se arma según lo elegido en Configuración → Suscripciones para cada plataforma. null = no aplica.
 // 'id' = ID de la cuenta · 'completo' = ID de cuenta + ID de perfil, documento y nombre del cliente · 'no aplica'. Un plan marcado "no aplica" anula la regla de su plataforma.
-// Casilla ✓ de la regla: no aplica en YouTube, Spotify, Vix y Crunchyroll, ni en los planes Oro de Netflix
+// Casilla ✓ de la regla: no aplica en YouTube, Spotify, Vix, Crunchyroll y Paramount, ni en los planes Oro de Netflix
 // Plan Oro de Netflix: sin regla y sin aviso de cambio de contraseña al liberar un cupo
 const noro=s=>{const P=(D.plataformas.find(x=>x.id===pa(CA(s)))||{}).nombre||'',pl=D.planes.find(x=>x.id===(s.plan_id||CA(s).plan_id));return P.trim().toLowerCase()==='netflix'&&!!pl&&String(pl.nombre||'').trim().toLowerCase()==='oro'};
-const RCKNA=['youtube','spotify','vix','crunchyroll'],rckna=s=>{const P=(D.plataformas.find(x=>x.id===pa(CA(s)))||{}).nombre||'';return RCKNA.includes(P.trim().toLowerCase())||noro(s)};
+const RCKNA=['youtube','spotify','vix','crunchyroll','paramount'],rckna=s=>{const P=(D.plataformas.find(x=>x.id===pa(CA(s)))||{}).nombre||'';return RCKNA.includes(P.trim().toLowerCase())||noro(s)};
 function rnom(s){const a=CA(s);if(!a.id)return null;const P=D.plataformas.find(x=>x.id===pa(a))||{},pl=splan(s),m=P.regla_n||'no aplica';
  if(m==='no aplica'||(pl&&pl.regla_no_aplica))return null;
  if(m==='id')return cid(a);
@@ -2910,7 +2921,13 @@ async function cobsave(){if(!canEdit()||!COBE)return;for(const d of COBDAYS)if(!
  D.ajustes=[...(D.ajustes||[]).filter(x=>x.clave!==r.clave),data];COBE=null;view();toast('✓ Mensajes de cobro guardados')}
 // Botón Actualizar de Suscripciones: vuelve a traer los datos de todos los módulos sin recargar la página
 async function srld(b){if(b.disabled)return;b.disabled=true;b.textContent='Actualizando…';SYNC=Date.now();try{DSY.ver=0;if((await sinc()).mal)throw 0;rview();toast('Tabla actualizada')}catch(e){toast('No se pudo actualizar. Revisa tu conexión.')}finally{const n=$('#srl');if(n){n.disabled=false;n.textContent='↻ Actualizar'}}}
-function sres(){const L=slist(),b=$('#sbody'),c=$('#sct');if(b)b.innerHTML=srows(L);if(c)c.textContent=scnt(L);if($('#usbody'))usres();prog()}
+// Indicadores de Suscripciones: cuentan las filas que dejan los demás filtros, sin el de Estado. Clic en uno = filtra la tabla por ese estado; otro clic (o Total) lo quita
+const SKP=[['activa','Activas','Activa','Incluye las A*: pidieron cancelar y aún tienen días pagados'],['por cancelar','Por cancelar','Por cancelar','Ya vencieron: falta liberar el cupo'],['gratis','Gratuitas','Gratis','Suscripciones Gratis'],['disponible','Disponibles','Disponible','Perfiles sin cliente'],['pausada','Pausadas','Pausada','Suscripciones en pausa']];
+function skpi(L){const f=tfs('suscripciones').f,v=f.estado||'';if(v){f.estado='';try{L=slist()}finally{f.estado=v}}const N={};L.forEach(s=>N[s.estado]=(N[s.estado]||0)+1);
+ const b=(e,c,i,l,n,t,on)=>`<button type="button" class="se-${c}${on&&e?' on':''}" aria-pressed="${!!on}" data-e="${e}" onclick="skpf('${e}')" title="${t}"><i aria-hidden="true">${i}</i><span>${l}</span><b>${n.toLocaleString('es-CO')}</b></button>`;
+ return SKP.filter(([e])=>e!=='pausada'||N[e]).map(([e,l,q,t])=>{const on=nrm(v)===nrm(q);return b(e,SLET[e].toLowerCase(),SLET[e],l,N[e]||0,t+(on?' · Clic para ver todas':' · Clic para ver solo estas'),on)}).join('')+b('','t','T','Total',L.length,'Todas las suscripciones, sin las Canceladas'+(v?' · Clic para ver todas':''),!v)}
+function skpf(e){const f=tfs('suscripciones').f,q=(SKP.find(x=>x[0]===e)||[])[2]||'';f.estado=nrm(f.estado||'')===nrm(q)?'':q;tfu('suscripciones','estado');const i=$('#sres .tfi[data-c="estado"]');if(i)i.value=f.estado;tfr('suscripciones');const b=$(`#skp [data-e="${e}"]`);if(b)b.focus()}
+function sres(){const L=slist(),b=$('#sbody'),c=$('#sct'),k=$('#skp');if(k)k.innerHTML=skpi(L);if(b)b.innerHTML=srows(L);if(c)c.textContent=scnt(L);if($('#usbody'))usres();prog()}
 // Pestañas de Suscripciones: Todas, Canceladas y Herramientas (Cotizar, Nueva y Reubicar)
 const stabs=()=>{const H=cur==='sherr',b=(k,on,t,x='')=>`<button type="button" role="tab" aria-selected="${on}" class="${on?'on':''}" onclick="stgo('${k}')"${x}>${t}</button>`;
  return `<div class="ptb" role="tablist">${b('todas',!H&&STB!=='canceladas','Todas')}${b('canceladas',!H&&STB==='canceladas',`Canceladas <span class="tn">${D.suscripciones.filter(s=>s.estado==='cancelada').length}</span>`,' title="Suscripciones que ya terminaron (X). Guardan su cliente y sus ingresos, pero ya no ocupan un perfil"')}${b('sherr',H,'Herramientas')}</div>`};
@@ -2921,7 +2938,7 @@ function subs(){const we=canEdit(),L=slist();
  return `<div class="top gtop gtl"><h2>${STB==='cobros'?'Cobros':'Suscripciones'} <span class="mu sct" id="sct">${scnt(L)}</span></h2>
  <div class="gsr"><button class="g" id="srl" onclick="srld(this)" title="Trae los datos más recientes sin recargar la página">↻ Actualizar</button>${we?'<button onclick="gout(\'nueva\')" title="Abre Nueva, el paso a paso para crear una suscripción">+ Añadir suscripción</button>':''}<div class="gq"><input id="sq" type="search" value="${esc(SQ)}" placeholder="Buscar en cualquier columna: cuenta, plan, nombre, perfil, correo, notas…" oninput="SQ=this.value;sres()" autocomplete="off"></div></div></div>
  <div class="utb">${stabs()}</div>
- ${scfl()}<div id="sres">${stbl('suscripciones',L,'sbody')}</div>`}
+ ${STB==='todas'?`<div id="skp" role="group" aria-label="Suscripciones por estado">${skpi(L)}</div>`:''}${scfl()}<div id="sres">${stbl('suscripciones',L,'sbody')}</div>`}
 
 // Tabla de Suscripciones (la misma en el módulo y en Suscripciones → Nueva suscripción): k = clave de filtros y orden, bid = id del cuerpo, hl = fila resaltada
 function stbl(k,L,bid,hl){return `<div class="sheetw"><table class="sheet ssh" style="width:${SC2.reduce((a,c)=>a+c.w,0)+80}px"><colgroup>${SC2.map(c=>`<col style="width:${c.w}px">`).join('')}<col style="width:80px"></colgroup><thead>
@@ -5913,13 +5930,14 @@ const GUIA=[
   ["Cambiar la contraseña","El botón de llave abre la ventana para escribirla o pulsar Sugerir. Al guardar salen los clientes de la cuenta, cada uno con su mensaje para Copiar o enviar por WhatsApp. En Spotify solo salen los del plan Econo."],
   ["Renovación","La fecha se actualiza sola con el último gasto confirmado. Si ya venció o es hoy, se ve en rojo. ⚠ en Valor avisa que no coincide con el último pago."],
   ["Pagar una cuenta","El botón naranja de la tarjeta abre Nuevo gasto con esa cuenta ya elegida. Haz clic en el Medio para ver y copiar los datos de la tarjeta."]]},
- {ic:"suscripciones",t:"Suscripciones",d:"Qué cliente usa qué cuenta, con qué plan y en qué estado.",demo:"<span class=\"pill sle ok\">A</span> Activa · <span class=\"pill sle warn\">C</span> Por cancelar · <span class=\"pill sle mu\">G</span> Gratis · <span class=\"pill sle av\">D</span> Disponible · <span class=\"pill sle mu\">P</span> Pausada · <span class=\"pill sle bad\">X</span> Cancelada",p:[
+ {ic:"suscripciones",t:"Suscripciones",d:"Qué cliente usa qué cuenta, con qué plan y en qué estado.",demo:"<span class=\"pill sle se-a\">A</span> Activa · <span class=\"pill sle se-c\">C</span> Por cancelar · <span class=\"pill sle se-g\">G</span> Gratis · <span class=\"pill sle se-d\">D</span> Disponible · <span class=\"pill sle se-p\">P</span> Pausada · <span class=\"pill sle se-x\">X</span> Cancelada",p:[
   ["Vender un perfil","+ Añadir suscripción abre Nueva, el paso a paso. También puedes ponerle el cliente a una fila Disponible: se crea una suscripción Activa con su propio número S."],
+  ["Indicadores","Encima de la tabla ves cuántas hay Activas, Por cancelar, Gratuitas, Disponibles y el Total, sin las Canceladas. Haz clic en uno para ver solo esas; otro clic, o Total, las muestra todas. Si usas el buscador o un filtro, cuentan solo lo que encontraste. Si hay Pausadas, también salen."],
   ["A* y C","A* es un cliente que ya canceló pero todavía tiene días pagados. El día que vence pasa a C: ya puedes darla de baja en Cancelaciones → Liberar cupo."],
   ["Ver dos o más clientes a la vez","En el filtro de Documento o de Nombre (usuario), escribe los clientes separados con coma: 1020304050, 1098765432. Haz clic en el título Nombre para que las filas de cada cliente queden juntas."],
   ["Canceladas","Es la segunda pestaña. Guarda las suscripciones que ya terminaron."],
   ["Datos de acceso","El botón 🗝️ copia el mensaje con correo, contraseña y perfil. En planes con Ocultar datos no aplica y sale una raya."],
-  ["Regla de Outlook","N copia el nombre, A los asuntos y @ los correos del cliente. Marca ✓ cuando la regla quede creada: en rojo tenue es que falta. Una celda rayada en gris quiere decir que no aplica."],
+  ["Regla de Outlook","N copia el nombre, A los asuntos y @ los correos del cliente. Marca ✓ cuando la regla quede creada: en rojo tenue es que falta. Una celda rayada en gris quiere decir que no aplica, como en Paramount, YouTube, Spotify, Vix y Crunchyroll."],
   ["Todos","Debajo de la columna @, copia los correos de todas las filas que estás viendo, sin repetir."],
   ["Lo que se calcula solo","El Precio sale del plan; el Día de pago, del último ingreso; la Mora, de los días que pasaron. Si cambias el plan, el precio pasa al del plan nuevo."],
   ["Clave del perfil","Es el PIN del perfil, no la contraseña de la cuenta. Escribe - si no tiene. Spotify no maneja perfiles."]]},
