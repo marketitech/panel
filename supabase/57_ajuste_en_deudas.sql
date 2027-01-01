@@ -1,4 +1,4 @@
--- 56 · Ajuste al pagar una deuda: igual que en las suscripciones, es lo que el cliente pagó de más (+) o de menos (−).
+-- 57 · Ajuste al pagar una deuda: igual que en las suscripciones, es lo que el cliente pagó de más (+) o de menos (−).
 -- A la deuda se le abona el pago sin el ajuste: monto + saldo − ajuste. Por ejemplo, $ 10.080 con ajuste 80 abona $ 10.000.
 create or replace function public.pagos_deuda_sync() returns trigger language plpgsql security definer set search_path = public as $$
 declare a numeric := 0; n numeric := 0;
