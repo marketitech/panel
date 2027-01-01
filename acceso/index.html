@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Marketitech · Gestión</title>
-<link rel="manifest" href="../manifest.json"><meta name="theme-color" content="#d3e4f0"><link rel="icon" href="../icono-192.png"><link rel="apple-touch-icon" href="../icono-iphone.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="../manifest.json"><meta name="theme-color" content="#fcc131"><link rel="icon" href="../icono-192.png"><link rel="apple-touch-icon" href="../icono-iphone.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://ejbvqateictyfycefjtc.supabase.co" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -740,6 +740,8 @@ body.vid .ptbar .pt[data-m=incidencias] .pti{color:#7a5200}body.vid .ptbar .pt.o
 .idr{margin-top:26px}
 .ide{display:grid;grid-template-columns:270px minmax(0,1fr) 290px;gap:16px;align-items:start;max-width:1120px;margin-top:14px}.ide .idz{margin:0}.ide label{margin:0 0 13px;font-size:13.5px}.ide input,.ide textarea{background:#fff;font-weight:400;resize:vertical;line-height:1.5}.ide #main .ido,.ide .ido{min-height:44px!important;font-size:14px}.ide label.ck{display:flex;gap:9px;align-items:center;cursor:pointer}.ide label.ck input{width:18px;height:18px;margin:0;accent-color:#fcc131}
 @media(max-width:1100px){.ide{grid-template-columns:minmax(0,1fr)}}@media(max-width:620px){.idg{grid-template-columns:minmax(0,1fr)}.idi{max-width:300px}.idz{padding:16px}.idh{padding:11px 14px}}
+/* Franja amarilla para reconocer la app entre varias ventanas. Instalada no sale: ahí la barra de título ya es amarilla (theme-color) */
+@media(display-mode:browser) and (min-width:761px){html::before{content:'';position:fixed;left:0;right:0;top:0;height:6px;z-index:90;background:#fcc131;pointer-events:none}}
 </style>
 </head>
 <body class="vid">
@@ -1826,6 +1828,7 @@ let NTF='todas';
 // Cada entrada sale como notificación "Actualización" durante 30 días, hasta que la persona la archive.
 const VERSIONES=[   // d:1 = la novedad solo le sale al dueño
  {f:'2027-01-01',t:'Nuevo módulo: Incidencias',c:['En el menú, debajo de Códigos, está Incidencias: para atender a un cliente cuando algo no le funciona.','Escribes su cédula, eliges la suscripción y el problema, y sale la solución con el mensaje listo para copiar o abrir en WhatsApp. Algunos problemas también traen una imagen.','Al final la marcas como solucionada. Si el cliente aún no responde, usa Dejar pendiente y la retomas después.','Los problemas, mensajes e imágenes de cada plataforma se cambian en Configuración → Incidencias, con vista previa.']},
+ {f:'2027-01-01',t:'Barra amarilla para reconocer la app',c:['En la app instalada, la barra de título es amarilla. Si la sigues viendo azul, cierra la app y ábrela de nuevo.','En una pestaña normal de Chrome sale una franja amarilla arriba de la página.']},
  {f:'2027-01-01',t:'Acceso al Portal: una sola vez por cliente',c:['Al registrar un pago, el mensaje de acceso al Portal ahora es un botón: Copiar acceso al Portal. Con Ver mensaje lo lees antes de enviarlo.','Al copiarlo, el cliente queda como Notificado y el botón no vuelve a salir en sus próximos pagos.','Si ya estaba en Notificados (Usuarios → Portal), tampoco sale.']},
  {f:'2027-01-01',t:'Mensaje de acceso al Portal al registrar un pago',c:['Al registrar un pago, debajo del mensaje de pago sale otro que invita al cliente al Portal, con su usuario y contraseña, listo para copiar. También sale en Nueva suscripción cuando registras el pago.','Si el cliente aún no tiene acceso, lo creas ahí mismo con Crear acceso.','El texto se cambia en Configuración → Ingresos, con vista previa.','Al copiarlo, el cliente queda marcado en Notificados (Usuarios → Portal).']},
  {f:'2027-01-01',t:'El Portal se ajusta al celular',c:['En iPhone, la página del Portal ya no se acerca al escribir el documento o la contraseña.','Los correos y las contraseñas largos bajan de línea, en vez de salirse de la pantalla.','El cliente puede seguir acercando la página con los dedos si lo necesita.']},
@@ -6350,7 +6353,7 @@ GUIAA=[
  ['Menú','Está a la izquierda, con el nombre y un ícono de color para cada módulo. El tamaño de los íconos se ajusta al alto de tu pantalla. Configuración, Guía y Notificaciones van en un grupo aparte, abajo. Contraer menú, abajo, deja solo los íconos y da más espacio a las tablas; pasa el mouse por un ícono para ver su nombre. Expandir menú lo devuelve. La app recuerda lo que elijas en ese navegador. El recuadro blanco marca dónde estás y sigue al mouse; mientras usas un submenú, se queda en su módulo. Usuarios, Cuentas, Suscripciones y Cancelaciones abren un submenú. Si la pantalla es baja, baja por el menú con la rueda del mouse. El logo de Marketitech siempre queda a la vista; con el menú contraído queda solo el isotipo. En el celular el menú es una barra arriba: deslízala con el dedo para ver todos los módulos.'],
  ['¿Se guardó?','Al final del menú, un ✓ verde (con el menú abierto y en el celular dice Todo guardado) indica que todo está guardado. También verás Guardando… o Sin conexión. Si se va internet, los cambios esperan y se guardan al volver: no cierres la pestaña mientras tanto.'],
  ['Versión nueva','Cuando sale una, abajo aparece Hay una versión nueva de la app. Pulsa Actualizar.'],
- ['Instalar como aplicación','En Chrome pulsa el ícono de instalar en la barra de dirección. Para entrar usa app.marketitech.com/acceso. La página principal, app.marketitech.com, es el portal de clientes.'],
+ ['Instalar como aplicación','En Chrome pulsa el ícono de instalar en la barra de dirección. Instalada, su barra de título es amarilla para reconocerla entre varias ventanas; en una pestaña normal sale una franja amarilla arriba. Para entrar usa app.marketitech.com/acceso. La página principal, app.marketitech.com, es el portal de clientes.'],
  ['Colores','Toda la app tiene tonos claros: tarjetas y tablas blancas sobre un paisaje muy suave. Los botones de cada módulo usan el mismo color que tiene en las pestañas de abajo. Usuarios es morado oscuro. Amarillo y naranja son advertencias; rojo es urgente.']];
 let GUQ='';
 // Guía: buscador arriba y una sección plegable por módulo. Al buscar se abren solo las que tienen resultados, con la palabra resaltada
