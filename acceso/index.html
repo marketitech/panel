@@ -619,6 +619,8 @@ body.vid .pti{background:color-mix(in srgb,var(--mc) 15%,#fff);color:var(--mc)}
 .mnc #nav{--mh:clamp(34px,calc((100vh - 232px)/14),48px)}.app.mnc{grid-template-columns:84px minmax(0,1fr)!important}.mnc #nav .cnl button,.mnc #nav .cnl .nvb{padding:0}.mnc #nav .cnr button{height:40px}.mnc #nav .cnr button svg{width:21px;height:21px}}
 @media(min-width:761px) and (max-height:860px){#nav{--mh:clamp(34px,calc((100vh - 176px)/14),48px);gap:6px;padding-top:10px;padding-bottom:8px}.app:not(.mnc) #nav .cnr{flex-flow:row wrap}.app:not(.mnc) #nav #svs{flex:1 1 100%}.app:not(.mnc) #nav .cnr button{flex:1 1 auto;padding:0 8px;gap:7px;font-size:13px;height:34px}.mnc #nav{--mh:clamp(34px,calc((100vh - 200px)/14),48px)}.mnc #nav .cnr{gap:2px}.mnc #nav .cnr button{height:34px}}
 @media(max-width:760px){#nav .cnl button{height:48px;padding-left:8px}.cncap{background:#fff}#nav .cni{width:32px;height:32px}#nav .cnl .cni svg{width:20px;height:20px}}
+/* Encabezados fijos: el navegador deja los bordes de la tabla en su sitio original al desplazarse y por esa línea se veían pasar las filas. Cada título dibuja encima su propio borde, sin transparencia */
+#main :is(.sheet,.cptb,.cobtb,.nst)>thead>tr>th{overflow:visible}#main .sft td{overflow:visible!important}#main :is(.sheet,.cptb,.cobtb,.nst)>thead>tr>th::after,#main .sft td::after{content:'';position:absolute;inset:-1px;border:1px solid #c1cad8;pointer-events:none}#main .cta>thead>tr>th::after{border-color:#a5b1c3}
 </style>
 </head>
 <body class="vid">
@@ -1701,6 +1703,7 @@ let NTF='todas';
 // Novedades de cada versión publicada: al publicar un cambio, agrega arriba una entrada (fecha aaaa-mm-dd, título y cambios en español sencillo).
 // Cada entrada sale como notificación "Actualización" durante 30 días, hasta que la persona la archive.
 const VERSIONES=[   // d:1 = la novedad solo le sale al dueño
+ {f:'2027-01-01',t:'Encabezado de las tablas sin transparencias',c:['Al desplazarte en Suscripciones, las filas ya no se ven pasar por los bordes del encabezado.','También quedó corregido en las demás tablas con encabezado fijo. Las columnas conservan su ancho y orden.']},
  {f:'2027-01-01',t:'El recuadro del menú acompaña al submenú',c:['Mientras usas un submenú, el recuadro blanco se queda en su módulo. Al salir, vuelve al módulo que tienes abierto.','Puedes ir en diagonal hacia una opción del submenú sin que se abra el de otro módulo.']},
  {f:'2027-01-01',t:'Íconos del menú en tamaño medio',c:['Los íconos de los módulos bajaron a un tamaño intermedio. La zona para hacer clic sigue igual de grande.','El recuadro blanco que marca el módulo ahora cubre todo el alto del botón, con el mismo espacio arriba, abajo y a la izquierda del ícono.']},
  {f:'2026-12-31',t:'Liberar cupo: sin repetir lo hecho al reubicar',c:['Lo que marcas al terminar de reubicar ahora se guarda. Al liberar ese cupo sale ya marcado, con la nota Hecho al reubicar. Si te equivocaste, puedes desmarcarlo.','La lista Antes de terminar de Reubicar tiene un paso nuevo: Borrar el perfil anterior.','Si cambiaste la contraseña al reubicar, Liberar cupo ya viene en No, dejarla igual.','Vale para las reubicaciones que hagas desde hoy.']},
@@ -5893,7 +5896,7 @@ const GUIAT=[
  ['WhatsApp','El número con el icono verde es el WhatsApp del cliente. El icono es solo para reconocerlo: no abre el chat. Doble clic copia el número; en Cobros basta un clic.'],
  ['Descargar Excel','Está junto a Editar vista en Usuarios, Cuentas, Suscripciones, Ingresos, Gastos, Cancelaciones y Deudas. Descarga lo que estás viendo, con tus filtros. No incluye contraseñas ni claves.'],
  ['Fechas','Siempre día/mes/año, por ejemplo 05/01/27.'],
- ['Tablas grandes','Muestran las primeras 120 filas y cargan las demás al bajar. Los filtros buscan en todas.']],
+ ['Tablas grandes','Muestran las primeras 120 filas y cargan las demás al bajar. Los títulos y los filtros se quedan fijos arriba. Los filtros buscan en todas.']],
 GUIAA=[
  ['Menú','Está a la izquierda, con el nombre y un ícono de color para cada módulo. El tamaño de los íconos se ajusta al alto de tu pantalla. Contraer menú, abajo, deja solo los íconos y da más espacio a las tablas; pasa el mouse por un ícono para ver su nombre. Expandir menú lo devuelve. La app recuerda lo que elijas en ese navegador. El recuadro blanco marca dónde estás y sigue al mouse; mientras usas un submenú, se queda en su módulo. Usuarios, Cuentas, Suscripciones y Cancelaciones abren un submenú. Si la pantalla es baja, baja por el menú con la rueda del mouse. En el celular el menú es una barra arriba: deslízala con el dedo para ver todos los módulos.'],
  ['¿Se guardó?','Arriba a la derecha, un ✓ verde (en pantallas grandes y en el celular dice Todo guardado) indica que todo está guardado. También verás Guardando… o Sin conexión. Si se va internet, los cambios esperan y se guardan al volver: no cierres la pestaña mientras tanto.'],
