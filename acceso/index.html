@@ -507,7 +507,7 @@ input.inx{appearance:none;-webkit-appearance:none;flex:none;width:32px;height:32
 
 /* Ingresos: encabezado en una fila y panel Nuevo ingreso compacto, para que la tabla de abajo se vea más */
 body[data-m=pagos] #main .utb:empty{display:none}
-@media(min-width:1181px){body[data-m=pagos] #main .gtl .gsr .gq{margin-right:219px}#main #ires>.cvt:not(.ced){position:absolute;top:-49px;right:calc(var(--tkw,0px) + 8px);height:38px;margin:0}}
+@media(min-width:1400px){body[data-m=pagos] #main .gtl .gsr .gq{margin-right:219px}#main #ires>.cvt:not(.ced){position:absolute;top:-49px;right:calc(var(--tkw,0px) + 8px);height:38px;margin:0}}
 #inp{margin-bottom:10px;padding-top:5px}#inp .nph{margin-bottom:5px;gap:6px 12px}#inp .npb{align-items:center;margin-left:auto;flex-wrap:wrap}#inp .npb button{padding:5px 14px}#inp .nsst{margin:0}#inp .nsst:empty{display:none}
 #inp .npx>thead>tr>th{padding-top:2px!important;padding-bottom:2px!important}#inp tr.ni>td{padding-top:4px;padding-bottom:4px;vertical-align:middle}#inp tr.ni>td.nau{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #inp tr.nis>td{padding:6px 10px 8px}.nisw{position:sticky;left:10px;width:min(100%,calc(100vw - 76px));display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px 28px}.nisb{max-width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;align-items:center}.nisb>*{grid-column:1/-1}
@@ -515,7 +515,7 @@ body[data-m=pagos] #main .utb:empty{display:none}
 .nstw{overflow:auto;max-height:220px}.nstw table.nst{width:max-content}.nstw table.nst td{white-space:nowrap}#inp tr.ni>td.nau:first-child{padding-left:5px;padding-right:3px}.nstw table.nst :is(th,td){padding-left:7px!important;padding-right:7px!important}#inp .nstw thead th{position:sticky!important;top:0;z-index:1}.nisw .sfb{margin:0;padding:6px 12px}
 
 
-html{scroll-padding-top:var(--nvh,0px)}.app,.app.navc{display:block!important}@media(min-width:761px){.app>section{min-height:calc(100vh - var(--nvh,68px))}}
+html{scroll-padding-top:var(--nvh,0px)}@media(max-width:760px){.app{display:block!important}}
 #nav{position:sticky;top:0;z-index:40;height:auto;overflow:visible;box-sizing:border-box;display:grid;grid-template-columns:minmax(max-content,1fr) minmax(0,max-content) minmax(max-content,1fr);align-items:center;gap:14px;padding:10px 20px;border:0;background:none;pointer-events:none}#nav>*{pointer-events:auto}
 #nav::before{content:'';position:absolute;inset:0 0 -16px;z-index:-1;pointer-events:none;opacity:0;transition:opacity .25s;background:linear-gradient(180deg,rgba(243,246,250,0.95),rgba(243,246,250,0.68) 70%,transparent)}body.vid #nav.sc::before{opacity:1}
 .cnh{display:flex;align-items:center}.cnlg{display:block;width:132px;aspect-ratio:720/111;background:linear-gradient(90deg,#14233f 62.5%,#b36b00 62.5%);-webkit-mask:url(../logo-forma.png) center/contain no-repeat;mask:url(../logo-forma.png) center/contain no-repeat}
@@ -532,9 +532,7 @@ html{scroll-padding-top:var(--nvh,0px)}.app,.app.navc{display:block!important}@m
 #nav .cnl .nvb .nbg{margin:0}
 .cnr{display:flex;align-items:center;justify-content:flex-end;gap:4px}#nav #svs{margin:0;padding:0}#nav .svs{flex-wrap:nowrap;white-space:nowrap;border-radius:999px;padding:7px 12px}#nav .svs small{flex-basis:auto;margin:0}
 #nav .cnr button{display:flex;align-items:center;gap:6px;height:38px;padding:0 10px;margin:0;border:0;border-radius:999px;background:none;color:#14233f;font-size:13px;font-weight:600}#nav .cnr button:hover{background:rgba(255,255,255,0.66)}
-#nav .svs.ok{background:rgba(16,185,129,.24);color:#046c4e}#nav .svs.ok small{display:none}@media(min-width:761px) and (max-width:1699px){#nav .svs.ok{font-size:0;gap:0;width:30px;height:30px;padding:0;justify-content:center}#nav .svs.ok::before{content:'✓';font-size:14px;font-weight:700}#nav .cnr .nvs svg{display:none}}
-@media(min-width:1700px){#nav .cnl button>svg{display:block;width:16px;height:16px}#nav .cnl button{padding:0 11px}}
-@media(min-width:761px) and (max-width:1419px){.cnh .cnlg{width:34px;aspect-ratio:1;background:url(../icon-192.png) center/contain no-repeat;border-radius:9px;-webkit-mask:none;mask:none}#nav{gap:10px;padding:10px 12px}#nav .cnl button{padding:0 7px;gap:4px;font-size:12.5px}}
+#nav .svs.ok{background:rgba(16,185,129,.24);color:#046c4e}#nav .svs.ok small{display:none}
 .usub{margin-left:0;background:rgba(243,246,250,0.95);border:1px solid rgba(40,64,104,0.16);border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 18px 44px -10px rgba(40,64,104,0.28);color:#14233f;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}.usub::before{left:0;right:0;top:-14px;bottom:auto;width:auto;height:14px}.usub .ush{color:#465875}.usub button{color:#14233f;border-radius:10px}.usub button svg{color:#465875}.usub button:hover,.usub button:focus-visible{background:rgba(255,255,255,0.58);color:#14233f}.usub button.on{background:rgba(255,255,255,0.70)}.usub .usd{background:rgba(255,255,255,0.62)}
 @media(max-width:760px){#nav{top:-50px;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:6px 12px;overflow:visible}.cnh{height:38px}.cnlg{width:120px}.cnbar{grid-column:1/-1;grid-row:2;justify-self:center;max-width:100%}#nav .cnl button{height:42px;padding:0 14px;font-size:14px}}
 
@@ -595,6 +593,15 @@ dialog{--sf:#f5f8fb}
 button.g,body.pnl #main button.g{background:rgba(255,255,255,.62)}dialog::backdrop{background:rgba(40,64,104,.38)!important}
 body.vid #main .npn{background:color-mix(in srgb,var(--ac) 9%,rgba(243,246,250,.95))}
 body.vid #main #inp .nst tbody td,body.vid #main #inp .nst tbody td .mu{color:#14233f}
+/* Computador: el menú va a la izquierda, con ícono y nombre. En el celular sigue siendo una barra arriba */
+@media(min-width:761px){.app{grid-template-columns:220px minmax(0,1fr)!important}#nav{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;height:100vh;height:100dvh;padding:16px 0 14px 12px}#nav::before{display:none}.cnh{padding:2px 12px 4px;flex:none}.cnlg{width:150px}
+.cnbar{border-radius:22px;flex:0 1 auto;display:flex;min-height:0}.cnl{flex:1;min-width:0;flex-direction:column;align-items:stretch;padding:6px;gap:1px;overflow:hidden auto;border-radius:22px;overscroll-behavior:contain}.cnl.cnmv{touch-action:pan-y}.cncap{left:6px;right:6px;top:0;bottom:auto;width:auto;height:38px;border-radius:14px}
+#nav .cnl button{justify-content:flex-start;gap:10px;height:38px;padding:0 12px;border-radius:14px;font-size:14px;text-align:left}#nav .cnl button>svg{display:block;width:18px;height:18px;flex:none;opacity:.8}#nav .cnl button.on>svg{opacity:1}#nav .cnl .nvb{padding:0 12px}#nav .cnl .nvb>span:not(.nbg){display:inline}#nav .cnl button :is(.nbg,.nvar){margin-left:auto}#nav .cnl .nvar{width:6px;height:6px;transform:rotate(-45deg);margin-right:3px}
+.cnl.cnfr{-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent)}.cnl.cnfl{-webkit-mask-image:linear-gradient(transparent,#000 36px);mask-image:linear-gradient(transparent,#000 36px)}.cnl.cnfl.cnfr{-webkit-mask-image:linear-gradient(transparent,#000 36px calc(100% - 36px),transparent);mask-image:linear-gradient(transparent,#000 36px calc(100% - 36px),transparent)}
+.cnr{flex:none;margin-top:auto;flex-direction:column;align-items:stretch;gap:4px}#nav .svs{white-space:normal;border-radius:14px}#nav .cnr button{justify-content:flex-start;gap:10px;padding:0 12px;border-radius:14px;font-size:14px}
+body.vid .usub::before{left:-20px;right:auto;top:0;bottom:0;width:20px;height:auto}#main,body.pnl #main{padding-left:28px;padding-right:28px}}
+#nav .cnl .nvb .nbg{margin-left:auto}@media(min-width:761px) and (max-width:1399px){body[data-m=clientes] #main .xres>.cvt:not(.ced),#main #ires>.cvt:not(.ced){position:static;height:auto;margin:0 0 8px}body[data-m=cobros] #main .gtl .gq{flex:1 1 140px;min-width:0}#cbm>summary>:not(.cbml,.cbtn,.cbmc){display:none}}@media(min-width:761px) and (max-width:1060px){#main :is(.xres,#gres,#sres)>.cvt:not(.ced){position:static;height:auto;margin:0 0 8px}body.pnl #main :is(.pgc,.pg2){grid-template-columns:minmax(0,1fr)}body.pnl #main .pk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:761px) and (max-height:720px){#nav{gap:6px;padding-top:10px;padding-bottom:8px}#nav .cnl button{height:34px}#nav .cnr button{height:34px}}
 </style>
 </head>
 <body class="vid">
@@ -821,8 +828,8 @@ const WAT=(w,t)=>w?`<span class="wat"${t?` title="${t}"`:''}>${esc(w)}</span>`:'
 const PEN='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.85 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>';
 const TRS='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="m6 7 1 13h10l1-13"/><path d="M10 11v5"/><path d="M14 11v5"/></svg>';   // eliminar
 const ico=k=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]||''}</svg>`;
-// Menú: cápsula de cristal arriba y centrada, siempre con los nombres
-function nav(){msync();ptadd();ptbar();const N=$('#nav'),fk=N.contains(document.activeElement)&&document.activeElement.dataset.m,sl=($('#cnl')||{}).scrollLeft||0;
+// Menú: a la izquierda en el computador y arriba en el celular, siempre con los nombres
+function nav(){msync();ptadd();ptbar();const N=$('#nav'),fk=N.contains(document.activeElement)&&document.activeElement.dataset.m,sl=cnsc();
  const on=k=>k==='config'?cur==='config'||CFG:(k===cur||k==='cancelaciones'&&(CDK.includes(cur)||cur==='cherr')||k==='suscripciones'&&cur==='sherr'||k==='clientes'&&cur==='portal'||k==='cuentas'&&cur==='utilidades')&&!CFG,
   bt=(k,t,x='')=>`<button type="button" class="${on(k)?'on':''}${x}"${on(k)?' aria-current="page"':''} data-m="${k}" onclick="${k==='cancelaciones'?'gocd()':`go('${k}')`}"${SUBM[k]?` onmouseenter="usub(this,'${k}')" onmouseleave="usubh()" aria-haspopup="true"`:''} ${k==='notificaciones'?`title="${t}" `:''}aria-label="${t}">${ico(k)}<span>${t}</span>`;
  N.innerHTML=`<div class="cnh"><span class="cnlg" role="img" aria-label="Marketitech"></span></div>
@@ -830,43 +837,44 @@ function nav(){msync();ptadd();ptbar();const N=$('#nav'),fk=N.contains(document.
  <div class="cnr"><div id="svs" aria-live="polite">${svsh()}</div><button type="button" class="nvs" onclick="salir()" title="Cerrar sesión" aria-label="Cerrar sesión">${ico('salir')}<span>Salir</span></button></div>`;
  cnini(sl,fk)}
 // Cápsula clara del menú: un resorte. Guarda posición y velocidad, así puede cambiar de destino a mitad de camino sin frenar en seco.
-// CN: x y w (dónde va y qué ancho tiene), vx y vw (velocidades), tx y tw (destino), h (opción bajo el mouse, el dedo o el teclado; vacío = la activa)
-const CN={x:0,w:0,vx:0,vw:0,tx:0,tw:0,h:'',raf:0,t:0,ok:0},rmot=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+// CN: x y w (dónde va y qué tamaño tiene, a lo alto en el menú de la izquierda y a lo ancho en el del celular), v (menú a la izquierda), vx y vw (velocidades), tx y tw (destino), h (opción bajo el mouse, el dedo o el teclado; vacío = la activa)
+const CN={v:null,x:0,w:0,vx:0,vw:0,tx:0,tw:0,h:'',raf:0,t:0,ok:0},rmot=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const cnsc=()=>{const l=$('#cnl');return l?CN.v?l.scrollTop:l.scrollLeft:0};
 const cnbt=k=>k&&$(`#cnl button[data-m="${k}"]`);
-function cndr(){const p=$('#cncap');if(p){p.style.transform=`translate3d(${CN.x.toFixed(2)}px,0,0)`;p.style.width=Math.max(24,CN.w).toFixed(2)+'px'}}
-function cngo(jump){const b=cnbt(CN.h)||$('#cnl button.on'),p=$('#cncap');if(!p)return;p.classList.toggle('no',!b);if(!b||!b.offsetWidth)return;CN.tx=b.offsetLeft;CN.tw=b.offsetWidth;
+function cndr(){const p=$('#cncap');if(p){const x=CN.x.toFixed(2)+'px',w=Math.max(24,CN.w).toFixed(2)+'px';p.style.transform=CN.v?`translate3d(0,${x},0)`:`translate3d(${x},0,0)`;p.style.width=CN.v?'':w;p.style.height=CN.v?w:''}}
+function cngo(jump){const b=cnbt(CN.h)||$('#cnl button.on'),p=$('#cncap');if(!p)return;p.classList.toggle('no',!b);if(!b||!b.offsetWidth)return;CN.tx=CN.v?b.offsetTop:b.offsetLeft;CN.tw=CN.v?b.offsetHeight:b.offsetWidth;
  if(jump||!CN.ok||rmot()){CN.ok=1;CN.x=CN.tx;CN.w=CN.tw;CN.vx=CN.vw=0;return cndr()}if(!CN.raf){CN.t=performance.now();CN.raf=requestAnimationFrame(cnst)}}
 function cnst(n){let dt=Math.min(.05,Math.max(0,(n-CN.t)/1000));CN.t=n;
  for(;dt>0;dt-=.004){const d=Math.min(.004,dt);CN.vx+=((CN.tx-CN.x)*340-CN.vx*25)*d;CN.x+=CN.vx*d;CN.vw+=((CN.tw-CN.w)*340-CN.vw*29)*d;CN.w+=CN.vw*d}
  const fin=Math.abs(CN.tx-CN.x)<.2&&Math.abs(CN.tw-CN.w)<.2&&Math.abs(CN.vx)<4&&Math.abs(CN.vw)<4;if(fin){CN.x=CN.tx;CN.w=CN.tw;CN.vx=CN.vw=0}cndr();CN.raf=fin?0:requestAnimationFrame(cnst)}
 const cnh=k=>{if(CN.h!==k){CN.h=k;cngo()}};
-function cnbd(){const l=$('#cnl');if(!l)return;const o=l.scrollWidth-l.clientWidth>2;l.classList.toggle('cnmv',o);l.classList.toggle('cnfl',o&&l.scrollLeft>4);l.classList.toggle('cnfr',o&&l.scrollLeft<l.scrollWidth-l.clientWidth-4)}
-function cnini(sl,fk){const l=$('#cnl'),hk=CN.h;l.scrollLeft=sl;document.documentElement.style.setProperty('--nvh',Math.round(innerWidth>760?$('#nav').offsetHeight:$('#nav .cnbar').offsetHeight+12)+'px');
- const a=$('#cnl button.on');if(a&&(a.offsetLeft<l.scrollLeft+20||a.offsetLeft+a.offsetWidth>l.scrollLeft+l.clientWidth-20))l.scrollLeft=a.offsetLeft-(l.clientWidth-a.offsetWidth)/2;
+function cnbd(){const l=$('#cnl');if(!l)return;const s=cnsc(),m=CN.v?l.scrollHeight-l.clientHeight:l.scrollWidth-l.clientWidth,o=m>2;l.classList.toggle('cnmv',o);l.classList.toggle('cnfl',o&&s>4);l.classList.toggle('cnfr',o&&s<m-4)}
+function cnini(sl,fk){const l=$('#cnl'),hk=CN.h,v=innerWidth>760;if(CN.v!==v){CN.v=v;CN.ok=0;sl=0}l[v?'scrollTop':'scrollLeft']=sl;document.documentElement.style.setProperty('--nvh',(v?0:Math.round($('#nav .cnbar').offsetHeight+12))+'px');
+ const a=$('#cnl button.on');if(a&&v){if(a.offsetTop<l.scrollTop+10||a.offsetTop+a.offsetHeight>l.scrollTop+l.clientHeight-10)l.scrollTop=a.offsetTop-(l.clientHeight-a.offsetHeight)/2}else if(a&&(a.offsetLeft<l.scrollLeft+20||a.offsetLeft+a.offsetWidth>l.scrollLeft+l.clientWidth-20))l.scrollLeft=a.offsetLeft-(l.clientWidth-a.offsetWidth)/2;
  if(hk&&!cnbt(hk))CN.h='';cndr();cngo();cnbd();l.onscroll=cnbd;
- // Rueda del mouse: si el menú no cabe completo, lo mueve de lado
- l.onwheel=e=>{if(l.classList.contains('cnmv')&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();l.scrollLeft+=e.deltaY}};
+ // Rueda del mouse: si la barra de arriba no cabe completa, la mueve de lado
+ l.onwheel=e=>{if(!CN.v&&l.classList.contains('cnmv')&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();l.scrollLeft+=e.deltaY}};
  // Mouse: sigue la opción; al salir vuelve a la activa
  l.onpointerover=e=>{const b=e.pointerType==='mouse'&&e.target.closest('button');if(b)cnh(b.dataset.m)};l.onpointerleave=e=>{if(e.pointerType==='mouse')cnh('')};
  // Dedo: la cápsula va a donde tocas; si el menú cabe completo, también puedes arrastrarla y soltarla en otra opción
  let dn=null;const fin=()=>{dn=null;cnh('')};
  l.onpointerdown=e=>{if(e.pointerType==='mouse')return;const b=e.target.closest('button');if(!b)return;dn={k:b.dataset.m,m:0};if(!l.classList.contains('cnmv'))try{b.releasePointerCapture(e.pointerId)}catch(x){}cnh(b.dataset.m)};
- l.onpointermove=e=>{if(!dn||e.pointerType==='mouse')return;const el=document.elementFromPoint(e.clientX,l.getBoundingClientRect().top+l.clientHeight/2),b=el&&el.closest('#cnl button');if(b&&b.dataset.m!==CN.h){dn.m=1;cnh(b.dataset.m)}};
- l.onpointerup=e=>{if(!dn)return;const k=CN.h,m=dn.m&&k!==dn.k;fin();if(m){const b=cnbt(k);b&&b.click()}};l.onpointercancel=fin;
- // Teclado: Tab entra al menú, ← → Inicio y Fin cambian de opción, ↓ abre el submenú
+ l.onpointermove=e=>{if(!dn||e.pointerType==='mouse')return;const el=(q=>CN.v?document.elementFromPoint(q.left+l.clientWidth/2,e.clientY):document.elementFromPoint(e.clientX,q.top+l.clientHeight/2))(l.getBoundingClientRect()),b=el&&el.closest('#cnl button');if(b&&b.dataset.m!==CN.h){dn.m=1;cnh(b.dataset.m)}};
+ l.onpointerup=e=>{if(!dn)return;const k=CN.h,m=dn.m&&k!==dn.k;fin();if(m){const b=cnbt(k);b&&(b.focus({preventScroll:true}),b.click())}};l.onpointercancel=fin;
+ // Teclado: Tab entra al menú. A la izquierda, ↑ ↓ cambian de opción y → abre el submenú; en la barra del celular, ← → y ↓. Inicio y Fin van a los extremos
  if(fk){const b=cnbt(fk);b&&b.focus({preventScroll:true})}}
 addEventListener('focusin',e=>{const b=e.target.closest&&e.target.closest('#cnl button');if(b&&b.matches(':focus-visible')){b.scrollIntoView({block:'nearest',inline:'nearest'});cnh(b.dataset.m)}});
 addEventListener('focusout',e=>{if(e.target.closest&&e.target.closest('#cnl')&&!(e.relatedTarget&&e.relatedTarget.closest('#cnl')))cnh('')});
 addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('#cnl button'),s=e.target.closest&&e.target.closest('#usub');if(e.altKey||e.ctrlKey||e.metaKey)return;
- if(b){const L=[...document.querySelectorAll('#cnl button')],i=L.indexOf(b),n={ArrowRight:(i+1)%L.length,ArrowLeft:(i-1+L.length)%L.length,Home:0,End:L.length-1}[e.key];
-  if(n!=null){e.preventDefault();e.stopPropagation();usubx();L[n].focus()}else if(e.key==='ArrowDown'&&SUBM[b.dataset.m]){e.preventDefault();e.stopPropagation();usub(b,b.dataset.m);$('#usub button').focus()}else if(e.key==='Escape')usubx()}
- else if(s){const L=[...s.querySelectorAll('button')],i=L.indexOf(e.target);if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();L[(i+(e.key==='ArrowDown'?1:-1)+L.length)%L.length].focus()}else if(e.key==='Escape'||e.key==='Tab'){const k=s.dataset.k;usubx();const q=cnbt(k);if(q){e.preventDefault();q.focus()}}}},true);
+ if(b){const L=[...document.querySelectorAll('#cnl button')],i=L.indexOf(b),n={[CN.v?'ArrowDown':'ArrowRight']:(i+1)%L.length,[CN.v?'ArrowUp':'ArrowLeft']:(i-1+L.length)%L.length,Home:0,End:L.length-1}[e.key];
+  if(n!=null){e.preventDefault();e.stopPropagation();usubx();L[n].focus()}else if(e.key===(CN.v?'ArrowRight':'ArrowDown')&&SUBM[b.dataset.m]){e.preventDefault();e.stopPropagation();usub(b,b.dataset.m);$('#usub button').focus()}else if(e.key==='Escape')usubx()}
+ else if(s){const L=[...s.querySelectorAll('button')],i=L.indexOf(e.target);if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();L[(i+(e.key==='ArrowDown'?1:-1)+L.length)%L.length].focus()}else if(e.key==='Escape'||e.key==='Tab'||CN.v&&e.key==='ArrowLeft'){const k=s.dataset.k;usubx();const q=cnbt(k);if(q){e.preventDefault();q.focus()}}}},true);
 addEventListener('pointerdown',e=>{if(!(e.target.closest&&e.target.closest('#usub,#cnl')))usubx()},true);
-let CNRS=0;addEventListener('resize',()=>{clearTimeout(CNRS);CNRS=setTimeout(()=>{if($('#app').hidden||!$('#cnl'))return;cnini($('#cnl').scrollLeft);cngo(1);lqs()},120)});
+let CNRS=0;addEventListener('resize',()=>{clearTimeout(CNRS);CNRS=setTimeout(()=>{if($('#app').hidden||!$('#cnl'))return;cnini(cnsc());cngo(1);lqs()},120)});
 document.fonts&&document.fonts.ready.then(()=>{if($('#cnl')){cngo(1);cnbd()}});
 addEventListener('scroll',()=>$('#nav').classList.toggle('sc',scrollY>8),{passive:true});
 IC.sherr=IC.utilidades;
-// Submenús del menú: al pasar el mouse por Usuarios, Suscripciones, Cuentas o Cancelaciones sale debajo un submenú con sus páginas y herramientas
+// Submenús del menú: al pasar el mouse por Usuarios, Suscripciones, Cuentas o Cancelaciones sale al lado (debajo, en el celular) un submenú con sus páginas y herramientas
 // SUT: herramientas de Suscripciones, en el orden en que salen. utg: página (módulo) de cada herramienta
 const SUT=['cotizar','nueva','reubicar'],utg=k=>SUT.includes(k)?'sherr':k==='liberar'?'cherr':'utilidades',
  utgl=g=>g==='sherr'?SUT.map(k=>UTL.find(t=>t.k===k)):UTL.filter(t=>utg(t.k)===g),
@@ -878,7 +886,7 @@ const SUT=['cotizar','nueva','reubicar'],utg=k=>SUT.includes(k)?'sherr':k==='lib
 let USBT=0;
 function usub(b,k='utilidades'){clearTimeout(USBT);let m=$('#usub');if(!m){m=document.createElement('div');m.id='usub';m.className='usub';m.setAttribute('role','menu');m.onmouseenter=()=>clearTimeout(USBT);m.onmouseleave=usubh;document.body.appendChild(m)}
  m.innerHTML=`<div class="ush">${esc(tabs[k])}</div>`+SUBM[k]().map((t,i)=>`${i===1&&k!=='clientes'?'<div class="usd"></div>':''}<button type="button" role="menuitem" class="${t.on?'on':''}" onclick="usubx();${t.f}" title="${esc(t.d)}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${t.ic}</svg><span>${t.t}</span></button>`).join('');
- const r=b.getBoundingClientRect();m.dataset.k=k;m.hidden=false;const w=m.offsetWidth;m.style.left=Math.max(8,Math.min(r.left+r.width/2-w/2,innerWidth-w-8))+'px';m.style.top=(r.bottom+12)+'px'}
+ const r=b.getBoundingClientRect();m.dataset.k=k;m.hidden=false;const w=m.offsetWidth;if(CN.v){m.style.left=r.right+16+'px';m.style.top=Math.max(8,Math.min(r.top-8,innerHeight-m.offsetHeight-8))+'px'}else{m.style.left=Math.max(8,Math.min(r.left+r.width/2-w/2,innerWidth-w-8))+'px';m.style.top=(r.bottom+12)+'px'}}
 function usubh(){clearTimeout(USBT);USBT=setTimeout(usubx,180)}
 function usubx(){const m=$('#usub');if(m)m.hidden=true}
 function gout(k){usubx();const g=utg(k);if(cur===g&&!CFG){if(UR.k!==k){PSC[ptk()]=ptscr();UR.k=k;nav()}view()}else{PTO=ptk();UR.k=k;go(g)}}
@@ -1663,6 +1671,7 @@ let NTF='todas';
 // Novedades de cada versión publicada: al publicar un cambio, agrega arriba una entrada (fecha aaaa-mm-dd, título y cambios en español sencillo).
 // Cada entrada sale como notificación "Actualización" durante 30 días, hasta que la persona la archive.
 const VERSIONES=[   // d:1 = la novedad solo le sale al dueño
+ {f:'2027-01-01',t:'El menú vuelve a la izquierda',c:['En el computador, el menú está otra vez a la izquierda, con el ícono y el nombre de cada módulo. El contenido queda más al centro de la pantalla.','La cápsula clara se desliza de arriba abajo con el mouse, el dedo o las flechas del teclado. Los submenús salen al lado.','Todo guardado y Salir están abajo del menú.','En el celular el menú sigue arriba.']},
  {f:'2027-01-01',t:'Cambia el nombre de las columnas',c:['En Editar vista, haz clic en el título de una columna o de un grupo para cambiarle el nombre. Lo ves en la tabla mientras escribes.','Usar el original devuelve el nombre de siempre.','Guardar mi vista lo deja solo para ti. Guardar para todos, si tu rol lo permite, lo cambia para el equipo.','Descargar Excel sale con los nombres nuevos.']},
  {f:'2027-01-01',t:'Tonos claros en toda la app',c:['La app pasó del fondo oscuro a un azul claro y suave, sin blanco brillante, con el mismo paisaje y las mismas tarjetas de cristal.','Los botones y las etiquetas de cada módulo tienen colores más marcados, para encontrarlos rápido.','Nada cambió de lugar: el menú, los botones y las columnas siguen igual.']},
  {f:'2027-01-01',t:'Estilo de cristal en toda la app',c:['Todos los módulos, las ventanas y la entrada a la app tienen el estilo del Panel. Detrás de las tablas el paisaje se ve suave, para leer sin distracciones.','El menú de arriba siempre muestra los nombres de los módulos. Se quitó el botón que los ocultaba, y Salir ahora tiene su nombre.','En el Panel, cada cifra tiene su ícono y dice Ver lista.','Las tablas conservan las mismas columnas, en el mismo orden y con el mismo ancho.']},
@@ -5838,7 +5847,7 @@ const GUIAT=[
  ['Fechas','Siempre día/mes/año, por ejemplo 05/01/27.'],
  ['Tablas grandes','Muestran las primeras 120 filas y cargan las demás al bajar. Los filtros buscan en todas.']],
 GUIAA=[
- ['Menú','Es la barra de cristal de arriba. La cápsula clara marca dónde estás y sigue al mouse. Usuarios, Cuentas, Suscripciones y Cancelaciones abren un submenú. En el celular, desliza la barra con el dedo para ver todos los módulos. Si en tu computador no cabe completa, muévela con la rueda del mouse.'],
+ ['Menú','Está a la izquierda, con el ícono y el nombre de cada módulo. La cápsula clara marca dónde estás y sigue al mouse. Usuarios, Cuentas, Suscripciones y Cancelaciones abren un submenú. Si la pantalla es baja, baja por el menú con la rueda del mouse. En el celular el menú es una barra arriba: deslízala con el dedo para ver todos los módulos.'],
  ['¿Se guardó?','Arriba a la derecha, un ✓ verde (en pantallas grandes y en el celular dice Todo guardado) indica que todo está guardado. También verás Guardando… o Sin conexión. Si se va internet, los cambios esperan y se guardan al volver: no cierres la pestaña mientras tanto.'],
  ['Versión nueva','Cuando sale una, abajo aparece Hay una versión nueva de la app. Pulsa Actualizar.'],
  ['Instalar como aplicación','En Chrome pulsa el ícono de instalar en la barra de dirección. Para entrar usa app.marketitech.com/acceso. La página principal, app.marketitech.com, es el portal de clientes.'],
