@@ -1,4 +1,4 @@
--- 60 · Encuesta de salida con cupón.
+-- 61 · Encuesta de salida con cupón.
 -- Al cancelar su última suscripción (sin deudas), el cliente recibe un enlace propio a una encuesta corta. Al terminarla se crea su cupón.
 -- ofertas.encuesta: null = la oferta no es de encuesta. {meses:6} = máximo un cupón por cliente cada 6 meses. ofertas.mensaje es el texto que acompaña el enlace.
 alter table public.ofertas add column if not exists encuesta jsonb;
