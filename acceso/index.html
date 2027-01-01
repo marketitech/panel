@@ -615,10 +615,10 @@ body.vid .pti{background:color-mix(in srgb,var(--mc) 15%,#fff);color:var(--mc)}
 .mnc #nav .cnr button{justify-content:center;padding:0;gap:0}.mnc #nav .cnr button span{display:none}.mnc .cnc svg{transform:rotate(180deg)}
 .mnc #nav #svs{display:flex;justify-content:center}.mnc #nav .svs{font-size:0;gap:0;width:34px;height:34px;padding:0;box-sizing:border-box;justify-content:center;flex-wrap:nowrap}.mnc #nav .svs :is(small,br){display:none}.mnc #nav .svs::before{content:'⚠';font-size:16px;font-weight:700}.mnc #nav .svs.ok::before{content:'✓'}.mnc #nav .svs.ing::before{content:none}}
 /* Íconos del menú más grandes: la altura de cada opción (--mh) se ajusta al alto de la pantalla para que quepan los 14 módulos */
-@media(min-width:761px){#nav{--mh:clamp(34px,calc((100vh - 222px)/14),48px);--mi:calc(var(--mh) - 4px)}#nav .cnl button{height:var(--mh);gap:10px;padding-left:4px}#nav .cnl .nvb{padding:0 7px 0 4px;gap:8px}.app:not(.mnc) #nav .cnl .nvb .nbg{min-width:18px;height:18px;padding:0 5px;font-size:11px}#nav .cni{width:var(--mi);height:var(--mi)}#nav .cnl .cni svg{width:64%;height:64%}
+@media(min-width:761px){#nav{--mh:clamp(34px,calc((100vh - 222px)/14),48px);--mi:clamp(30px,calc(var(--mh) - 10px),34px);--ma:calc((var(--mh) - var(--mi))/2)}#nav .cnl button{height:var(--mh);gap:10px;padding-left:var(--ma)}#nav .cnl .nvb{padding:0 7px 0 var(--ma)}.cncap{background:#fff}.mnc .cncap{left:calc(50% - var(--mh)/2);right:auto;width:var(--mh)}.app:not(.mnc) #nav .cnl .nvb .nbg{min-width:18px;height:18px;padding:0 5px;font-size:11px}#nav .cni{width:var(--mi);height:var(--mi)}#nav .cnl .cni svg{width:64%;height:64%}
 .mnc #nav{--mh:clamp(34px,calc((100vh - 232px)/14),48px)}.app.mnc{grid-template-columns:84px minmax(0,1fr)!important}.mnc #nav .cnl button,.mnc #nav .cnl .nvb{padding:0}.mnc #nav .cnr button{height:40px}.mnc #nav .cnr button svg{width:21px;height:21px}}
 @media(min-width:761px) and (max-height:860px){#nav{--mh:clamp(34px,calc((100vh - 176px)/14),48px);gap:6px;padding-top:10px;padding-bottom:8px}.app:not(.mnc) #nav .cnr{flex-flow:row wrap}.app:not(.mnc) #nav #svs{flex:1 1 100%}.app:not(.mnc) #nav .cnr button{flex:1 1 auto;padding:0 8px;gap:7px;font-size:13px;height:34px}.mnc #nav{--mh:clamp(34px,calc((100vh - 200px)/14),48px)}.mnc #nav .cnr{gap:2px}.mnc #nav .cnr button{height:34px}}
-@media(max-width:760px){#nav .cnl button{height:48px}#nav .cni{width:34px;height:34px}#nav .cnl .cni svg{width:21px;height:21px}}
+@media(max-width:760px){#nav .cnl button{height:48px;padding-left:8px}.cncap{background:#fff}#nav .cni{width:32px;height:32px}#nav .cnl .cni svg{width:20px;height:20px}}
 </style>
 </head>
 <body class="vid">
@@ -864,16 +864,18 @@ const CN={v:null,x:0,w:0,vx:0,vw:0,tx:0,tw:0,h:'',raf:0,t:0,ok:0},rmot=()=>match
 const cnsc=()=>{const l=$('#cnl');return l?CN.v?l.scrollTop:l.scrollLeft:0};
 const cnbt=k=>k&&$(`#cnl button[data-m="${k}"]`);
 function cndr(){const p=$('#cncap');if(p){const x=CN.x.toFixed(2)+'px',w=Math.max(24,CN.w).toFixed(2)+'px';p.style.transform=CN.v?`translate3d(0,${x},0)`:`translate3d(${x},0,0)`;p.style.width=CN.v?'':w;p.style.height=CN.v?w:''}}
-function cngo(jump){const b=cnbt(CN.h)||$('#cnl button.on'),p=$('#cncap');if(!p)return;p.classList.toggle('no',!b);if(!b||!b.offsetWidth)return;CN.tx=CN.v?b.offsetTop:b.offsetLeft;CN.tw=CN.v?b.offsetHeight:b.offsetWidth;
+function cngo(jump){const b=cnbt(CN.h)||$('#cnl button.on'),p=$('#cncap');if(!p)return;p.classList.toggle('no',!b);if(!b||!b.offsetWidth)return;const l=$('#cnl'),q=b.getBoundingClientRect(),z=l.getBoundingClientRect();CN.tx=CN.v?q.top-z.top+l.scrollTop:q.left-z.left+l.scrollLeft;CN.tw=CN.v?q.height:q.width;
  if(jump||!CN.ok||rmot()){CN.ok=1;CN.x=CN.tx;CN.w=CN.tw;CN.vx=CN.vw=0;return cndr()}if(!CN.raf){CN.t=performance.now();CN.raf=requestAnimationFrame(cnst)}}
 function cnst(n){let dt=Math.min(.05,Math.max(0,(n-CN.t)/1000));CN.t=n;
  for(;dt>0;dt-=.004){const d=Math.min(.004,dt);CN.vx+=((CN.tx-CN.x)*340-CN.vx*25)*d;CN.x+=CN.vx*d;CN.vw+=((CN.tw-CN.w)*340-CN.vw*29)*d;CN.w+=CN.vw*d}
  const fin=Math.abs(CN.tx-CN.x)<.2&&Math.abs(CN.tw-CN.w)<.2&&Math.abs(CN.vx)<4&&Math.abs(CN.vw)<4;if(fin){CN.x=CN.tx;CN.w=CN.tw;CN.vx=CN.vw=0}cndr();CN.raf=fin?0:requestAnimationFrame(cnst)}
 const cnh=k=>{if(CN.h!==k){CN.h=k;cngo()}cntip(k)};
 function cnbd(){const l=$('#cnl');if(!l)return;const s=cnsc(),m=CN.v?l.scrollHeight-l.clientHeight:l.scrollWidth-l.clientWidth,o=m>2;l.classList.toggle('cnmv',o);l.classList.toggle('cnfl',o&&s>4);l.classList.toggle('cnfr',o&&s<m-4)}
+// Si cambia el alto de la ventana o el zoom, la cápsula vuelve a medir el botón para cubrirlo completo
+let CNRO=null;function cnro(){if(!window.ResizeObserver)return;if(CNRO)CNRO.disconnect();let n=0;CNRO=new ResizeObserver(()=>{if(n++)cngo(1)});const b=$('#cnl button');b&&CNRO.observe(b)}
 function cnini(sl,fk){const l=$('#cnl'),hk=CN.h,v=innerWidth>760;if(CN.v!==v){CN.v=v;CN.ok=0;sl=0}l[v?'scrollTop':'scrollLeft']=sl;document.documentElement.style.setProperty('--nvh',(v?0:Math.round($('#nav .cnbar').offsetHeight+12))+'px');
  const a=$('#cnl button.on');if(a&&v){if(a.offsetTop<l.scrollTop+10||a.offsetTop+a.offsetHeight>l.scrollTop+l.clientHeight-10)l.scrollTop=a.offsetTop-(l.clientHeight-a.offsetHeight)/2}else if(a&&(a.offsetLeft<l.scrollLeft+20||a.offsetLeft+a.offsetWidth>l.scrollLeft+l.clientWidth-20))l.scrollLeft=a.offsetLeft-(l.clientWidth-a.offsetWidth)/2;
- if(hk&&!cnbt(hk))CN.h='';cndr();cngo();cnbd();l.onscroll=cnbd;
+ if(hk&&!cnbt(hk))CN.h='';cndr();cngo();cnbd();cnro();l.onscroll=cnbd;
  // Rueda del mouse: si la barra de arriba no cabe completa, la mueve de lado
  l.onwheel=e=>{if(!CN.v&&l.classList.contains('cnmv')&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();l.scrollLeft+=e.deltaY}};
  // Mouse: sigue la opción; al salir vuelve a la activa
@@ -1693,6 +1695,7 @@ let NTF='todas';
 // Novedades de cada versión publicada: al publicar un cambio, agrega arriba una entrada (fecha aaaa-mm-dd, título y cambios en español sencillo).
 // Cada entrada sale como notificación "Actualización" durante 30 días, hasta que la persona la archive.
 const VERSIONES=[   // d:1 = la novedad solo le sale al dueño
+ {f:'2027-01-01',t:'Íconos del menú en tamaño medio',c:['Los íconos de los módulos bajaron a un tamaño intermedio. La zona para hacer clic sigue igual de grande.','El recuadro blanco que marca el módulo ahora cubre todo el alto del botón, con el mismo espacio arriba, abajo y a la izquierda del ícono.']},
  {f:'2026-12-31',t:'Liberar cupo: sin repetir lo hecho al reubicar',c:['Lo que marcas al terminar de reubicar ahora se guarda. Al liberar ese cupo sale ya marcado, con la nota Hecho al reubicar. Si te equivocaste, puedes desmarcarlo.','La lista Antes de terminar de Reubicar tiene un paso nuevo: Borrar el perfil anterior.','Si cambiaste la contraseña al reubicar, Liberar cupo ya viene en No, dejarla igual.','Vale para las reubicaciones que hagas desde hoy.']},
  {f:'2027-01-01',t:'Íconos del menú más grandes',c:['Los íconos de los módulos son más grandes y cada opción tiene más espacio para hacer clic, con el menú abierto o contraído.','El tamaño se ajusta al alto de tu pantalla, para que se vean todos los módulos.']},
  {f:'2027-01-01',t:'Menú que se contrae, íconos con color y esquinas más rectas',c:['Abajo del menú está Contraer menú: deja solo los íconos y las tablas ganan espacio. Con el mismo botón vuelven los nombres.','Con el menú contraído, pasa el mouse por un ícono para ver el nombre del módulo o su submenú.','La app recuerda cómo lo dejaste en ese navegador.','Cada módulo tiene su ícono de color, el mismo de las pestañas de abajo. La Guía ahora es verde, para no confundirla con Notificaciones.','Las esquinas de tarjetas, ventanas, tablas, campos y botones son más rectas y parejas.']},
