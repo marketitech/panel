@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Encuesta · Marketitech</title>
 <meta name="description" content="Responde 3 preguntas y recibe tu bonificación."><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
-<meta property="og:title" content="Tu opinión tiene premio"><meta property="og:description" content="Responde 3 preguntas y recibe tu bonificación."><meta property="og:image" content="https://app.marketitech.com/icon-512.png">
+<meta property="og:title" content="Tu opinión tiene premio"><meta property="og:description" content="Responde 3 preguntas y recibe tu bonificación."><meta property="og:image" content="https://app.marketitech.com/icono-512.png">
 <meta name="theme-color" content="#a9c8e0"><link rel="icon" href="../icono-192.png">
 <link rel="preconnect" href="https://ejbvqateictyfycefjtc.supabase.co" crossorigin><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
 html{background:#dbe5ee}body{margin:0;min-height:100vh;color:var(--tx);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 body::before{content:'';position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:-1;background:url(../paisaje-claro.jpg) center/cover}
 main{max-width:480px;margin:0 auto;padding:26px 18px 44px}
-.lgm{display:block;width:140px;aspect-ratio:720/111;margin-bottom:22px;background:linear-gradient(90deg,#100c0c 62.5%,#ffc01f 62.5%);-webkit-mask:url(../logo-forma.png) center/100% 100% no-repeat;mask:url(../logo-forma.png) center/100% 100% no-repeat}
+.lgm{display:block;width:175px;height:auto;margin-bottom:22px}
 h1{font-size:24px;line-height:1.25;margin:0 0 4px;outline:0}p{margin:0}.m{color:var(--mu);font-size:15px}.c{text-align:center;margin-top:14px;font-size:14px}
 fieldset,.cd{border:0;min-width:0;margin:16px 0 0;padding:18px 16px;border-radius:8px;background:rgba(255,255,255,.9);box-shadow:0 0 0 1px rgba(40,64,104,.1),0 14px 34px -18px rgba(40,64,104,.45)}
 fieldset.falta{box-shadow:0 0 0 2px #b91c1c}.pq{font-size:14px;font-weight:600;color:var(--mu)}legend{padding:0;float:left;width:100%;font-size:18px;font-weight:700;line-height:1.3;margin-bottom:12px}legend .pq{display:block}legend+*{clear:both}
@@ -26,7 +26,7 @@ button{display:block;width:100%;min-height:50px;margin-top:16px;border:0;border-
 .er{margin-top:14px;padding:10px 12px;border-radius:6px;background:#fdecec;color:#991b1b;font-size:15px}
 #cv img{display:block;width:100%;border-radius:8px;margin-top:16px}
 </style></head>
-<body><main><span class="lgm" role="img" aria-label="Marketitech"></span><div id="v" aria-live="polite"><p class="m">Cargando…</p></div></main>
+<body><main><img class="lgm" src="../logo-marketitech.png" alt="Marketitech" width="1000" height="140"><div id="v" aria-live="polite"><p class="m">Cargando…</p></div></main>
 <script>
 const URLB='https://ejbvqateictyfycefjtc.supabase.co/rest/v1/rpc/',KEY='sb_publishable_lcFoyeo5pAL4sCb-x5OvUQ_IYSSCjMJ',$=s=>document.querySelector(s);
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -68,7 +68,7 @@ async function dibuja(d){const c=d.cupon,W=1080,DY=730,k=document.createElement(
   fit=(t,mx,s,w,f=F)=>{x.font=`${w} ${s}px ${f}`;while(x.measureText(t).width>mx&&s>24){s-=2;x.font=`${w} ${s}px ${f}`}return s},tx=(t,y,co)=>{x.fillStyle=co;x.fillText(t,W/2,y)};
  x.fillStyle='#fcc131';x.fillRect(0,0,W,W);x.fillStyle='#fff';rr(70,70,W-140,W-140,48);x.fill();x.fillStyle='#fcc131';[70,W-70].forEach(a=>{x.beginPath();x.arc(a,DY,38,0,7);x.fill()});
  x.setLineDash([14,12]);x.strokeStyle='#e5e7eb';x.lineWidth=4;x.beginPath();x.moveTo(130,DY);x.lineTo(W-130,DY);x.stroke();x.setLineDash([]);
- const lg=await new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>r(null);i.src='../logo.png'});if(lg)x.drawImage(lg,(W-230)/2,112,230,230*lg.height/lg.width);
+ const lg=await new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>r(null);i.src='../logo-marketitech.png'});if(lg)x.drawImage(lg,(W-290)/2,110,290,290*lg.height/lg.width);
  x.textAlign='center';x.font=`500 34px ${F}`;tx(d.nombre?`¡${d.nombre}, esta oferta es para ti!`:'¡Esta oferta es para ti!',222,'#6b7280');
  const n=Number(c.beneficio)||0,B=c.tipo==='porcentaje'?[n+'%','DE DESCUENTO']:c.tipo==='dias'?[String(n),n===1?'DÍA GRATIS':'DÍAS GRATIS']:c.tipo==='regalo'?[c.detalle||'Regalo','']:[mny(n),'DE DESCUENTO'],P=(c.plataformas||[]).join(', ');
  const s=fit(B[0],W-220,240,800);tx(B[0],400+s*.39,'#141414');fit(B[1],W-240,64,700);tx(B[1],400+s*.39+90,'#374151');if(P){fit('En '+P,W-260,40,600);tx('En '+P,660,'#374151')}
