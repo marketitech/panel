@@ -2,8 +2,10 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mis cuentas · Marketitech</title>
-<meta name="theme-color" content="#fcc131"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#a6c6df"><link rel="manifest" href="manifest-portal.json"><meta name="apple-mobile-web-app-title" content="Marketitech"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-iphone.png">
 <script>
+// Android avisa que el Portal se puede instalar apenas carga la página: se guarda para el botón Instalar en mi celular
+let INSEV=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSEV=e;try{localStorage.removeItem('mkt-instalada')}catch(_){}if(window.inspinta)inspinta()});
 // Enlaces viejos de la app (por ejemplo app.marketitech.com/#/ingresos) siguen funcionando: pasan solos al acceso del equipo
 if(/^#\//.test(location.hash))location.replace('acceso/'+location.hash);
 </script>
@@ -76,7 +78,7 @@ button.g2{background:#eef0f3;margin-top:10px}button.g2:hover{background:#e2e5e9}
 html{background:#dbe5ee}body{background:none;min-height:100vh}
 body::before{content:'';position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:-1;background:url(paisaje-claro.jpg) center/cover}
 .card,.s,.pg{background:var(--sf);border:0;border-radius:8px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),inset 0 1px 0 #fff,0 0 0 1px rgba(40,64,104,.1),0 14px 34px -18px rgba(40,64,104,.45)}
-.lgm{display:block;aspect-ratio:720/111;background:linear-gradient(90deg,#100c0c 62.5%,#ffc01f 62.5%);-webkit-mask:url(logo-forma.png) center/100% 100% no-repeat;mask:url(logo-forma.png) center/100% 100% no-repeat}.logo{width:200px}.hd .lgm{width:136px;flex:none}
+.logo{width:250px;height:auto}.hd img{width:160px;height:auto;flex:0 1 160px;min-width:0}.hd .acts{flex:none;white-space:nowrap}
 input{background:rgba(255,255,255,.72);border-color:rgba(40,64,104,.27);border-radius:6px}::placeholder{color:#465875;opacity:1}
 button,.cp,.err,.okb,.nota,.alt,.opt,.cam,#toast{border-radius:6px}.lg{border-radius:7px}
 .f,.pr,.pgr{border-color:rgba(40,64,104,.14)}
@@ -95,6 +97,11 @@ a.bt{display:block;text-align:center;text-decoration:none;font-weight:700;paddin
 .dig{display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(40,64,104,.07);border-radius:6px;padding:10px 14px}.dig b{font-size:28px;letter-spacing:.14em;font-variant-numeric:tabular-nums}
 .dig .cp{background:#fff;padding:9px 14px}.esp:empty{display:none}.esp{margin-top:10px;padding:12px;border-radius:6px;background:rgba(40,64,104,.06);font-size:13.5px}.esp b{display:block;font-size:14px;margin-bottom:2px}
 button:focus-visible,.opt:focus-visible{outline:2px solid #14233f;outline-offset:2px}
+/* Instalar en mi celular */
+.ins{display:inline-flex;align-items:center;margin:-6px 0 18px;border-radius:6px;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px rgba(40,64,104,.2)}.ins button{background:none;color:#14233f;min-height:44px}.ins button:hover{background:rgba(255,255,255,.7)}
+.insb{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:8px 4px 8px 12px}.insb svg{width:20px;height:20px;flex:none}.insx{width:44px;padding:0;font-size:20px;font-weight:500;line-height:1}
+.ing{list-style:none;margin:14px 0 18px!important;padding:0!important}.ing li{margin:0 0 14px!important;font-size:14.5px;color:var(--tx)}.ing li>p{margin:0 0 8px;display:flex;gap:10px}.ing i{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;background:#14233f;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.ing svg{display:block;width:100%;height:auto;border-radius:8px;background:#e4eaf1}.insd .sh{max-height:94vh;max-height:94dvh;overflow:auto}
 @media(prefers-reduced-transparency:reduce){.card,.s,.pg,.tabs button:not(.on){background:#f5f8fb;-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style></head>
 <body>
@@ -102,7 +109,7 @@ button:focus-visible,.opt:focus-visible{outline:2px solid #14233f;outline-offset
 
 <!-- 1 · Ingreso -->
 <section id="v-login" hidden>
- <span class="logo lgm" role="img" aria-label="Marketitech"></span>
+ <img class="logo" src="logo-marketitech.png" alt="Marketitech" width="1000" height="141">
  <form class="card" id="f-login" novalidate>
   <h1>Ingresa a tus cuentas</h1>
   <p class="mu">Consulta los datos de acceso de tus suscripciones.</p>
@@ -116,7 +123,7 @@ button:focus-visible,.opt:focus-visible{outline:2px solid #14233f;outline-offset
 
 <!-- 2 · Cambiar contraseña (opcional, desde Mis cuentas) -->
 <section id="v-clave" hidden>
- <span class="logo lgm" role="img" aria-label="Marketitech"></span>
+ <img class="logo" src="logo-marketitech.png" alt="Marketitech" width="1000" height="141">
  <form class="card" id="f-clave" novalidate>
   <h1 id="t-clave">Crea tu contraseña</h1>
   <p class="mu" id="d-clave">Por seguridad, cambia la contraseña inicial antes de continuar.</p>
@@ -131,8 +138,9 @@ button:focus-visible,.opt:focus-visible{outline:2px solid #14233f;outline-offset
 
 <!-- 3 · Mis cuentas -->
 <section id="v-cuentas" hidden>
- <div class="hd"><span class="lgm" role="img" aria-label="Marketitech"></span><div class="acts"><button class="lk" onclick="cambiar()">Cambiar contraseña</button><button class="lk" onclick="salir()">Salir</button></div></div>
+ <div class="hd"><img src="logo-marketitech.png" alt="Marketitech" width="1000" height="141"><div class="acts"><button class="lk" onclick="cambiar()">Cambiar contraseña</button><button class="lk" onclick="salir()">Salir</button></div></div>
  <p class="hi" id="hola"></p><p class="sub" id="cuantas"></p>
+ <div class="ins" id="ins" hidden><button type="button" class="insb" onclick="instalar()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 12v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="M17 2v7M14 6.5 17 9.5l3-3M10.5 18h2"/></svg>Instalar en mi celular</button><button type="button" class="insx" aria-label="No mostrar más" onclick="inscierra()">×</button></div>
  <div id="lista"></div>
 </section>
 
@@ -202,6 +210,7 @@ function mostrar(){if(!DAT)return iniciar();if(PASOS)return verPasos();const L=D
   per={mensual:'al mes',trimestral:'al trimestre',anual:'al año'},
   val=s=>s.estado==='gratis'||!(+s.monto)?'Gratis':`${dinero(s.monto)} <small>${per[s.periodicidad]||'al mes'}</small>`,
   tot=L.filter(s=>s.estado!=='gratis'&&(s.periodicidad||'mensual')==='mensual').reduce((a,s)=>a+(+s.monto||0),0);
+ inspinta();
  $('#lista').innerHTML=(OK?`<div class="okb">✓ ${esc(OK)}</div>`:'')+'<div id="cods" aria-live="polite"></div>'+(n?`<div class="tabs t4" role="tablist"><button role="tab" class="${TAB==='acceso'?'on':''}" aria-selected="${TAB==='acceso'}" onclick="pestana('acceso')">Datos de acceso</button><button role="tab" class="${TAB==='planes'?'on':''}" aria-selected="${TAB==='planes'}" onclick="pestana('planes')">Planes contratados</button><button role="tab" class="${TAB==='pagos'?'on':''}" aria-selected="${TAB==='pagos'}" onclick="pestana('pagos')">Historial de pagos</button><button role="tab" class="${TAB==='inc'?'on':''}" aria-selected="${TAB==='inc'}" onclick="pestana('inc')">Reporte de incidencias</button></div>`+(TAB==='inc'?incid(L):TAB==='pagos'?pagos():TAB==='acceso'?L.map((s,i)=>`<div class="s"><div class="st">${ico(s)}
   <div><b>${esc(s.plataforma||'Suscripción')} · ${esc(s.id)}</b>${letra(s)?'<span class="nw">Nueva</span>':''}<small>${s.perfil?'Perfil: '+esc(s.perfil):''}</small></div></div>
   ${s.acceso?`<div class="f"><span>Correo</span><span class="v"><code>${esc(s.email)}</code><button class="cp" onclick="copiar(${i},'email')">Copiar</button></span></div>
@@ -239,7 +248,7 @@ function verPasos(){const L=DAT.suscripciones||[],i=L.findIndex(x=>x.sid===PASOS
    <div class="f"><span>Contraseña</span><span class="v"><code id="k${i}">••••••••</code><button class="cp" id="vk${i}" onclick="verk(${i})">Ver</button><button class="cp" onclick="copiar(${i},'clave')">Copiar</button></span></div></div></div>
   <div class="ps"><i>3</i><div><b>Elige el perfil</b> <span class="ppf" style="background:${color(s.plataforma,s.color)}">${esc(s.perfil||'')}</span><small>Es tu perfil. Pronto le pondremos tu nombre.</small></div></div>
   <button class="w" onclick="PASOS=null;mostrar();scrollTo(0,0)">Listo, ya entré</button></div>`;
- $('#hola').textContent='';$('#cuantas').textContent='';ver('v-cuentas')}
+ $('#hola').textContent='';$('#cuantas').textContent='';$('#ins').hidden=true;ver('v-cuentas')}
 const letra=s=>!!s.perfil&&/disney|hbo/i.test(s.plataforma||'')&&String(s.id||'').endsWith(String(s.perfil))&&String(s.id).length>String(s.perfil).length&&/^[A-Z0-9]{1,2}$/.test(s.perfil);
 // En Datos de acceso, Disney+ y HBO llevan un enlace a Reporte de incidencias (ahí se pide la cuenta nueva)
 function otra(s){const e=(s.otra||{}).estado;
@@ -346,6 +355,46 @@ function coduso(cid,sid,accion){db.rpc('portal_codigo_uso',{cid,sid,accion}).the
 // Cada segundo se quitan los avisos vencidos; se pregunta cada 15 segundos y solo con la página a la vista
 setInterval(()=>{if(!DAT||document.hidden||$('#v-cuentas').hidden)return;if(codreloj())codpinta();if(Date.now()-CODT>(COD&&!COD.activo?60000:15000))codtraer()},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-CODT>2000)codtraer()});
+// ── Instalar en mi celular: Android instala al confirmar; iPhone no lo permite con un toque, así que se muestra una guía con imágenes.
+// No sale en computador, si el Portal ya se abrió desde el ícono, si se acaba de instalar o si el cliente lo cerró.
+const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1,ANDR=/Android/.test(UA),
+ insl=(k,v)=>{try{return v?localStorage.setItem(k,v):localStorage.getItem(k)}catch(_){return null}},
+ insapp=()=>navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
+function inspinta(){$('#ins').hidden=!(IOS||ANDR)||!DAT||!!PASOS||insapp()||!!insl('mkt-instalada')||!!insl('mkt-instalar-no')}
+window.inspinta=inspinta;
+function inscierra(){insl('mkt-instalar-no','1');inspinta()}
+addEventListener('appinstalled',()=>{INSEV=null;insl('mkt-instalada','1');inspinta();toast('Listo: el ícono quedó en tu celular')});
+async function instalar(){if(!INSEV)return insguia();
+ const e=INSEV;INSEV=null;try{await e.prompt()}catch(_){insguia()}}   // cada aviso de Android sirve una sola vez; si dice que no, el botón queda y abre la guía
+// Dibujos de la guía: resaltan en amarillo lo que hay que tocar
+const IG={
+ comp:(x,y)=>`<g transform="translate(${x} ${y})" fill="none" stroke="#14233f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M-4-2h-3v11H7V-2H4M0 4V-10M-4-6l4-4 4 4"/></g>`,
+ mas:(x,y)=>`<g fill="#14233f"><circle cx="${x-6}" cy="${y}" r="1.9"/><circle cx="${x}" cy="${y}" r="1.9"/><circle cx="${x+6}" cy="${y}" r="1.9"/></g>`,
+ luz:(x,y)=>`<circle cx="${x}" cy="${y}" r="18" fill="#fcc131"/>`,
+ tx:(x,y,t,o='')=>`<text x="${x}" y="${y}" font-size="13" font-family="Inter,system-ui,sans-serif" fill="#14233f" ${o}>${t}</text>`,
+ svg:(h,c)=>`<svg viewBox="0 0 320 ${h}" aria-hidden="true">${c}</svg>`};
+IG.dir=(x,w)=>`<rect x="${x}" y="14" width="${w}" height="32" rx="16" fill="#fff"/>`+IG.tx(x+w/2,34.5,'app.marketitech.com','text-anchor="middle"');
+IG.fila=(t,ic)=>IG.svg(60,`<rect x="16" y="10" width="288" height="40" rx="10" fill="#fcc131"/>`+IG.tx(32,34.5,t,'font-weight="600"')+ic);
+IG.cuad='<g fill="none" stroke="#14233f" stroke-width="1.8" stroke-linecap="round"><rect x="269" y="21" width="18" height="18" rx="4.5"/><path d="M278 26v8M274 30h8"/></g>';
+IG.fin=(b)=>IG.svg(72,`<rect x="16" y="10" width="288" height="52" rx="10" fill="#fff"/><image href="icono-iphone.png" x="26" y="18" width="36" height="36"/>`+IG.tx(72,41,'Marketitech','font-weight="600"')+`<rect x="214" y="20" width="80" height="32" rx="16" fill="#fcc131"/>`+IG.tx(254,40.5,b,'text-anchor="middle" font-weight="700"'));
+function insguia(){
+ const cr=/CriOS/.test(UA),saf=/Version\/[\d.]+.*Safari/.test(UA)&&!/CriOS|FxiOS|EdgiOS|GSA|DuckDuckGo|OPT\//.test(UA),v=+(UA.match(/Version\/(\d+)/)||[])[1]||0,fin='El ícono de Marketitech queda con tus otras apps.';
+ let P,nota='';
+ if(!IOS)P=[['Toca los <b>tres puntos</b> del navegador.',IG.svg(60,IG.dir(16,236)+IG.luz(282,30)+`<g fill="#14233f"><circle cx="282" cy="24" r="1.9"/><circle cx="282" cy="30" r="1.9"/><circle cx="282" cy="36" r="1.9"/></g>`)],
+  ['Elige <b>Agregar a la pantalla principal</b> o <b>Instalar app</b>.',IG.fila('Agregar a la pantalla principal',IG.cuad)],['Confirma con <b>Instalar</b>.',IG.fin('Instalar')]];
+ else if(!saf&&!cr)return insabre(`<h3 id="inst">Ábrelo en Safari</h3><p class="mu">Para instalarlo en tu iPhone, abre esta dirección en Safari, ingresa y toca Instalar en mi celular.</p><div class="f" style="margin-bottom:14px"><span class="v"><code>app.marketitech.com</code></span><button class="cp" onclick="copiat('https://app.marketitech.com','Dirección copiada')">Copiar</button></div>`);
+ else{P=[cr?['Toca <b>Compartir</b>, junto a la dirección.',IG.svg(60,IG.dir(16,236)+IG.luz(282,30)+IG.comp(282,30))]
+   :v>=26?['Toca <b>•••</b>, junto a la dirección, y luego <b>Compartir</b>.',IG.svg(60,IG.dir(16,196)+IG.luz(238,30)+IG.mas(238,30)+IG.tx(262,34.5,'›')+IG.luz(286,30)+IG.comp(286,30))]
+   :['Toca <b>Compartir</b>, en la barra de Safari.',IG.svg(60,IG.luz(160,30)+IG.comp(160,30)+`<g fill="none" stroke="#8a99b0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M42 23l-7 7 7 7M98 23l7 7-7 7M222 24c-3-2-7-2-10-1v14c3-1 7-1 10 1 3-2 7-2 10-1V23c-3-1-7-1-10 1zv14"/><rect x="274" y="26" width="12" height="12" rx="2"/><path d="M279 22h11v11"/></g>`)],
+  ['Baja en la lista y elige <b>Agregar a inicio</b>.',IG.fila('Agregar a inicio',IG.cuad)],['Toca <b>Agregar</b>, arriba a la derecha.',IG.fin('Agregar')]];
+  if(saf&&v>=26)P[0][0]+=' Si no ves •••, toca Compartir directamente.';
+  nota=' La primera vez que lo abras, puede que debas ingresar de nuevo.'}
+ insabre(`<h3 id="inst">Instalar en mi celular</h3><p class="mu" style="margin:0">Son 3 pasos. ${fin}${nota}</p><ol class="ing">${P.map(([t,d],i)=>`<li><p><i>${i+1}</i><span>${t}</span></p>${d}</li>`).join('')}</ol>`)}
+function insabre(h){const d=document.createElement('div'),de=document.activeElement;d.className='dim insd';
+ d.innerHTML=`<div class="sh" role="dialog" aria-modal="true" aria-labelledby="inst">${h}<button type="button" class="w" data-x>Entendido</button></div>`;
+ const c=()=>{d.remove();document.removeEventListener('keydown',k);if(de)de.focus()},k=e=>{if(e.key==='Escape')c();else if(e.key==='Tab'){const B=[...d.querySelectorAll('button')],n=B.indexOf(document.activeElement);e.preventDefault();B[(n+(e.shiftKey?-1:1)+B.length)%B.length].focus()}};
+ d.onclick=e=>{if(e.target===d||e.target.closest('[data-x]'))c()};document.addEventListener('keydown',k);document.body.append(d);d.querySelector('[data-x]').focus({preventScroll:true})}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 iniciar();
 </script>
 </body></html>
