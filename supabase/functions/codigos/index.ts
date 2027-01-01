@@ -1,6 +1,7 @@
 // Códigos: conecta los buzones de Office 365 (permiso de solo lectura) y lee los correos de códigos y hogar.
 //   POST /iniciar  (administrador)  devuelve la página de Microsoft donde se da el permiso
 //   GET  /volver   (Microsoft)      guarda el permiso y vuelve a la app
+//   POST /correo   (administrador)  trae un correo original del buzón para verlo en la app; no lo guarda ni marca el código como abierto
 //   POST /leer     (cada 30 s, con clave)  lee lo nuevo de cada buzón
 // Secretos: MS_TENANT, MS_CLIENT_ID, MS_CLIENT_SECRET
 import { createClient } from 'npm:@supabase/supabase-js@2.119.2';
@@ -29,16 +30,23 @@ async function graph(t: string, ruta: string) {
   return await r.json();
 }
 
-async function iniciar(req: Request) {
+// Comprueba que quien llama sea administrador del equipo; si no, devuelve la respuesta de error
+async function admin(req: Request) {
   const jwt = (req.headers.get('authorization') || '').replace(/^Bearer /i, '');
   const yo = createClient(URLB, env('SUPABASE_ANON_KEY'), { global: { headers: { authorization: `Bearer ${jwt}` } }, auth: { persistSession: false } });
   const { data: u } = await db.auth.getUser(jwt);
   if (!u?.user) return json({ error: 'Vuelve a iniciar sesión.' }, 401);
   const [{ data: rol }, { data: dueno }] = await Promise.all([yo.rpc('mi_rol'), yo.rpc('cuenta_id')]);
-  if (rol !== 'admin' || !dueno) return json({ error: 'Solo un administrador puede conectar correos.' }, 403);
+  if (rol !== 'admin' || !dueno) return json({ error: 'Solo un administrador puede hacer esto.' }, 403);
+  return { dueno: dueno as string, email: u.user.email };
+}
+
+async function iniciar(req: Request) {
+  const a = await admin(req);
+  if (a instanceof Response) return a;
   if (!listo()) return json({ falta: true });
   const estado = crypto.randomUUID() + crypto.randomUUID();
-  const { error } = await db.from('buzones_estado').insert({ estado, user_id: dueno, por: u.user.email });
+  const { error } = await db.from('buzones_estado').insert({ estado, user_id: a.dueno, por: a.email });
   if (error) return json({ error: 'No se pudo iniciar la conexión.' }, 500);
   const q = new URLSearchParams({ client_id: env('MS_CLIENT_ID'), response_type: 'code', redirect_uri: VOLVER, response_mode: 'query', scope: SCOPE, state: estado, prompt: 'select_account' });
   return json({ url: `https://login.microsoftonline.com/${encodeURIComponent(env('MS_TENANT'))}/oauth2/v2.0/authorize?${q}` });
@@ -58,6 +66,26 @@ async function volver(url: URL) {
     if (error) throw error;
     return ir('ok');
   } catch (x) { console.error('volver', (x as Error).message); return ir('no'); }
+}
+
+async function correo(req: Request) {
+  const a = await admin(req);
+  if (a instanceof Response) return a;
+  const { id } = await req.json().catch(() => ({}));
+  const { data: c } = await db.from('codigos').select('mensaje_id').eq('id', String(id || '')).eq('user_id', a.dueno).maybeSingle();
+  if (!c) return json({ error: 'No existe' }, 404);
+  const { data: B } = await db.rpc('buzones_leer');
+  let fallo = false;
+  for (const b of ((B || []) as Buzon[]).filter((x) => x.user_id === a.dueno)) {
+    try {
+      const t = await token({ grant_type: 'refresh_token', refresh_token: b.token });
+      const f = encodeURIComponent(`internetMessageId eq '${c.mensaje_id.replace(/'/g, "''")}'`);
+      const j = await graph(t.access_token, `/me/messages?$filter=${f}&$top=1&$select=subject,from,toRecipients,receivedDateTime,body`);
+      const m = j.value?.[0];
+      if (m) return json({ asunto: m.subject, de: m.from?.emailAddress?.address, para: (m.toRecipients || []).map((y: any) => y.emailAddress?.address).filter(Boolean), recibido: m.receivedDateTime, tipo: m.body?.contentType, cuerpo: m.body?.content });
+    } catch (x) { fallo = true; console.error('correo', (x as Error).message); }
+  }
+  return json(fallo ? { error: 'No se pudo leer el correo' } : { borrado: true });
 }
 
 type Buzon = { id: string; user_id: string; email: string; leido_en: string | null; token: string };
@@ -98,6 +126,7 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
   if (r === 'volver' && req.method === 'GET') return await volver(url);
   if (r === 'iniciar' && req.method === 'POST') return await iniciar(req);
+  if (r === 'correo' && req.method === 'POST') return await correo(req);
   if (r === 'leer' && req.method === 'POST') {
     const { data: ok } = await db.rpc('codigos_clave_ok', { k: req.headers.get('x-clave') || '' });
     if (ok !== true) return json({ error: 'No autorizado' }, 401);
