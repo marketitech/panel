@@ -330,7 +330,7 @@ async function codtraer(ya){if(!DAT||CODB||!ya&&document.hidden)return;CODB=true
 function codpinta(){const b=$('#cods');if(!b||!DAT)return;const L=codviv(),antes=b.childElementCount;
  b.innerHTML=L.map(c=>{const s=codsus(c.sid),h=c.tipo==='hogar',pf=esc(s.plataforma||'');
   return `<div class="cod" data-c="${esc(c.id)}"><div class="st"><span class="bn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><div><h2>${h?pf+' pide confirmar tu hogar':'Tu código de '+pf+' llegó'}</h2><small>${[(DAT.suscripciones||[]).filter(x=>x.plataforma===s.plataforma).length>1&&s.id,s.perfil&&'Perfil '+s.perfil,c.dispositivo,'hasta las '+codhora(c.vence_en)].filter(Boolean).map(esc).join(' · ')}</small></div></div>
-  ${c.codigo?`<div class="dig"><b>${esc(c.codigo)}</b><button class="cp" onclick="codcopia('${esc(c.id)}')">Copiar</button></div><p class="ayu">Escríbelo en tu TV o celular.</p>`:`<a class="bt" href="${esc(codurl(c.enlace))}" target="_blank" rel="noopener noreferrer" onclick="codabre('${esc(c.id)}')">${h?'Confirmar hogar':'Ver mi código'}</a><p class="ayu">${h?'Se abre la página de Netflix. Confirma y vuelve a tu TV.':'Se abre la página de Netflix con 4 números. Escríbelos en tu TV.'}</p>`}</div>`}).join('');
+  ${c.codigo?`<div class="dig"><b>${esc(c.codigo)}</b><button class="cp" onclick="codcopia('${esc(c.id)}','${esc(c.sid)}')">Copiar</button></div><p class="ayu">Escríbelo en tu TV o celular.</p>`:`<a class="bt" href="${esc(codurl(c.enlace))}" target="_blank" rel="noopener noreferrer" onclick="codabre('${esc(c.id)}');coduso('${esc(c.id)}','${esc(c.sid)}','abrio')">${h?'Confirmar hogar':'Ver mi código'}</a><p class="ayu">${h?'Se abre la página de Netflix. Confirma y vuelve a tu TV.':'Se abre la página de Netflix con 4 números. Escríbelos en tu TV.'}</p>`}</div>`}).join('');
  document.querySelectorAll('[data-esp]').forEach(e=>{const s=codsus(e.dataset.esp),p=pkey(s),nf=/netflix/i.test(s&&s.plataforma||'');let h='';
   if(codsi(s)&&(nf||p)){const ya=L.some(c=>c.sid===s.sid);
    h=ya?'':nf?'<b>¿Tu TV pide un código o actualizar el hogar?</b>Pídelo desde tu TV y vuelve aquí: aparece solo, en menos de un minuto.':'<b>¿La app te pide un código?</b>Pídelo en tu TV o celular y vuelve aquí: aparece solo, en menos de un minuto.'}
@@ -340,7 +340,9 @@ function codpinta(){const b=$('#cods');if(!b||!DAT)return;const L=codviv(),antes
 // true si alguno de los avisos a la vista ya venció
 function codreloj(){return [...document.querySelectorAll('#cods .cod')].some(e=>{const c=(COD&&COD.codigos||[]).find(x=>x.id===e.dataset.c);return !c||Date.parse(c.vence_en)<=codnow()})}
 function codabre(id){db.rpc('portal_codigo_abierto',{cid:id}).then(()=>{},()=>{})}
-function codcopia(id){const c=(COD&&COD.codigos||[]).find(x=>x.id===id);if(c)copiat(c.codigo,'Código copiado')}
+function codcopia(id,sid){const c=(COD&&COD.codigos||[]).find(x=>x.id===id);if(c){copiat(c.codigo,'Código copiado');coduso(id,sid,'copio')}}
+// Le avisa al equipo qué hizo el cliente
+function coduso(cid,sid,accion){db.rpc('portal_codigo_uso',{cid,sid,accion}).then(()=>{},()=>{})}
 // Cada segundo se quitan los avisos vencidos; se pregunta cada 15 segundos y solo con la página a la vista
 setInterval(()=>{if(!DAT||document.hidden||$('#v-cuentas').hidden)return;if(codreloj())codpinta();if(Date.now()-CODT>(COD&&!COD.activo?60000:15000))codtraer()},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-CODT>2000)codtraer()});
