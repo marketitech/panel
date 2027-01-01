@@ -99,7 +99,8 @@ async function buzon(b: Buzon) {
     let n = `/me/messages?$filter=${encodeURIComponent(`receivedDateTime ge ${d}`)}&$orderby=receivedDateTime desc&$top=50&$select=id,internetMessageId,subject,from,toRecipients,receivedDateTime`;
     for (let i = 0; n && i < 6; i++) { const j = await graph(t.access_token, n); L.push(...j.value); n = String(j['@odata.nextLink'] || '').replace('https://graph.microsoft.com/v1.0', ''); }
     // Solo se abre el contenido de los que interesan y no se han guardado
-    const C = L.filter((m) => m.internetMessageId && clasificar(m.from?.emailAddress?.address, m.subject));
+    const T = L.filter((m) => m.internetMessageId).map((m) => ({ m, k: clasificar(m.from?.emailAddress?.address, m.subject) })).filter((x) => x.k);
+    const C = T.filter((x) => x.k!.tipo !== 'confirmado').map((x) => x.m);
     let ya = new Set<string>();
     if (C.length) { const { data } = await db.from('codigos').select('mensaje_id').eq('user_id', b.user_id).in('mensaje_id', C.map((m) => m.internetMessageId)); ya = new Set((data || []).map((x) => x.mensaje_id)); }
     let g = 0;
@@ -110,6 +111,11 @@ async function buzon(b: Buzon) {
       const { error } = await db.rpc('codigo_registrar', { p: { ...r, user_id: b.user_id } });
       if (error) throw new Error('No se pudo guardar un código');
       g++;
+    }
+    // Confirmaciones de hogar, de la más vieja a la más nueva. Van después de guardar los avisos que confirman
+    for (const { m } of T.filter((x) => x.k!.tipo === 'confirmado').reverse()) {
+      const { error } = await db.rpc('codigo_confirmar', { p_user: b.user_id, p_correo: m.toRecipients?.[0]?.emailAddress?.address || '', p_en: m.receivedDateTime });
+      if (error) throw new Error('No se pudo guardar una confirmación');
     }
     await db.from('buzones').update({ leido_en: new Date(ini).toISOString(), estado: 'conectado', error: null }).eq('id', b.id);
     return g;

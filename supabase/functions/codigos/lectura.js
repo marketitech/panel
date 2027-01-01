@@ -12,7 +12,8 @@ export function clasificar(de, asunto) {
   if (!P) return null;
   const a = sin(asunto), p = P[0];
   if (p === 'Netflix') {
-    if (/^(confirmacion|confirmation|confirmed)/.test(a)) return null;
+    // Netflix avisa que el hogar quedó confirmado: no trae código, solo cierra el aviso que lo pidió
+    if (/^(confirmacion|confirmation|confirmed)/.test(a)) return /(hogar|household)/.test(a) && /confirm(ado|ed)/.test(a) ? { plataforma: p, tipo: 'confirmado' } : null;
     if (/hogar|household/.test(a)) return { plataforma: p, tipo: 'hogar' };
     if (/acceso temporal|temporary access/.test(a)) return { plataforma: p, tipo: 'temporal' };
     if (/codigo de inicio de sesion|sign-?in code|log-?in code/.test(a)) return { plataforma: p, tipo: 'ingreso', solo_equipo: true };
@@ -53,7 +54,7 @@ const PED = [
 // m: {id, de, para:[correos], asunto, recibido, html}. Devuelve lo que se guarda, o null
 export function leer(m) {
   const c = clasificar(m.de, m.asunto);
-  if (!c) return null;
+  if (!c || c.tipo === 'confirmado') return null;
   const R = renglones(m.html), txt = R.join(' '), t0 = new Date(m.recibido).getTime();
   const min = +(sin(txt).match(/(\d{1,2}) (?:minutos|minutes)/) || [])[1] || 15;
   const o = { ...c, solo_equipo: !!c.solo_equipo, mensaje_id: m.id, correo: m.para[0] || '', recibido_en: new Date(t0).toISOString(), vence_en: new Date(t0 + Math.min(min, 60) * 60000).toISOString(), perfil: null, dispositivo: null, codigo: null, enlace: null };
