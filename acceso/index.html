@@ -1787,6 +1787,7 @@ let NTF='todas';
 // Novedades de cada versión publicada: al publicar un cambio, agrega arriba una entrada (fecha aaaa-mm-dd, título y cambios en español sencillo).
 // Cada entrada sale como notificación "Actualización" durante 30 días, hasta que la persona la archive.
 const VERSIONES=[   // d:1 = la novedad solo le sale al dueño
+ {f:'2027-01-01',t:'Cancelaciones: el formulario ya no se cierra solo',c:['Al registrar o editar una cancelación puedes hacer clic en cualquier parte de la pantalla sin que el formulario se cierre ni se pierda lo que llevas.','Si el cliente nunca ha cancelado, la tabla de abajo dice Este cliente no tiene cancelaciones anteriores.']},
  {f:'2027-01-01',t:'Portal: aviso del código más claro',c:['El aviso de código u hogar sale debajo del saludo, con una campana y separado de las pestañas. En vez de la cuenta regresiva dice hasta qué hora sirve.','En el Portal, el amarillo queda como detalle: la pestaña abierta es blanca con una línea amarilla y los botones principales son azul oscuro.']},
  {f:'2027-01-01',t:'Códigos: ver el código y el correo original',c:['En Códigos, Ver muestra el código o su botón mientras no venza.','Los administradores ven además el correo como llegó, aunque ya haya vencido.','Verlo no lo marca como Abierto: eso sigue indicando que lo abrió el cliente.']},
  {f:'2027-01-01',t:'Suscripciones: Canceladas pasa al menú',c:['Suscripciones abre siempre en la lista completa, sin la fila de botones Todas, Canceladas y Herramientas. La tabla queda más arriba.','Canceladas está ahora en el menú: pasa el mouse por Suscripciones. Ahí mismo están Cotizar, Nueva y Reubicar.','Las letras de Estado quedan centradas en su fondo y el verde de la A es más vivo.']},
@@ -3695,7 +3696,7 @@ const xlist=k=>{const w=nrm(XQ[k]||'').split(/\s+/).filter(Boolean),C=XP[k].C,fc
 function xrows(k,L0){const we=canEdit()&&!XP[k].ro,C=XP[k].C;
  return pgl('xb_'+k,L0,L=>L.map(r=>`<tr${r.registrado===false?' class="pd"':''}>${C.map(c=>{const e=we&&c.e?c.e(r):null;return `<td class="${c.cls||''}${c.g?' '+GRP[c.g][1]:''}" ${e?`data-e="${e.join('|')}"`:''}>${c.r(r)}</td>`}).join('')}
  <td class="a">${we?`<button class="g pen" onclick="${k==='cancelaciones'?`cedit('${r.id}')`:`edit('${r.id}','${k}')`}" title="Editar" aria-label="Editar">${PEN}</button>${XP[k].nodel?'':`<button class="g d ged" onclick="del('${r.id}','${k}')" title="Eliminar" aria-label="Eliminar">${TRS}</button>`}`:''}</td></tr>`).join(''))
- ||`<tr><td colspan="${C.length+1}" class="mu">${D[k].length?'Ningún registro coincide con la búsqueda o los filtros.':'Aún no hay registros.'+(we?` Usa "${XP[k].add.slice(2)}" para crear el primero.`:'')}</td></tr>`}
+ ||`<tr><td colspan="${C.length+1}" class="mu">${k==='cancelaciones'&&NI.k===k&&NI.v.cliente_id&&!D[k].some(r=>r.cliente_id===NI.v.cliente_id&&r.id!==NI.id)?`Este cliente no tiene ${NI.id?'otras cancelaciones':'cancelaciones anteriores'}.`:D[k].length?'Ningún registro coincide con la búsqueda o los filtros.':'Aún no hay registros.'+(we?` Usa "${XP[k].add.slice(2)}" para crear el primero.`:'')}</td></tr>`}
 const xcnt=(k,L)=>{const n=D[k].length,X=XP[k],u=X.uno;return `${L.length<n?`${L.length} de `:''}${n} ${n===1?u:X.pl||u+'s'}${X.nomon?'':' · '+money(sum(L,X.tot||(r=>r.monto)))}${X.tot?' disponibles':''}`};
 function xres(k){if(k==='cancelaciones'){const h=$('#cnp'),w=h&&h.querySelector('.npw'),x=w?w.scrollLeft:0;if(h){h.innerHTML=cpanel();const w2=h.querySelector('.npw');if(w2)w2.scrollLeft=x}}const L=xlist(k),b=$('#xb_'+k),c=$('#xc_'+k);if(b)b.innerHTML=xrows(k,L);if(c)c.textContent=xcnt(k,L)}
 function xpage(k){const we=canEdit(),X=XP[k],C=X.C,L=xlist(k);
@@ -4254,20 +4255,20 @@ function cotit(t,S,P){cotits(t,S).forEach(({th,key,c})=>{const v=P.t&&P.t[key],h
   else if(th.dataset.on!=null){[...h.childNodes].filter(own).forEach(n=>n.remove());h.prepend(...th._on);delete th.dataset.on;th._tv=null}
   const i=c!=null&&t.tHead.querySelector(`tr.fr:not(.cwr)>th[data-oc="${c}"] .tfi`);if(i&&(v||i.dataset.t0)){i.dataset.t0=i.dataset.t0||i.title;i.title=v?`Filtrar ${v} · separa con coma para ver varios a la vez`:i.dataset.t0;i.setAttribute('aria-label',i.title.split(' · ')[0])}})}
 // Modo edición: clic en un título abre un cuadro para cambiarle el nombre, con el cambio a la vista en la tabla mientras se escribe
-const cnpx=()=>{const p=$('#cnp');if(p)p.remove()};
+const cnpx=()=>{const p=$('#crnp');if(p)p.remove()};
 function cnpo(t,th){cnpx();const k=cokey(t),X=cotits(t,costr(t)).find(x=>x.th===th);if(!X)return;const key=X.key,o=colab(th),v0=(coget(k).t||{})[key]||'',d0=coraw(k);
  const ap=v=>{v=v.replace(/\s+/g,' ').trim();const P=coget(k);P.t=P.t||{};if(v&&v!==o)P.t[key]=v;else delete P.t[key];if(!Object.keys(P.t).length)delete P.t;
   if(v===v0&&!d0)localStorage.removeItem(colk(k));else coset(k,P);document.querySelectorAll('#main table').forEach(x=>{if(x.tHead&&cokey(x)===k)colay(x)})};
- const p=document.createElement('div');p.id='cnp';p.className='tfp cnp';p.setAttribute('role','dialog');p.setAttribute('aria-label','Cambiar el nombre del encabezado');
+ const p=document.createElement('div');p.id='crnp';p.className='tfp cnp';p.setAttribute('role','dialog');p.setAttribute('aria-label','Cambiar el nombre del encabezado');
  p.innerHTML=`<label>Nombre ${X.c==null?'del grupo':'de la columna'}<input type="text" maxlength="40" autocomplete="off" value="${esc(v0||o)}" placeholder="${esc(o)}"></label><p class="mu">Nombre original: <b>${esc(o)}</b></p><div class="tfpb"><button type="button" class="g" data-o>Usar el original</button><button type="button" data-ok>Listo</button></div>`;
  document.body.appendChild(p);const r=th.getBoundingClientRect(),i=p.querySelector('input'),b=p.querySelector('[data-o]'),sy=()=>b.disabled=!i.value.trim()||i.value.trim()===o;
  p.style.left=Math.max(8,Math.min(r.left,innerWidth-p.offsetWidth-8))+'px';p.style.top=(r.bottom+6+p.offsetHeight>innerHeight?Math.max(8,r.top-6-p.offsetHeight):r.bottom+6)+'px';sy();i.focus();i.select();
  i.oninput=()=>{ap(i.value);sy()};
  p.onkeydown=e=>{if(e.key==='Enter'&&e.target===i){e.preventDefault();cnpx()}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();ap(v0);cnpx()}};
  p.onclick=e=>{if(e.target.closest('[data-ok]'))cnpx();else if(e.target.closest('[data-o]')){ap('');i.value=o;sy();i.focus();i.select()}}}
-document.addEventListener('click',e=>{const q=e.target;if(!q.closest||q.closest('#cnp'))return;const th=q.closest('#main table.cedm thead tr:not(.fr)>th');
+document.addEventListener('click',e=>{const q=e.target;if(!q.closest||q.closest('#crnp'))return;const th=q.closest('#main table.cedm thead tr:not(.fr)>th');
  if(!th||q.closest('.crh,.inf,.infp,input')||!th.classList.contains('crn'))return;e.preventDefault();e.stopPropagation();cnpo(th.closest('table'),th)},true);   // al editar la vista, el clic en el título no ordena
-document.addEventListener('mousedown',e=>{if(!e.target.closest('#cnp'))cnpx()},true);
+document.addEventListener('mousedown',e=>{if(!e.target.closest('#crnp'))cnpx()},true);
 function costr(t){const H=[...t.tHead.rows],G=[];
  H.forEach((tr,ri)=>{G[ri]=G[ri]||[];let c=0;[...tr.cells].forEach(td=>{while(G[ri][c])c++;if(td.dataset.oc==null)td.dataset.oc=c;else c=+td.dataset.oc;const cs=td.colSpan||1,rs=td.rowSpan||1;
   for(let i=0;i<rs;i++){G[ri+i]=G[ri+i]||[];for(let j=0;j<cs;j++)G[ri+i][c+j]=td}c+=cs})});
@@ -6023,7 +6024,7 @@ const GUIA=[
   ["Borradores","El lápiz los abre otra vez para terminarlos."],
   ["Filtros avanzados","Sirven para buscar por fechas, valores, estado y más, incluidos los Anulados."]]},
  {ic:"cancelaciones",t:"Cancelaciones",d:"Los clientes que piden cancelar.",p:[
-  ["Registrar","+ Añadir cancelación abre el panel: escribe el documento, elige la suscripción, la fecha y el motivo. Al guardar tienes el mensaje para el cliente con su radicado."],
+  ["Registrar","+ Añadir cancelación abre el panel: escribe el documento, elige la suscripción, la fecha y el motivo. El panel sigue abierto aunque hagas clic en otra parte; solo se cierra con Cancelar. Al guardar tienes el mensaje para el cliente con su radicado."],
   ["Planes de 2 o 3 perfiles","En ID sale una sola opción con todos los perfiles del plan, por ejemplo P100E y P101C. Se cancelan juntos, con un radicado, un mensaje y una sola deuda si debe días. No se puede cancelar solo uno."],
   ["Si aún tiene días pagados","La suscripción sigue Activa (A*) y pasa sola a Por cancelar cuando vence lo pagado."],
   ["Si canceló tarde","La ventana propone una deuda por los días que usó sin pagar. Quita la marca si no la quieres generar."],
