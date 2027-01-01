@@ -15,12 +15,13 @@ if(/^#\//.test(location.hash))location.replace('acceso/'+location.hash);
 :root{--bg:#f5f6f7;--sf:#fff;--tx:#141414;--mu:#4b5563;--ac:#fcc131;--acd:#ebb32e;--soft:#fef5de;--bd:#e2e5e9;--rd:#c62828;color-scheme:light}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+/* En el celular la página debe caber en el ancho: casillas de 16px (con letra menor, iPhone acerca la página al escribir) y datos de acceso que bajan de línea si no caben */
 .wrap{max-width:560px;margin:0 auto;padding:22px 18px 40px}
 .logo{display:block;width:170px;margin:34px auto 22px}
 .card{background:var(--sf);border-radius:16px;padding:24px}
 h1{font-size:22px;margin:0 0 6px}p.mu,.mu{color:var(--mu)}p.mu{margin:0 0 18px;font-size:14px}
 label{display:block;font-size:14px;font-weight:600;margin-bottom:14px}
-input{font:inherit;width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;background:#fff;color:var(--tx);margin-top:6px}
+input{font:inherit;font-size:16px;width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;background:#fff;color:var(--tx);margin-top:6px}
 input:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px #fcc13155}
 button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:10px;padding:12px 18px;background:var(--ac);color:var(--tx)}
 button:hover{background:var(--acd)}button:disabled{opacity:.6;cursor:default}
@@ -36,8 +37,8 @@ button.lk{background:none;padding:0;font-weight:600;color:var(--mu);text-decorat
 .lg{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
 .st b{font-size:16px}.st small{display:block;color:var(--mu);font-size:13px}
 .pill{margin-left:auto;font-size:12px;font-weight:700;background:#e3f5ec;color:#11643f;padding:3px 10px;border-radius:20px;flex:none}.pill.g{background:#eef0f3;color:#374151}
-.f{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;padding:9px 0;border-top:1px solid #f0f1f3}
-.f>span{color:var(--mu);flex:none}.f .v{display:flex;align-items:center;gap:8px;min-width:0;font-weight:600}
+.f{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:14px;padding:9px 0;border-top:1px solid #f0f1f3}
+.f>span{color:var(--mu);flex:none}.f .v{flex:0 1 auto;margin-left:auto;display:flex;align-items:center;gap:8px;min-width:0;font-weight:600}
 .f .v code{font:600 14px/1.3 Inter,system-ui,sans-serif;overflow-wrap:anywhere;text-align:right}
 .cp{font-size:12px;font-weight:700;background:var(--soft);padding:5px 10px;border-radius:7px;flex:none}.cp:hover{background:#fbe7b5}
 .nota{font-size:13px;color:var(--mu);background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:8px}
@@ -115,7 +116,7 @@ button:focus-visible,.opt:focus-visible{outline:2px solid #14233f;outline-offset
   <p class="mu">Consulta los datos de acceso de tus suscripciones.</p>
   <div class="err" id="e-login" hidden></div>
   <label>Número de documento<input id="ced" autocomplete="username" placeholder="Sin puntos ni espacios" required></label>
-  <label>Contraseña<input id="pw" type="password" autocomplete="current-password" placeholder="La primera vez, la de 6 dígitos que te enviamos" required></label>
+  <label>Contraseña<input id="pw" type="password" autocomplete="current-password" placeholder="Primera vez: la de 6 dígitos" required></label>
   <button class="w" id="b-login">Ingresar</button>
   <div class="help">¿Olvidaste tu contraseña? Escríbenos y te la restablecemos.</div>
  </form>
@@ -213,7 +214,7 @@ function mostrar(){if(!DAT)return iniciar();if(PASOS)return verPasos();const L=D
  inspinta();
  $('#lista').innerHTML=(OK?`<div class="okb">✓ ${esc(OK)}</div>`:'')+'<div id="cods" aria-live="polite"></div>'+(n?`<div class="tabs t4" role="tablist"><button role="tab" class="${TAB==='acceso'?'on':''}" aria-selected="${TAB==='acceso'}" onclick="pestana('acceso')">Datos de acceso</button><button role="tab" class="${TAB==='planes'?'on':''}" aria-selected="${TAB==='planes'}" onclick="pestana('planes')">Planes contratados</button><button role="tab" class="${TAB==='pagos'?'on':''}" aria-selected="${TAB==='pagos'}" onclick="pestana('pagos')">Historial de pagos</button><button role="tab" class="${TAB==='inc'?'on':''}" aria-selected="${TAB==='inc'}" onclick="pestana('inc')">Reporte de incidencias</button></div>`+(TAB==='inc'?incid(L):TAB==='pagos'?pagos():TAB==='acceso'?L.map((s,i)=>`<div class="s"><div class="st">${ico(s)}
   <div><b>${esc(s.plataforma||'Suscripción')} · ${esc(s.id)}</b>${letra(s)?'<span class="nw">Nueva</span>':''}<small>${s.perfil?'Perfil: '+esc(s.perfil):''}</small></div></div>
-  ${s.acceso?`<div class="f"><span>Correo</span><span class="v"><code>${esc(s.email)}</code><button class="cp" onclick="copiar(${i},'email')">Copiar</button></span></div>
+  ${s.acceso?`<div class="f"><span>Correo</span><span class="v"><code>${esc(s.email).replace('@','<wbr>@')}</code><button class="cp" onclick="copiar(${i},'email')">Copiar</button></span></div>
   <div class="f"><span>Contraseña</span><span class="v"><code id="k${i}">••••••••</code><button class="cp" id="vk${i}" onclick="verk(${i})">Ver</button><button class="cp" onclick="copiar(${i},'clave')">Copiar</button></span></div>`
   :s.propia?`<div class="nota">No tenemos los datos de acceso de esta suscripción, porque es tu propia cuenta: solo tú los conoces.</div>`:`<div class="nota">Para esta suscripción te ayudamos directamente. Si necesitas ingresar o tienes algún problema, escríbenos.</div>`}${letra(s)?`<div class="nota">Entra con el perfil <b>${esc(s.perfil)}</b>. Pronto le pondremos tu nombre.</div><button class="w g2" onclick="pasos('${esc(s.sid)}')">Ver los pasos otra vez</button>`:''}${s.acceso?`<div class="esp" data-esp="${esc(s.sid)}"></div>`:''}${otra(s)}</div>`).join('')
   :`<div class="s pl">${L.map(s=>`<div class="pr">${ico(s)}<div class="pn"><b>${esc(s.plataforma||'Suscripción')}${s.plan?' · '+esc(s.plan):''}</b><small>${esc(s.id)} <span class="pill ${s.estado==='gratis'?'g':''}">${esc(cap(s.estado))}</span></small></div>
@@ -244,7 +245,7 @@ function verPasos(){const L=DAT.suscripciones||[],i=L.findIndex(x=>x.sid===PASOS
  $('#lista').innerHTML=`<div class="s pso"><div class="pok">✓</div><h2 class="pst">Tu nueva cuenta de ${esc(pf)} está lista</h2><p class="psu">Sigue estos 3 pasos en tu TV o celular.</p>
   <div class="ps"><i>1</i><div><b>Cierra sesión</b> en la app de ${esc(pf)}<small>${PASOS.old?`La cuenta anterior (${esc(PASOS.old)}) ya no funcionará.`:'La cuenta anterior ya no funcionará.'}</small></div></div>
   <div class="ps"><i>2</i><div style="flex:1;min-width:0"><b>Inicia sesión</b> con estos datos
-   <div class="f"><span>Correo</span><span class="v"><code>${esc(s.email)}</code><button class="cp" onclick="copiar(${i},'email')">Copiar</button></span></div>
+   <div class="f"><span>Correo</span><span class="v"><code>${esc(s.email).replace('@','<wbr>@')}</code><button class="cp" onclick="copiar(${i},'email')">Copiar</button></span></div>
    <div class="f"><span>Contraseña</span><span class="v"><code id="k${i}">••••••••</code><button class="cp" id="vk${i}" onclick="verk(${i})">Ver</button><button class="cp" onclick="copiar(${i},'clave')">Copiar</button></span></div></div></div>
   <div class="ps"><i>3</i><div><b>Elige el perfil</b> <span class="ppf" style="background:${color(s.plataforma,s.color)}">${esc(s.perfil||'')}</span><small>Es tu perfil. Pronto le pondremos tu nombre.</small></div></div>
   <button class="w" onclick="PASOS=null;mostrar();scrollTo(0,0)">Listo, ya entré</button></div>`;
