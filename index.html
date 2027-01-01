@@ -93,7 +93,7 @@ a.bt{display:block;text-align:center;text-decoration:none;font-weight:700;paddin
 .tabs button.on,.tabs button.on:hover{background:#fff;color:#14233f;box-shadow:inset 0 -3px 0 var(--ac),0 0 0 1px rgba(40,64,104,.14),0 4px 12px -4px rgba(40,64,104,.35)}
 .cp,.cp:hover{color:var(--tx)}.cp{background:rgba(40,64,104,.09)}.cp:hover{background:rgba(40,64,104,.17)}
 .dig{display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(40,64,104,.07);border-radius:6px;padding:10px 14px}.dig b{font-size:28px;letter-spacing:.14em;font-variant-numeric:tabular-nums}
-.dig .cp{background:#fff;padding:9px 14px}.esp:empty{display:none}.esp{margin-top:10px;padding:12px;border-radius:6px;background:rgba(40,64,104,.06);font-size:13.5px}.esp b{display:block;font-size:14px;margin-bottom:2px}.esp button{margin-top:10px}
+.dig .cp{background:#fff;padding:9px 14px}.esp:empty{display:none}.esp{margin-top:10px;padding:12px;border-radius:6px;background:rgba(40,64,104,.06);font-size:13.5px}.esp b{display:block;font-size:14px;margin-bottom:2px}
 button:focus-visible,.opt:focus-visible{outline:2px solid #14233f;outline-offset:2px}
 @media(prefers-reduced-transparency:reduce){.card,.s,.pg,.tabs button:not(.on){background:#f5f8fb;-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style></head>
@@ -264,7 +264,7 @@ function incPaso(p){INC.paso=p;if(p!=='foto')INC.foto=null;mostrar();scrollTo(0,
 function incid(L){const s=incS(),a=incA(),ico=x=>`<div class="lg sm" style="background:${color(x.plataforma,x.color)}">${esc(String(x.plataforma||'?')[0].toUpperCase())}</div>`;
  if(INC.paso==='sol'&&s&&a){const em=esc(DAT.email||'');
   const sol=a.otro?`<p class="mu" style="margin:0">Escríbenos y cuéntanos qué te sale en la pantalla. Te ayudamos apenas estemos en línea.</p>`
-   :a.p?`<p class="mu" style="margin:0 0 12px">Sigue estos pasos en tu TV o celular:</p>${a.p.map((x,j)=>`<div class="ps"><i>${j+1}</i><div${/@/.test(x)&&codsi(s)?` style="flex:1;min-width:0">El código llega al correo de la cuenta y te sale aquí.<div class="esp" data-esp="${esc(s.sid)}"></div>`:`>${x.replace('@',em?`<b>${em}</b>`:'')}`}</div></div>`).join('')}
+   :a.p?`<p class="mu" style="margin:0 0 12px">Sigue estos pasos en tu TV o celular:</p>${a.p.map((x,j)=>`<div class="ps"><i>${j+1}</i><div${/@/.test(x)&&codsi(s)?` style="flex:1;min-width:0">El código llega al correo de la cuenta y te sale aquí arriba.<div class="esp" data-esp="${esc(s.sid)}"></div>`:`>${x.replace('@',em?`<b>${em}</b>`:'')}`}</div></div>`).join('')}
      <button class="w g2" onclick="TAB='acceso';INC={sid:null,av:null,paso:'elige',foto:null};OK='¡Qué bien! Si vuelve a fallar, repórtalo aquí.';mostrar();scrollTo(0,0)">Listo, ya funciona</button>
      <div class="alt">¿Te sale el aviso <b>"${esc(a.alt)}"</b>?${nueva(s)}</div>`
    :`<p class="mu" style="margin:0 0 4px">Este aviso no tiene solución en la misma cuenta. Te damos una cuenta nueva del mismo plan.</p>${nueva(s)}`;
@@ -315,18 +315,17 @@ function copiat(t,m){const ok=()=>toast(m);
  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(ok,()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()})}
 async function salir(){await db.auth.signOut();DAT=null;COD=null;CODK='';PAG=null;PAGN=6;PAGE=false;TAB='acceso';OK='';PASOS=null;INC={sid:null,av:null,paso:'elige',foto:null};camOff();CED=PW0='';$('#pw').value='';ver('v-login')}
 // ── Códigos y hogar: los correos de Netflix, HBO y Disney+ que lee la app del equipo. La base (portal_codigos) entrega solo los de este cliente y solo mientras no vencen.
-// Netflix llega solo; en HBO y Disney+ el cliente avisa con "Ya lo pedí". Si no hay correos conectados (activo = false) no se muestra nada.
+// Netflix llega solo a su perfil; HBO y Disney+, a todos los clientes de la cuenta. Si no hay correos conectados (activo = false) no se muestra nada.
 let COD=null,CODK='',CODT=0,CODB=false;const CODV=new Set();
 const codnow=()=>Date.now()+(COD?COD.des:0),
  codsus=sid=>(DAT&&DAT.suscripciones||[]).find(x=>x.sid===sid),codsi=s=>!!(COD&&COD.activo&&s&&s.acceso),
  codurl=u=>{try{const x=new URL(u);return x.protocol==='https:'&&x.hostname==='www.netflix.com'?x.href:''}catch(e){return ''}},
  codhora=t=>new Date(t).toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'}),
  // Vigentes: de cada suscripción, el más reciente de cada tipo (pedir otro reemplaza al anterior)
- codviv=()=>{const V=new Set();return (COD&&COD.codigos||[]).filter(c=>codsus(c.sid)&&Date.parse(c.vence_en)>codnow()&&(c.codigo||codurl(c.enlace))&&!V.has(c.sid+c.tipo)&&V.add(c.sid+c.tipo))},
- codesp=sid=>(COD&&COD.esperas||[]).some(e=>e.sid===sid&&Date.parse(e.hasta)>codnow());
+ codviv=()=>{const V=new Set();return (COD&&COD.codigos||[]).filter(c=>codsus(c.sid)&&Date.parse(c.vence_en)>codnow()&&(c.codigo||codurl(c.enlace))&&!V.has(c.sid+c.tipo)&&V.add(c.sid+c.tipo))};
 async function codtraer(ya){if(!DAT||CODB||!ya&&document.hidden)return;CODB=true;CODT=Date.now();const d=DAT;
  try{const{data,error}=await db.rpc('portal_codigos');if(error||!data||d!==DAT)return;
-  const a=!!(COD&&COD.activo),k=JSON.stringify([data.activo,data.esperas,data.codigos]);COD={...data,des:Date.parse(data.ahora)-Date.now()};if(k===CODK)return;CODK=k;
+  const a=!!(COD&&COD.activo),k=JSON.stringify([data.activo,data.codigos]);COD={...data,des:Date.parse(data.ahora)-Date.now()};if(k===CODK)return;CODK=k;
   if(a!==!!data.activo&&TAB==='inc'&&INC.paso==='sol'&&!PASOS&&!$('#v-cuentas').hidden)mostrar();else codpinta()}catch(e){}finally{CODB=false}}
 function codpinta(){const b=$('#cods');if(!b||!DAT)return;const L=codviv(),antes=b.childElementCount;
  b.innerHTML=L.map(c=>{const s=codsus(c.sid),h=c.tipo==='hogar',pf=esc(s.plataforma||'');
@@ -334,9 +333,7 @@ function codpinta(){const b=$('#cods');if(!b||!DAT)return;const L=codviv(),antes
   ${c.codigo?`<div class="dig"><b>${esc(c.codigo)}</b><button class="cp" onclick="codcopia('${esc(c.id)}')">Copiar</button></div><p class="ayu">Escríbelo en tu TV o celular.</p>`:`<a class="bt" href="${esc(codurl(c.enlace))}" target="_blank" rel="noopener noreferrer" onclick="codabre('${esc(c.id)}')">${h?'Confirmar hogar':'Ver mi código'}</a><p class="ayu">${h?'Se abre la página de Netflix. Confirma y vuelve a tu TV.':'Se abre la página de Netflix con 4 números. Escríbelos en tu TV.'}</p>`}</div>`}).join('');
  document.querySelectorAll('[data-esp]').forEach(e=>{const s=codsus(e.dataset.esp),p=pkey(s),nf=/netflix/i.test(s&&s.plataforma||'');let h='';
   if(codsi(s)&&(nf||p)){const ya=L.some(c=>c.sid===s.sid);
-   h=nf?(ya?'':'<b>¿Tu TV pide un código o actualizar el hogar?</b>Pídelo desde tu TV y vuelve aquí: aparece solo, en menos de un minuto.')
-    :codesp(s.sid)?(ya?'<b>✓ Tu código llegó</b>Está arriba. Si no te sirve, pide otro en tu TV: también aparece.':'<b><span class="spn"></span>Esperando tu código…</b>Suele tardar menos de un minuto. Deja esta página abierta.')
-    :`<b>¿La app te pide un código?</b>Pídelo primero en tu TV o celular y luego presiona el botón.<button class="w" onclick="codpedi('${esc(s.sid)}',this)">Ya lo pedí</button>`}
+   h=ya?'':nf?'<b>¿Tu TV pide un código o actualizar el hogar?</b>Pídelo desde tu TV y vuelve aquí: aparece solo, en menos de un minuto.':'<b>¿La app te pide un código?</b>Pídelo en tu TV o celular y vuelve aquí: aparece solo, en menos de un minuto.'}
   if(e.innerHTML!==h)e.innerHTML=h});
  L.forEach(c=>{if(c.codigo&&!CODV.has(c.id)&&!$('#v-cuentas').hidden){CODV.add(c.id);codabre(c.id)}});
  if(L.length>antes&&antes===0&&CODT&&scrollY>120&&INC.paso!=='foto')scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
@@ -344,10 +341,8 @@ function codpinta(){const b=$('#cods');if(!b||!DAT)return;const L=codviv(),antes
 function codreloj(){return [...document.querySelectorAll('#cods .cod')].some(e=>{const c=(COD&&COD.codigos||[]).find(x=>x.id===e.dataset.c);return !c||Date.parse(c.vence_en)<=codnow()})}
 function codabre(id){db.rpc('portal_codigo_abierto',{cid:id}).then(()=>{},()=>{})}
 function codcopia(id){const c=(COD&&COD.codigos||[]).find(x=>x.id===id);if(c)copiat(c.codigo,'Código copiado')}
-async function codpedi(sid,b){b.disabled=true;const{data,error}=await db.rpc('portal_codigo_espera',{sid});if(error||!data){b.disabled=false;return toast('No se pudo. Inténtalo de nuevo.')}
- if(COD)COD.esperas=[...(COD.esperas||[]).filter(e=>e.sid!==sid),{sid,hasta:data}];codpinta();codtraer(1)}
-// Cada segundo se quitan los avisos vencidos; se pregunta cada 15 segundos (cada 5 si está esperando un código) y solo con la página a la vista
-setInterval(()=>{if(!DAT||document.hidden||$('#v-cuentas').hidden)return;if(codreloj())codpinta();const w=COD&&(COD.esperas||[]).some(e=>Date.parse(e.hasta)>codnow());if(COD&&!w&&document.querySelector('[data-esp] .spn'))codpinta();if(Date.now()-CODT>(w?5000:COD&&!COD.activo?60000:15000))codtraer()},1000);
+// Cada segundo se quitan los avisos vencidos; se pregunta cada 15 segundos y solo con la página a la vista
+setInterval(()=>{if(!DAT||document.hidden||$('#v-cuentas').hidden)return;if(codreloj())codpinta();if(Date.now()-CODT>(COD&&!COD.activo?60000:15000))codtraer()},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-CODT>2000)codtraer()});
 iniciar();
 </script>
