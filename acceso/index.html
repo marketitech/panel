@@ -678,6 +678,17 @@ body.vid #main .ch.on .mu{color:inherit}
 #main .ust .unf:has(#unpfd) .bddb{min-height:46px;padding:8px 12px;gap:6px}
 #main .ust .unf:has(#unpfd) .bddb.ph .bdt>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .icl{display:inline-flex;vertical-align:-3px;margin-right:5px}.icl svg{width:16px;height:16px}
+/* Cristal leve en herramientas y filtros, borde de luz en las tarjetas, Equipo en tarjetas y Guía con color */
+body.vid #main :is(.utc,.nchips button,.cpdy,.ch):not(.on){--g:var(--ac);background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 55%),color-mix(in srgb,color-mix(in srgb,var(--g) 12%,#fff) 66%,transparent);border-color:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(40,64,104,.14),0 2px 6px -1px rgba(40,64,104,.2);color:#14233f}
+body.vid #main :is(.utc,.nchips button,.cpdy,.ch):not(.on):hover{background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 55%),color-mix(in srgb,color-mix(in srgb,var(--g) 22%,#fff) 86%,transparent)}
+body.vid #main .utc:not(.on) svg{color:var(--ac)}
+body.vid #main :is(.utc,.nchips button,.ch).on{box-shadow:0 3px 10px color-mix(in srgb,var(--ac) 38%,transparent)}
+body.vid #main .nchips .narch:not(.on){border-color:rgba(40,64,104,.4);box-shadow:inset 0 1px 0 #fff}
+body.vid :where(#main) :where(.sheetw,.tw,.rgw,.cobtw,.card,.pn3,.rgkc,.npn,.cobpv,.cxb,.gac,.nti,.qf,.ust,.mpw,.eqc):where(:not(.card *,.pn3 *,.npn *,.cobpv *,.gac *,.ust *,.eqc *)){box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),inset 0 1px 0 #fff,0 14px 34px -18px rgba(40,64,104,.45)}
+.eqc{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:18px;margin:0 0 16px}
+.eqc>h2{font-size:18px;margin:0}.eqc .rls,.eqc .asb{margin-top:0}.eqc .rlc{background:rgba(255,255,255,.55)}.eqt{padding:14px 0 0}.eqt>.top,.eqt>.cvt{padding:0 18px}.eqt>.tw{border-width:1px 0 0;border-radius:0 0 8px 8px;margin:0;background:none;box-shadow:none}.eqt+.eqc,.eqc+.mpw{margin-top:0}
+.eqg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;align-items:start}.eqg>*{margin:0!important;max-width:none}
+.gai{display:inline-flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;border-radius:7px;background:color-mix(in srgb,var(--mc) 15%,#fff);color:var(--mc)}.gai svg{width:20px;height:20px;stroke-width:2}.gac[open]>summary .gai{background:var(--mc);color:#fff}
 </style>
 </head>
 <body class="vid">
@@ -1718,10 +1729,10 @@ async function eqapr(id){if(!puede('equipo'))return;const r=D.equipo.find(x=>x.i
 function eqpage(){
  const mpw=`<div class="mpw"><div><b>Mi contraseña</b><p class="mu">Cambia la contraseña con la que entras a la app.</p></div><button type="button" class="g" onclick="pwcam()">Cambiar mi contraseña</button></div>`;
  if(!puede('equipo'))return `<h2>Equipo</h2><p class="mu" style="margin:4px 0">Tu rol es <b>${esc(rolnm())}</b> y no tiene permiso para gestionar el equipo.</p>${mpw}`;
- return `<h2>Equipo y permisos</h2>
+ return `<section class="eqc"><h2>Equipo y permisos</h2>
  <p class="mu" style="margin:4px 0 6px">Añade el correo de la persona y elige su rol. Lo que puede hacer cada rol está abajo, en <b>Roles</b>.</p>
- <p class="mu" style="margin:0 0 16px">Las invitaciones no se aceptan solas. La persona crea su cuenta en la pantalla de inicio con <b>este mismo correo</b>; luego aparece como <b>Por aprobar</b> y tú decides si le das acceso con el botón <b>Aprobar acceso</b>. Mientras no la apruebes, ve el aviso Tu acceso está pendiente de aprobación y ningún dato tuyo. Si alguien crea su cuenta sin invitación, también llega aquí como Por aprobar, con rol Lector.</p>
- ${tbl('equipo')}${rolbox()}${asbox()}${mpw}`;
+ <p class="mu" style="margin:0">Las invitaciones no se aceptan solas. La persona crea su cuenta en la pantalla de inicio con <b>este mismo correo</b>; luego aparece como <b>Por aprobar</b> y tú decides si le das acceso con el botón <b>Aprobar acceso</b>. Mientras no la apruebes, ve el aviso Tu acceso está pendiente de aprobación y ningún dato tuyo. Si alguien crea su cuenta sin invitación, también llega aquí como Por aprobar, con rol Lector.</p></section>
+ <section class="eqc eqt">${tbl('equipo')}</section><section class="eqc">${rolbox()}</section><div class="eqg"><section class="eqc">${asbox()}</section>${mpw}</div>`;
 }
 // Roles: una tarjeta por rol con lo que puede hacer. Admin, Editor y Lector son fijos; los demás los crea y edita un administrador
 const rolls=()=>[...(D.roles||[])].sort((a,b)=>b.sistema-a.sistema||(a.sistema?['admin','editor','lector'].indexOf(a.base)-['admin','editor','lector'].indexOf(b.base):a.nombre.localeCompare(b.nombre,'es'))),
@@ -1761,6 +1772,7 @@ let NTF='todas';
 // Novedades de cada versión publicada: al publicar un cambio, agrega arriba una entrada (fecha aaaa-mm-dd, título y cambios en español sencillo).
 // Cada entrada sale como notificación "Actualización" durante 30 días, hasta que la persona la archive.
 const VERSIONES=[   // d:1 = la novedad solo le sale al dueño
+ {f:'2027-01-01',t:'Cristal en botones, filtros y tarjetas',c:['Los botones de Herramientas y los filtros tienen el mismo cristal leve de las pestañas, con el color de su módulo.','Las tarjetas y tablas de todos los módulos tienen el borde de luz de las del Panel.','En Configuración → Equipo, cada parte va en su propia tarjeta.','En la Guía, cada módulo tiene su ícono con el mismo color del menú.']},
  {f:'2027-01-01',t:'Ajustes de estilo en varios módulos',c:['Las pestañas de abajo se distinguen mejor del contenido que pasa por detrás.','En Suscripciones → Herramientas → Nueva, las listas Plataforma y Plan son más anchas y su texto ya no se corta.','Los filtros y los enlaces usan los colores de la app, y el botón Plazo de Cobros y las novedades fijadas tienen íconos del mismo estilo que los demás.']},
  {f:'2027-01-01',t:'Pestañas con efecto de cristal',c:['Las pestañas cerradas ahora son un poco translúcidas, con su mismo color y un borde de luz. La abierta sigue rellena.']},
  {f:'2027-01-01',t:'Logo más grande y pestañas separadas',c:['El logo de Marketitech creció en el menú y en el celular.','Las pestañas ya no tienen un recuadro detrás y hay más espacio entre una y otra.']},
@@ -5957,7 +5969,7 @@ const GUIA=[
   ["Conexión","Solo la ves tú. Quién usa la app ahora, la línea del día de cada persona y una tabla que compara el tiempo en uso con las horas reportadas. Haz clic en un día para ver su línea. En uso: hubo algún movimiento en los últimos 5 minutos. Abierta sin uso: más de 5 minutos sin tocar nada; después de 1 hora deja de contar. Atender por WhatsApp no cuenta. Para comparar las horas, el primer nombre del asesor debe ser igual en Equipo y en Horas trabajadas.",1],
   ["Sin asesor","La app guarda quién hace cada cosa desde el 19/12/26. Lo anterior sale en esta fila."]]},
  {ic:"config",t:"Configuración",d:"Los ajustes de cada módulo, en una pestaña por módulo.",p:[
-  ["Equipo","Invita personas, apruébalas y elige su rol en la columna Rol. Nadie entra a la app sin aprobación. Ahí también pones el nombre de cada asesor y cambias tu contraseña."],
+  ["Equipo","Invita personas, apruébalas y elige su rol en la columna Rol. Nadie entra a la app sin aprobación. Cada parte va en su tarjeta: el equipo, los roles, el nombre de cada asesor y tu contraseña."],
   ["Roles","En Equipo, + Crear rol: escribe el nombre y marca qué puede hacer. A la derecha ves cómo queda. Después elígelo en la columna Rol de cada persona. Admin, Editor y Lector son fijos, y solo un administrador crea o cambia roles."],
   ["Cuentas","Las Revisiones periódicas, el formato de las contraseñas que propone Sugerir (general o por plataforma) y la tabla de plataformas con sus logos."],
   ["Crear una revisión","En Cuentas, + Nueva revisión: elige la plataforma, cada cuánto se repite, si es por cuenta o por cliente y los resultados posibles. A la derecha ves cómo queda y a cuántas aplica. Pausar la quita de Por hacer sin borrar su historial."],
@@ -5991,10 +6003,11 @@ GUIAA=[
 let GUQ='';
 // Guía: buscador arriba y una sección plegable por módulo. Al buscar se abren solo las que tienen resultados, con la palabra resaltada
 function guia(){return `<div class="top gtop"><h2>Guía de uso</h2></div><p class="mu gdi">Busca una duda o abre el módulo que necesitas.</p><div class="gbs"><input type="search" id="gq" value="${esc(GUQ)}" placeholder="Buscar en la guía, por ejemplo: anular gasto" aria-label="Buscar en la guía" oninput="GUQ=this.value;$('#gls').innerHTML=guial()"></div><div id="gls">${guial()}</div>`}
+const GUC={resumen:'#0369a1',clientes:'#574b7d',cuentas:'#475569',suscripciones:'#2563eb',cobros:'#0e7490',pagos:'#047857',cpag:'#6d28d9',gastos:'#dc2626',cancelaciones:'#c2410c',deudas:'#6d28d9',ofertas:'#db2777',rendimiento:'#4f46e5',config:'#0f766e',guia:'#4d7c0f',notificaciones:'#b45309'};   // mismos colores del menú
 function guial(){const W=nrm(GUQ).split(/\s+/).filter(Boolean),hit=x=>W.every(w=>nrm(x).includes(w)),mk=t=>{if(!W.length)return esc(t);const n=[...t].map(c=>nrm(c)[0]||c),z=n.join('').toLowerCase(),C=[...t],on=Array(C.length).fill(false);for(const w of W)for(let i=z.indexOf(w);i>=0;i=z.indexOf(w,i+1))on.fill(true,i,i+w.length);let o='',b=false;C.forEach((c,i)=>{if(on[i]!==b){o+=b?'</mark>':'<mark>';b=on[i]}o+=esc(c)});return o+(b?'</mark>':'')};
  const S=[...GUIA,{ic:'suscripciones',t:'Tablas',d:'Lo que funciona igual en todas las tablas.',p:GUIAT},{ic:'config',t:'La app',d:'Guardado, versiones e instalación.',p:GUIAA},{ic:'guia',t:'Atajos de teclado y mouse',d:'Para trabajar más rápido.',k:1,p:ATJ}];let n=0;
  const L=S.map(g=>{const all=!W.length||hit(g.t),G=g.p.filter(x=>x[2]!==1||cxve()),P=all?G:G.filter(([a,b])=>hit(g.t+' '+(g.k?(Array.isArray(a)?a.join(' '):a):a)+' '+b));if(!P.length)return '';n++;
-  return `<details class="gac"${W.length?' open':''}><summary>${ico(g.ic)||''}<span><b>${mk(g.t)}</b><small class="mu">${mk(g.d)}</small></span></summary><div class="gab">${g.demo&&!W.length?`<div class="gdd">${g.demo}</div>`:''}${g.k?`<div class="gdk">${P.map(([k,t])=>`<div class="gdr"><span class="gdkk">${k.includes('clic')||k==='Clic'?`<kbd class="ms">🖱 ${k}</kbd>`:K(k)}</span><span>${t}</span></div>`).join('')}</div>`:`<dl class="gdl">${P.map(([a,b])=>`<div><dt>${mk(a)}</dt><dd>${mk(b)}</dd></div>`).join('')}</dl>`}</div></details>`}).join('');
+  return `<details class="gac"${W.length?' open':''}><summary><span class="gai" style="--mc:${g.t==='Saldos a favor'?'#047857':GUC[g.ic]||'#475569'}" aria-hidden="true">${ico(g.ic)||''}</span><span><b>${mk(g.t)}</b><small class="mu">${mk(g.d)}</small></span></summary><div class="gab">${g.demo&&!W.length?`<div class="gdd">${g.demo}</div>`:''}${g.k?`<div class="gdk">${P.map(([k,t])=>`<div class="gdr"><span class="gdkk">${k.includes('clic')||k==='Clic'?`<kbd class="ms">🖱 ${k}</kbd>`:K(k)}</span><span>${t}</span></div>`).join('')}</div>`:`<dl class="gdl">${P.map(([a,b])=>`<div><dt>${mk(a)}</dt><dd>${mk(b)}</dd></div>`).join('')}</dl>`}</div></details>`}).join('');
  return n?L:`<p class="mu ue">No hay resultados para "${esc(GUQ)}". Prueba con otra palabra.</p>`}
 // Resumen: mes elegido (RMES = 'aaaa-mm'), comparación con el mes anterior, 6 meses de ingresos y gastos, mora, cobros próximos, cupos libres y alertas
 let RMES='';
