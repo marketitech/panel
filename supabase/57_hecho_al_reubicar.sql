@@ -1,4 +1,4 @@
--- 56 · Lo hecho al reubicar sale ya marcado en Liberar cupo.
+-- 57 · Lo hecho al reubicar sale ya marcado en Liberar cupo.
 -- La suscripción en C que queda en la cuenta anterior guarda qué pasos ya se hicieron al reubicar.
 alter table public.suscripciones
   add column if not exists reub_perfil boolean,  -- se borró el perfil anterior
