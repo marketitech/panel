@@ -3,12 +3,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Marketitech · Gestión</title>
 <link rel="manifest" href="../manifest.json"><meta name="theme-color" content="#fcc131"><link rel="icon" href="../icono-192.png"><link rel="apple-touch-icon" href="../icono-iphone.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<link rel="preconnect" href="https://ejbvqateictyfycefjtc.supabase.co" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://ejbvqateictyfycefjtc.supabase.co" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preload" href="../fuentes/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* Letra de la app: Figtree, guardada en la carpeta fuentes con cada grosor un poco más fuerte (el 400 se dibuja como 460). size-adjust la agranda un poco en todos los textos a la vez */
+@font-face{font-family:Figtree;font-weight:400 900;font-display:swap;size-adjust:104%;src:url(../fuentes/figtree.woff2) format("woff2");unicode-range:U+D,U+20-7E,U+A0-AC,U+AE-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+300-301,U+303-304,U+308,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:Figtree;font-weight:400 900;font-display:swap;size-adjust:104%;src:url(../fuentes/figtree-ext.woff2) format("woff2");unicode-range:U+100-113,U+116-127,U+12A-12B,U+12E-130,U+132-137,U+139-13E,U+141-148,U+14A-14D,U+150-151,U+154-161,U+164-165,U+16A-17E,U+1CD-1CE,U+218-21B,U+237,U+2C7,U+2DD,U+302,U+306-307,U+30A-30C,U+326-328,U+1E80-1E85,U+1E9E,U+1EF2-1EF3,U+20B9}
 :root{--bg:rgba(255,255,255,.5);--sf:rgba(255,255,255,.84);--pop:#f5f8fb;--tx:#14233f;--mu:#465875;--ac:#fcc131;--acd:#ebb32e;--soft:#fbeecb;--act:#0f172a;--bd:rgba(40,64,104,.2);--rd:#b91c1c;color-scheme:light}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.55 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 h2{margin:0;font-size:28px;font-weight:700;letter-spacing:-.01em}.mu{color:var(--mu)}
 .logo{display:block;height:auto}
 button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:6px;padding:10px 18px;background:var(--ac);color:var(--act);transition:background .15s}
@@ -720,7 +723,7 @@ body.vid .ptbar .pt[data-m=incidencias] .pti{color:#7a5200}body.vid .ptbar .pt.o
 .idw{max-width:760px;padding-bottom:70px}.idw>.top .lk{margin-left:auto}
 .idz{background:#fff;border:1px solid var(--bd);border-radius:9px;padding:18px 20px;margin:0 0 10px;box-shadow:0 14px 34px -20px rgba(40,64,104,.45)}
 .idz.nv{animation:idsube .32s ease-out}@keyframes idsube{from{opacity:0;transform:translateY(12px)}}@media(prefers-reduced-motion:reduce){.idz.nv{animation:none}}
-.idz h3{margin:0 0 12px;font-size:17px;display:flex;align-items:center;gap:10px}.idz h3 i,.idh i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fcc131;color:#14233f;font:700 14px/1 Inter,sans-serif}
+.idz h3{margin:0 0 12px;font-size:17px;display:flex;align-items:center;gap:10px}.idz h3 i,.idh i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fcc131;color:#14233f;font:700 14px/1 Figtree,sans-serif}
 .idz h4,.idr h4{margin:0 0 7px;font-size:13.5px;font-weight:600;color:var(--mu)}
 .idh{display:flex;align-items:center;gap:10px;padding:11px 20px}.idh>div{flex:1;min-width:0;line-height:1.4}.idh b{font-weight:600}.idh i{background:#e3f4ea;color:#08743a}
 #main .idw .lk,#main .ide .lk{all:unset;cursor:pointer;font-weight:600;font-size:14px;color:#1d4ed8;text-decoration:underline;text-underline-offset:3px;padding:4px 0}#main .idw .lk:focus-visible,#main .ido:focus-visible{outline:2px solid #14233f;outline-offset:2px}
@@ -1850,6 +1853,7 @@ let NTF='todas';
 // Novedades de cada versión publicada: al publicar un cambio, agrega arriba una entrada (fecha aaaa-mm-dd, título y cambios en español sencillo).
 // Cada entrada sale como notificación "Actualización" durante 30 días, hasta que la persona la archive.
 const VERSIONES=[   // d:1 = la novedad solo le sale al dueño
+ {f:'2027-01-01',t:'Nueva tipografía: Figtree',c:['Toda la app usa Figtree, una letra más moderna, con un poco más de cuerpo y un poco más grande, para leer mejor.','Las columnas de las tablas conservan su ancho y su orden.','También cambió en el Portal de clientes y en la encuesta.']},
  {f:'2027-01-01',t:'Menú en un solo panel y Cerrar las demás pestañas',c:['El menú es un solo panel: arriba los módulos y, debajo de una línea, Configuración, Guía, Notificaciones, Contraer y Salir, siempre visibles.','En la barra de abajo, Cerrar las demás deja abierta solo la pestaña actual. Sale cuando tienes dos o más.','El menú principal empieza a la misma altura que las pestañas de cada módulo, abierto o contraído.','En Ofertas y Rendimiento, la explicación pasó debajo de las pestañas para que queden siempre en el mismo lugar.']},
  {f:'2027-01-01',t:'Nuevo módulo: Incidencias',c:['En el menú, debajo de Códigos, está Incidencias: para atender a un cliente cuando algo no le funciona.','Escribes su cédula, eliges la suscripción y el problema, y sale la solución con el mensaje listo para copiar o abrir en WhatsApp. Algunos problemas también traen una imagen.','Al final la marcas como solucionada. Si el cliente aún no responde, usa Dejar pendiente y la retomas después.','Los problemas, mensajes e imágenes de cada plataforma se cambian en Configuración → Incidencias, con vista previa.']},
  {f:'2027-01-01',t:'Barra amarilla para reconocer la app',c:['En la app instalada, la barra de título es amarilla. Si la sigues viendo azul, cierra la app y ábrela de nuevo.','En una pestaña normal de Chrome sale una franja amarilla arriba de la página.']},
@@ -3981,9 +3985,9 @@ function idrec(){const A=[...(D.incidencias||[])],P=A.filter(r=>r.estado==='pend
 async function idcv(p){const cv=document.createElement('canvas'),x=cv.getContext('2d');
  if(p.imagen_en){let I=IDIM[p.id];if(!I||I.en!==p.imagen_en){const{data,error}=await db.from('incidencia_imagenes').select('imagen').eq('problema_id',p.id).limit(1);if(error||!data||!data.length)throw error||new Error('sin imagen');I=IDIM[p.id]={en:p.imagen_en,src:data[0].imagen}}
   const im=new Image();im.src=I.src;await im.decode();cv.width=im.naturalWidth;cv.height=im.naturalHeight;x.drawImage(im,0,0);return cv}
- try{await document.fonts.load('700 14px Inter')}catch(e){}
+ try{await document.fonts.load('700 14px Figtree')}catch(e){}
  const O=p.tv||[],K=4,H=100+O.length*46;cv.width=300*K;cv.height=(H+42)*K;x.scale(K,K);
- const r=(a,b,w,h,q,c,s)=>{x.beginPath();x.roundRect(a,b,w,h,q);x.fillStyle=c;x.fill();if(s){x.strokeStyle=s;x.lineWidth=4;x.stroke()}},t=(s,y,c,z)=>{x.fillStyle=c;do x.font=`700 ${z}px Inter,sans-serif`;while(x.measureText(s).width>165&&--z>8);x.textAlign='center';x.fillText(s,150,y)};
+ const r=(a,b,w,h,q,c,s)=>{x.beginPath();x.roundRect(a,b,w,h,q);x.fillStyle=c;x.fill();if(s){x.strokeStyle=s;x.lineWidth=4;x.stroke()}},t=(s,y,c,z)=>{x.fillStyle=c;do x.font=`700 ${z}px Figtree,sans-serif`;while(x.measureText(s).width>165&&--z>8);x.textAlign='center';x.fillText(s,150,y)};
  x.fillStyle='#fcc131';x.fillRect(0,0,300,H+42);r(138,H-8,24,26,0,'#14233f');x.beginPath();x.moveTo(104,H+16);x.lineTo(196,H+16);x.lineTo(204,H+26);x.lineTo(96,H+26);x.fillStyle='#14233f';x.fill();
  r(22,18,256,H-20,9,'#14233f');r(30,26,240,H-36,4,'#22365b');t('¿Qué opción elegir?',56,'#fff',14);
  O.forEach((o,i)=>{const y=72+i*46,z=i===O.length-1;r(62,y,176,35,5,z?'#fff':'#3a5079',z&&'#fcc131');t(o,y+22.5,z?'#14233f':'#d5deec',z?14:13);if(z){x.beginPath();x.arc(238,y,13,0,7);x.fillStyle='#08743a';x.fill();x.beginPath();x.moveTo(232,y);x.lineTo(236,y+4);x.lineTo(244,y-4);x.strokeStyle='#fff';x.lineWidth=2.6;x.lineCap=x.lineJoin='round';x.stroke()}});
@@ -4913,7 +4917,7 @@ const oterr=o=>{if(oen(o)){if(/\{(cupon|hasta)\}/.test(o.mensaje||''))return 'El
 function otins(k){const f=$('#ofrm'),a=f&&f.mensaje;if(!a)return;const i=a.selectionStart,j=a.selectionEnd;a.setRangeText(`{${k}}`,i,j,'end');a.focus();OED.tx=1;oprev()}
 function otauto(){OED.tx=0;oprev();$('#ofrm').mensaje.focus()}
 // Imagen del cupón: el logo de la plataforma y el descuento son lo principal; abajo, el código
-async function odraw(o,c,u,en){const W=1080,H=1080,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),F='Inter,system-ui,sans-serif',MO='ui-monospace,SFMono-Regular,Menlo,monospace';
+async function odraw(o,c,u,en){const W=1080,H=1080,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),F='Figtree,system-ui,sans-serif',MO='ui-monospace,SFMono-Regular,Menlo,monospace';
  try{await document.fonts.ready}catch(e){}
  x.fillStyle='#fcc131';x.fillRect(0,0,W,H);
  const rr=(X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
@@ -6378,6 +6382,7 @@ GUIAA=[
  ['¿Se guardó?','Al final del menú, un ✓ verde (con el menú abierto y en el celular dice Todo guardado) indica que todo está guardado. También verás Guardando… o Sin conexión. Si se va internet, los cambios esperan y se guardan al volver: no cierres la pestaña mientras tanto.'],
  ['Versión nueva','Cuando sale una, abajo aparece Hay una versión nueva de la app. Pulsa Actualizar.'],
  ['Instalar como aplicación','En Chrome pulsa el ícono de instalar en la barra de dirección. Instalada, su barra de título es amarilla para reconocerla entre varias ventanas; en una pestaña normal sale una franja amarilla arriba. Para entrar usa app.marketitech.com/acceso. La página principal, app.marketitech.com, es el portal de clientes.'],
+ ['Letra','Toda la app usa la tipografía Figtree, igual que el Portal de clientes y la encuesta. Si quieres ver una tabla con letra más grande o más pequeña, cambia el tamaño en Editar vista.'],
  ['Colores','Toda la app tiene tonos claros: tarjetas y tablas blancas sobre un paisaje muy suave. Los botones de cada módulo usan el mismo color que tiene en las pestañas de abajo. Usuarios es morado oscuro. Amarillo y naranja son advertencias; rojo es urgente.']];
 let GUQ='';
 // Guía: buscador arriba y una sección plegable por módulo. Al buscar se abren solo las que tienen resultados, con la palabra resaltada
