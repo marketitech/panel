@@ -1,0 +1,19 @@
+// Prueba con la forma de correos reales (datos inventados). Correr: node --test supabase/functions/codigos/lectura.test.mjs
+import test from 'node:test'; import assert from 'node:assert/strict'; import { leer, clasificar } from './lectura.js';
+const nf = (a, l, href) => leer({ id: 'x', de: 'info@account.netflix.com', para: ['cuenta1@ejemplo.com'], asunto: a, recibido: '2027-01-01T12:00:00Z',
+  html: `<div>Este enlace vence en 15 minutos.</div><td>Si no fuiste tú, <a href="https://www.netflix.com/password?nftoken=MALO">cambiar la contraseña</a>.</td><td class="x">${l}</td><td><a class="b" href="${href}">Sí</a></td>` });
+const H = 'https://www.netflix.com/account/update-primary-location?nftoken=Ab+/=&amp;g=1', T = 'https://www.netflix.com/account/travel/verify?nftoken=Ab&amp;messageGuid=1';
+test('Netflix: actualizar hogar', () => { const r = nf('Importante: Cómo actualizar tu Hogar con Netflix', 'Solicitud de H Karen, enviada desde: <b>TCL - Smart TV</b>, el 1.º de enero, 7:58 a. m. COT', H);
+  assert.equal(r.tipo, 'hogar'); assert.equal(r.perfil, 'H Karen'); assert.equal(r.dispositivo, 'TCL - Smart TV'); assert.match(r.enlace, /update-primary-location\?nftoken=.*&g=1$/); assert.equal(r.vence_en, '2027-01-01T12:15:00.000Z'); assert.equal(r.solo_equipo, false) });
+test('Netflix: código temporal', () => { const r = nf('Tu código de acceso temporal de Netflix', 'Solicitud de H Karen desde: <b>TCL - Smart TV</b> a las 1.º de enero, 7:57 a. m. COT', T);
+  assert.equal(r.tipo, 'temporal'); assert.equal(r.perfil, 'H Karen'); assert.equal(r.dispositivo, 'TCL - Smart TV') });
+test('Netflix: cambiar hogar (España)', () => { const r = nf('Importante: Cómo cambiar tu hogar Netflix', 'Carlos (G) ha enviado una solicitud desde el dispositivo <b>Samsung - Smart TV</b> a las 1 de enero, 1:13 GMT-5', H);
+  assert.equal(r.perfil, 'Carlos (G)'); assert.equal(r.dispositivo, 'Samsung - Smart TV') });
+test('Netflix: un enlace que no es el del botón nunca pasa', () => { for (const h of ['https://www.netflix.com/password?a=1', 'https://netflix.com.malo.co/account/travel/verify', 'http://www.netflix.com/account/travel/verify']) assert.equal(nf('Tu código de acceso temporal de Netflix', 'x', h), null) });
+test('Netflix: ingreso, verificación y contraseña son solo del equipo', () => { for (const a of ['Netflix: Tu código de inicio de sesión', 'Tu código de verificación', 'Este código vence en 15 minutos', 'Restablece tu contraseña']) assert.equal(clasificar('info@account.netflix.com', a).solo_equipo, true) });
+test('Lo que no interesa se ignora', () => { for (const [d, a] of [['info@account.netflix.com', 'Confirmación: Se ha confirmado tu Hogar con Netflix'], ['info@account.netflix.com', 'Un nuevo dispositivo está usando tu cuenta'], ['no-reply@alerts.hbomax.com', 'Perfil creado con éxito'], ['disneyplus@trx.mail2.disneyplus.com', 'Nuevo inicio de sesión'], ['x@netflix.com.malo.co', 'Tu código de acceso temporal de Netflix'], ['a@falsohbomax.com', 'Tu código de un solo uso'], ['m@onmicrosoft.com', 'No se puede entregar: Your one-time passcode for Disney+']]) assert.equal(clasificar(d, a), null, a) });
+test('HBO y Disney+: código y vencimiento', () => {
+  const h = leer({ id: 'h', de: 'no-reply@marketing.hbomax.com', para: ['a@b.co'], asunto: 'Tu código de verificación de cuenta', recibido: '2027-01-01T12:00:00Z', html: '<h3><strong>Tu código de un solo uso </strong></h3><p><strong>228270</strong></p><p>Este código vence en 30 minutos.</p><p>New York, NY 10003</p>' });
+  assert.equal(h.codigo, '228270'); assert.equal(h.vence_en, '2027-01-01T12:30:00.000Z'); assert.equal(h.tipo, 'codigo');
+  const d = leer({ id: 'd', de: 'disneyplus@trx.mail2.disneyplus.com', para: ['a@b.co'], asunto: 'Your one-time passcode for Disney+', recibido: '2027-01-01T12:00:00Z', html: '<td>It will expire in 15 minutes. </td><td style="x">972675 </td>' });
+  assert.equal(d.codigo, '972675'); assert.equal(d.plataforma, 'Disney') });

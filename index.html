@@ -85,6 +85,12 @@ button,.cp,.err,.okb,.nota,.alt,.opt,.cam,#toast{border-radius:6px}.lg{border-ra
 .opt{background:rgba(255,255,255,.6);border-color:rgba(40,64,104,.2)}.opt:hover{background:#fff}.opt.on{background:var(--soft)}
 button.g2,.sh .g{background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px rgba(40,64,104,.2)}button.g2:hover,.sh .g:hover{background:#fff}
 .sh{background:#f5f8fb;border-radius:10px 10px 0 0}@media(min-width:600px){.sh{border-radius:10px}}#toast{background:#14233f}
+/* Códigos y hogar */
+.cod{border-radius:8px;padding:16px;margin:0 0 14px;background:#fff;box-shadow:inset 0 0 0 2px var(--ac),0 14px 34px -18px rgba(40,64,104,.45)}.cod h2{margin:0;font-size:17px;line-height:1.3}.cod .st{margin-bottom:10px}
+.cod .bar{height:6px;border-radius:6px;background:#e6ebf2;overflow:hidden;margin:0 0 6px}.cod .bar i{display:block;height:100%;background:var(--ac)}.cod .vn{font-size:13px;color:var(--mu);margin:0 0 14px}.cod .vn b{color:var(--tx);font-variant-numeric:tabular-nums}.cod .ayu{font-size:13px;color:var(--mu);margin:10px 0 0}
+a.bt{display:block;text-align:center;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:6px;background:var(--ac);color:var(--tx)}a.bt:hover{background:var(--acd)}a.bt:focus-visible{outline:2px solid #14233f;outline-offset:2px}
+.dig{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--soft);border-radius:6px;padding:10px 14px}.dig b{font-size:28px;letter-spacing:.14em;font-variant-numeric:tabular-nums}
+.dig .cp{background:#fff;padding:9px 14px}.esp:empty{display:none}.esp{margin-top:10px;padding:12px;border-radius:6px;background:var(--soft);font-size:13.5px}.esp b{display:block;font-size:14px;margin-bottom:2px}.esp button{margin-top:10px}
 button:focus-visible,.opt:focus-visible{outline:2px solid #14233f;outline-offset:2px}
 @media(prefers-reduced-transparency:reduce){.card,.s,.pg,.tabs button:not(.on){background:#f5f8fb;-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style></head>
@@ -157,7 +163,7 @@ async function iniciar(){
  const{data,error}=await db.rpc('portal_datos');
  if(error||!data){await db.auth.signOut();ver('v-login');return fallo('e-login','Este ingreso es solo para clientes. Si eres del equipo, entra por app.marketitech.com/acceso.')}
  DAT=data;CED=CED||session.user.email.split('@')[0];
- mostrar()}
+ mostrar();codtraer(1)}
 
 function fallo(id,m){const e=$('#'+id);e.textContent=m;e.hidden=!m}
 
@@ -193,16 +199,16 @@ function mostrar(){if(!DAT)return iniciar();if(PASOS)return verPasos();const L=D
   per={mensual:'al mes',trimestral:'al trimestre',anual:'al año'},
   val=s=>s.estado==='gratis'||!(+s.monto)?'Gratis':`${dinero(s.monto)} <small>${per[s.periodicidad]||'al mes'}</small>`,
   tot=L.filter(s=>s.estado!=='gratis'&&(s.periodicidad||'mensual')==='mensual').reduce((a,s)=>a+(+s.monto||0),0);
- $('#lista').innerHTML=(OK?`<div class="okb">✓ ${esc(OK)}</div>`:'')+(n?`<div class="tabs t4" role="tablist"><button role="tab" class="${TAB==='acceso'?'on':''}" aria-selected="${TAB==='acceso'}" onclick="pestana('acceso')">Datos de acceso</button><button role="tab" class="${TAB==='planes'?'on':''}" aria-selected="${TAB==='planes'}" onclick="pestana('planes')">Planes contratados</button><button role="tab" class="${TAB==='pagos'?'on':''}" aria-selected="${TAB==='pagos'}" onclick="pestana('pagos')">Historial de pagos</button><button role="tab" class="${TAB==='inc'?'on':''}" aria-selected="${TAB==='inc'}" onclick="pestana('inc')">Reporte de incidencias</button></div>`+(TAB==='inc'?incid(L):TAB==='pagos'?pagos():TAB==='acceso'?L.map((s,i)=>`<div class="s"><div class="st">${ico(s)}
+ $('#lista').innerHTML=(OK?`<div class="okb">✓ ${esc(OK)}</div>`:'')+'<div id="cods" aria-live="polite"></div>'+(n?`<div class="tabs t4" role="tablist"><button role="tab" class="${TAB==='acceso'?'on':''}" aria-selected="${TAB==='acceso'}" onclick="pestana('acceso')">Datos de acceso</button><button role="tab" class="${TAB==='planes'?'on':''}" aria-selected="${TAB==='planes'}" onclick="pestana('planes')">Planes contratados</button><button role="tab" class="${TAB==='pagos'?'on':''}" aria-selected="${TAB==='pagos'}" onclick="pestana('pagos')">Historial de pagos</button><button role="tab" class="${TAB==='inc'?'on':''}" aria-selected="${TAB==='inc'}" onclick="pestana('inc')">Reporte de incidencias</button></div>`+(TAB==='inc'?incid(L):TAB==='pagos'?pagos():TAB==='acceso'?L.map((s,i)=>`<div class="s"><div class="st">${ico(s)}
   <div><b>${esc(s.plataforma||'Suscripción')} · ${esc(s.id)}</b>${letra(s)?'<span class="nw">Nueva</span>':''}<small>${s.perfil?'Perfil: '+esc(s.perfil):''}</small></div></div>
   ${s.acceso?`<div class="f"><span>Correo</span><span class="v"><code>${esc(s.email)}</code><button class="cp" onclick="copiar(${i},'email')">Copiar</button></span></div>
   <div class="f"><span>Contraseña</span><span class="v"><code id="k${i}">••••••••</code><button class="cp" id="vk${i}" onclick="verk(${i})">Ver</button><button class="cp" onclick="copiar(${i},'clave')">Copiar</button></span></div>`
-  :s.propia?`<div class="nota">No tenemos los datos de acceso de esta suscripción, porque es tu propia cuenta: solo tú los conoces.</div>`:`<div class="nota">Para esta suscripción te ayudamos directamente. Si necesitas ingresar o tienes algún problema, escríbenos.</div>`}${letra(s)?`<div class="nota">Entra con el perfil <b>${esc(s.perfil)}</b>. Pronto le pondremos tu nombre.</div><button class="w g2" onclick="pasos('${esc(s.sid)}')">Ver los pasos otra vez</button>`:''}${otra(s)}</div>`).join('')
+  :s.propia?`<div class="nota">No tenemos los datos de acceso de esta suscripción, porque es tu propia cuenta: solo tú los conoces.</div>`:`<div class="nota">Para esta suscripción te ayudamos directamente. Si necesitas ingresar o tienes algún problema, escríbenos.</div>`}${letra(s)?`<div class="nota">Entra con el perfil <b>${esc(s.perfil)}</b>. Pronto le pondremos tu nombre.</div><button class="w g2" onclick="pasos('${esc(s.sid)}')">Ver los pasos otra vez</button>`:''}${s.acceso?`<div class="esp" data-esp="${esc(s.sid)}"></div>`:''}${otra(s)}</div>`).join('')
   :`<div class="s pl">${L.map(s=>`<div class="pr">${ico(s)}<div class="pn"><b>${esc(s.plataforma||'Suscripción')}${s.plan?' · '+esc(s.plan):''}</b><small>${esc(s.id)} <span class="pill ${s.estado==='gratis'?'g':''}">${esc(cap(s.estado))}</span></small></div>
    <div class="pv"><b>${val(s)}</b><small>${s.proximo_cobro?'Próximo pago: '+fecha(s.proximo_cobro):'Sin fecha de pago'}</small></div></div>`).join('')}
    ${tot?`<div class="pt"><span>Total al mes</span><b>${dinero(tot)}</b></div>`:''}</div>`)
  :'<div class="s vac"><b>No tienes suscripciones activas.</b><p class="mu" style="margin:6px 0 0">Si crees que es un error, escríbenos.</p></div>'+pagos(1));
- ver('v-cuentas');if(TAB==='inc'&&INC.paso==='foto'&&!INC.foto)camOn();else camOff()}
+ ver('v-cuentas');if(TAB==='inc'&&INC.paso==='foto'&&!INC.foto)camOn();else camOff();codpinta()}
 // Los pagos importados (imp) que cubrieron varias suscripciones repiten en cada fila el valor total: se cuenta una vez y no se muestra valor por suscripción
 // Historial de pagos: se pide la primera vez que se abre. Un bloque por día de pago, con lo que cubrió cada suscripción
 let PAG=null,PAGN=6,PAGE=false,PAGP=false;
@@ -255,7 +261,7 @@ function incPaso(p){INC.paso=p;if(p!=='foto')INC.foto=null;mostrar();scrollTo(0,
 function incid(L){const s=incS(),a=incA(),ico=x=>`<div class="lg sm" style="background:${color(x.plataforma,x.color)}">${esc(String(x.plataforma||'?')[0].toUpperCase())}</div>`;
  if(INC.paso==='sol'&&s&&a){const em=esc(DAT.email||'');
   const sol=a.otro?`<p class="mu" style="margin:0">Escríbenos y cuéntanos qué te sale en la pantalla. Te ayudamos apenas estemos en línea.</p>`
-   :a.p?`<p class="mu" style="margin:0 0 12px">Sigue estos pasos en tu TV o celular:</p>${a.p.map((x,j)=>`<div class="ps"><i>${j+1}</i><div>${x.replace('@',em?`<b>${em}</b>`:'')}</div></div>`).join('')}
+   :a.p?`<p class="mu" style="margin:0 0 12px">Sigue estos pasos en tu TV o celular:</p>${a.p.map((x,j)=>`<div class="ps"><i>${j+1}</i><div${/@/.test(x)&&codsi(s)?` style="flex:1;min-width:0">El código llega al correo de la cuenta y te sale aquí.<div class="esp" data-esp="${esc(s.sid)}"></div>`:`>${x.replace('@',em?`<b>${em}</b>`:'')}`}</div></div>`).join('')}
      <button class="w g2" onclick="TAB='acceso';INC={sid:null,av:null,paso:'elige',foto:null};OK='¡Qué bien! Si vuelve a fallar, repórtalo aquí.';mostrar();scrollTo(0,0)">Listo, ya funciona</button>
      <div class="alt">¿Te sale el aviso <b>"${esc(a.alt)}"</b>?${nueva(s)}</div>`
    :`<p class="mu" style="margin:0 0 4px">Este aviso no tiene solución en la misma cuenta. Te damos una cuenta nueva del mismo plan.</p>${nueva(s)}`;
@@ -301,9 +307,45 @@ async function pedirYa(i){const s=DAT.suscripciones[i],b=$('#b-otra');b.disabled
  if(data&&!data.ok&&data.estado!=='sin_cupo')toast('Escríbenos y te ayudamos.');
  mostrar();scrollTo(0,0)}
 function verk(i){const c=$('#k'+i),b=$('#vk'+i),on=b.textContent==='Ver';c.textContent=on?DAT.suscripciones[i].clave||'—':'••••••••';b.textContent=on?'Ocultar':'Ver'}
-function copiar(i,k){const t=String(DAT.suscripciones[i][k]||''),ok=()=>toast(k==='email'?'Correo copiado':'Contraseña copiada');
+function copiar(i,k){copiat(String(DAT.suscripciones[i][k]||''),k==='email'?'Correo copiado':'Contraseña copiada')}
+function copiat(t,m){const ok=()=>toast(m);
  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(ok,()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()})}
-async function salir(){await db.auth.signOut();DAT=null;PAG=null;PAGN=6;PAGE=false;TAB='acceso';OK='';PASOS=null;INC={sid:null,av:null,paso:'elige',foto:null};camOff();CED=PW0='';$('#pw').value='';ver('v-login')}
+async function salir(){await db.auth.signOut();DAT=null;COD=null;CODK='';PAG=null;PAGN=6;PAGE=false;TAB='acceso';OK='';PASOS=null;INC={sid:null,av:null,paso:'elige',foto:null};camOff();CED=PW0='';$('#pw').value='';ver('v-login')}
+// ── Códigos y hogar: los correos de Netflix, HBO y Disney+ que lee la app del equipo. La base (portal_codigos) entrega solo los de este cliente y solo mientras no vencen.
+// Netflix llega solo; en HBO y Disney+ el cliente avisa con "Ya lo pedí". Si no hay correos conectados (activo = false) no se muestra nada.
+let COD=null,CODK='',CODT=0,CODB=false;const CODV=new Set();
+const codnow=()=>Date.now()+(COD?COD.des:0),mmss=ms=>{const s=Math.max(0,Math.floor(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},
+ codsus=sid=>(DAT&&DAT.suscripciones||[]).find(x=>x.sid===sid),codsi=s=>!!(COD&&COD.activo&&s&&s.acceso),
+ codurl=u=>{try{const x=new URL(u);return x.protocol==='https:'&&x.hostname==='www.netflix.com'?x.href:''}catch(e){return ''}},
+ codhora=t=>new Date(t).toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'}),
+ // Vigentes: de cada suscripción, el más reciente de cada tipo (pedir otro reemplaza al anterior)
+ codviv=()=>{const V=new Set();return (COD&&COD.codigos||[]).filter(c=>codsus(c.sid)&&Date.parse(c.vence_en)>codnow()&&(c.codigo||codurl(c.enlace))&&!V.has(c.sid+c.tipo)&&V.add(c.sid+c.tipo))},
+ codesp=sid=>(COD&&COD.esperas||[]).some(e=>e.sid===sid&&Date.parse(e.hasta)>codnow());
+async function codtraer(ya){if(!DAT||CODB||!ya&&document.hidden)return;CODB=true;CODT=Date.now();const d=DAT;
+ try{const{data,error}=await db.rpc('portal_codigos');if(error||!data||d!==DAT)return;
+  const a=!!(COD&&COD.activo),k=JSON.stringify([data.activo,data.esperas,data.codigos]);COD={...data,des:Date.parse(data.ahora)-Date.now()};if(k===CODK)return;CODK=k;
+  if(a!==!!data.activo&&TAB==='inc'&&INC.paso==='sol'&&!PASOS&&!$('#v-cuentas').hidden)mostrar();else codpinta()}catch(e){}finally{CODB=false}}
+function codpinta(){const b=$('#cods');if(!b||!DAT)return;const L=codviv(),antes=b.childElementCount;
+ b.innerHTML=L.map(c=>{const s=codsus(c.sid),h=c.tipo==='hogar',pf=esc(s.plataforma||'');
+  return `<div class="cod" data-c="${esc(c.id)}"><div class="st"><div class="lg" style="background:${color(s.plataforma,s.color)}">${esc(String(s.plataforma||'?')[0].toUpperCase())}</div><div><h2>${h?pf+' pide confirmar tu hogar':'Tu código de '+pf+' llegó'}</h2><small>${esc(s.id)}${s.perfil?' · Perfil '+esc(s.perfil):''}</small></div></div>
+  <div class="bar"><i></i></div><p class="vn">Vence en <b></b> · ${c.dispositivo?'Pedido desde '+esc(c.dispositivo)+' a las ':'Llegó a las '}${codhora(c.recibido_en)}</p>
+  ${c.codigo?`<div class="dig"><b>${esc(c.codigo)}</b><button class="cp" onclick="codcopia('${esc(c.id)}')">Copiar</button></div><p class="ayu">Escríbelo en tu TV o celular.</p>`:`<a class="bt" href="${esc(codurl(c.enlace))}" target="_blank" rel="noopener noreferrer" onclick="codabre('${esc(c.id)}')">${h?'Confirmar hogar':'Ver mi código'}</a><p class="ayu">${h?'Se abre la página de Netflix. Confirma y vuelve a tu TV.':'Se abre la página de Netflix con 4 números. Escríbelos en tu TV.'}</p>`}</div>`}).join('');
+ document.querySelectorAll('[data-esp]').forEach(e=>{const s=codsus(e.dataset.esp),p=pkey(s),nf=/netflix/i.test(s&&s.plataforma||'');let h='';
+  if(codsi(s)&&(nf||p)){const ya=L.some(c=>c.sid===s.sid);
+   h=nf?(ya?'':'<b>¿Tu TV pide un código o actualizar el hogar?</b>Pídelo desde tu TV y vuelve aquí: aparece solo, en menos de un minuto.')
+    :codesp(s.sid)?(ya?'<b>✓ Tu código llegó</b>Está arriba. Si no te sirve, pide otro en tu TV: también aparece.':'<b><span class="spn"></span>Esperando tu código…</b>Suele tardar menos de un minuto. Deja esta página abierta.')
+    :`<b>¿La app te pide un código?</b>Pídelo primero en tu TV o celular y luego presiona el botón.<button class="w" onclick="codpedi('${esc(s.sid)}',this)">Ya lo pedí</button>`}
+  if(e.innerHTML!==h)e.innerHTML=h});
+ codreloj();L.forEach(c=>{if(c.codigo&&!CODV.has(c.id)&&!$('#v-cuentas').hidden){CODV.add(c.id);codabre(c.id)}});
+ if(L.length>antes&&antes===0&&CODT&&scrollY>120&&INC.paso!=='foto')scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function codreloj(){let f=false;document.querySelectorAll('#cods .cod').forEach(e=>{const c=(COD&&COD.codigos||[]).find(x=>x.id===e.dataset.c);if(!c)return;const fin=Date.parse(c.vence_en),m=fin-codnow(),t=fin-Date.parse(c.recibido_en);if(m<=0)f=true;e.querySelector('.vn b').textContent=mmss(m);e.querySelector('.bar i').style.width=Math.max(0,Math.min(100,m/t*100))+'%'});return f}
+function codabre(id){db.rpc('portal_codigo_abierto',{cid:id}).then(()=>{},()=>{})}
+function codcopia(id){const c=(COD&&COD.codigos||[]).find(x=>x.id===id);if(c)copiat(c.codigo,'Código copiado')}
+async function codpedi(sid,b){b.disabled=true;const{data,error}=await db.rpc('portal_codigo_espera',{sid});if(error||!data){b.disabled=false;return toast('No se pudo. Inténtalo de nuevo.')}
+ if(COD)COD.esperas=[...(COD.esperas||[]).filter(e=>e.sid!==sid),{sid,hasta:data}];codpinta();codtraer(1)}
+// Cada segundo corre el reloj; se pregunta cada 15 segundos (cada 5 si está esperando un código) y solo con la página a la vista
+setInterval(()=>{if(!DAT||document.hidden||$('#v-cuentas').hidden)return;if(codreloj())codpinta();const w=COD&&(COD.esperas||[]).some(e=>Date.parse(e.hasta)>codnow());if(COD&&!w&&document.querySelector('[data-esp] .spn'))codpinta();if(Date.now()-CODT>(w?5000:COD&&!COD.activo?60000:15000))codtraer()},1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-CODT>2000)codtraer()});
 iniciar();
 </script>
 </body></html>
