@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Encuesta · Marketitech</title>
+<meta name="description" content="Responde 3 preguntas y recibe tu bonificación."><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta property="og:title" content="Tu opinión tiene premio"><meta property="og:description" content="Responde 3 preguntas y recibe tu bonificación."><meta property="og:image" content="https://app.marketitech.com/icon-512.png">
+<meta name="theme-color" content="#a9c8e0"><link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://ejbvqateictyfycefjtc.supabase.co" crossorigin><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Encuesta de salida: el cliente llega con su enlace (encuesta/#CÓDIGO), responde sin iniciar sesión y recibe su cupón. Mismo estilo del portal. */
+:root{--tx:#14233f;--mu:#3d4d69;--ac:#fcc131;--bd:rgba(40,64,104,.25);color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{background:#dbe5ee}body{margin:0;min-height:100vh;color:var(--tx);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:-1;background:url(../paisaje-claro.jpg) center/cover}
+main{max-width:480px;margin:0 auto;padding:26px 18px 44px}
+.lgm{display:block;width:140px;aspect-ratio:720/111;margin-bottom:22px;background:linear-gradient(90deg,#100c0c 62.5%,#ffc01f 62.5%);-webkit-mask:url(../logo-forma.png) center/100% 100% no-repeat;mask:url(../logo-forma.png) center/100% 100% no-repeat}
+h1{font-size:24px;line-height:1.25;margin:0 0 4px;outline:0}p{margin:0}.m{color:var(--mu);font-size:15px}.c{text-align:center;margin-top:14px;font-size:14px}
+fieldset,.cd{border:0;min-width:0;margin:16px 0 0;padding:18px 16px;border-radius:8px;background:rgba(255,255,255,.9);box-shadow:0 0 0 1px rgba(40,64,104,.1),0 14px 34px -18px rgba(40,64,104,.45)}
+fieldset.falta{box-shadow:0 0 0 2px #b91c1c}.pq{font-size:14px;font-weight:600;color:var(--mu)}legend{padding:0;float:left;width:100%;font-size:18px;font-weight:700;line-height:1.3;margin-bottom:12px}legend .pq{display:block}legend+*{clear:both}
+.st{display:flex;justify-content:space-between}.st label{position:relative;flex:1;text-align:center;cursor:pointer;font-size:42px;line-height:1.15;color:#b9c5d3}.st label.on{color:var(--ac);-webkit-text-stroke:1px #a87400}.st input,.op input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.st input:focus-visible+span{outline:2px solid var(--tx);outline-offset:2px;border-radius:6px}
+.en{display:flex;justify-content:space-between;font-size:14px;color:var(--mu);margin-top:4px}
+.op{position:relative;display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 12px;margin-top:8px;border:1px solid var(--bd);border-radius:6px;background:#fff}.op i{flex:none;width:20px;height:20px;border:2px solid #7b8aa1;border-radius:50%}.op:has(:checked){border-color:var(--tx);box-shadow:inset 0 0 0 1px var(--tx);font-weight:600}.op :checked+i{border:6px solid var(--tx)}.op:has(:focus-visible){outline:2px solid var(--tx);outline-offset:2px}
+textarea{display:block;width:100%;min-height:110px;padding:10px 12px;font:inherit;color:inherit;border:1px solid #7b8aa1;border-radius:6px;background:#fff;resize:vertical}
+button{display:block;width:100%;min-height:50px;margin-top:16px;border:0;border-radius:6px;background:var(--ac);color:var(--tx);font:inherit;font-weight:700;line-height:1.3;cursor:pointer}button:hover{background:#f2b41b}button.w{background:#fff;box-shadow:inset 0 0 0 1px var(--bd);margin-top:10px}button.w:hover{background:#f1f5f9}button:disabled{opacity:.6;cursor:default}button:focus-visible,textarea:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
+.er{margin-top:14px;padding:10px 12px;border-radius:6px;background:#fdecec;color:#991b1b;font-size:15px}
+#cv img{display:block;width:100%;border-radius:8px;margin-top:16px}
+</style></head>
+<body><main><span class="lgm" role="img" aria-label="Marketitech"></span><div id="v" aria-live="polite"><p class="m">Cargando…</p></div></main>
+<script>
+const URLB='https://ejbvqateictyfycefjtc.supabase.co/rest/v1/rpc/',KEY='sb_publishable_lcFoyeo5pAL4sCb-x5OvUQ_IYSSCjMJ',$=s=>document.querySelector(s);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const T=location.hash.slice(1).trim(),VOLVER=['Un mejor precio','Que la cuenta falle menos','Una atención más rápida','Otra plataforma','Por ahora no la necesito'];
+addEventListener('hashchange',()=>location.reload());
+async function rpc(f,b){const r=await fetch(URLB+f,{method:'POST',headers:{apikey:KEY,'content-type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw new Error(r.status);return r.json()}
+const fd=d=>{const[y,m,x]=d.split('-');return `${x}/${m}/${y.slice(2)}`},mny=n=>'$'+String(Math.round(Number(n)||0)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const pon=h=>{$('#v').innerHTML=h;scrollTo(0,0);const t=$('h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}};
+const msg=(t,d,b='')=>pon(`<div class="cd" style="margin-top:0"><h1>${t}</h1><p class="m">${d}</p>${b}</div>`);
+async function abrir(){if(!T)return msg('Falta tu enlace','Abre la encuesta desde el mensaje que te enviamos.');
+ try{ver(await rpc('encuesta_ver',{t:T}))}catch(e){msg('No se pudo abrir','Revisa tu conexión a internet.','<button onclick="abrir()">Intentar de nuevo</button>')}}
+function ver(d){if(!d)return msg('Este enlace no existe','Revisa que esté completo o escríbenos y te enviamos otro.');
+ if(d.estado==='cerrada')return msg('Esta encuesta ya no está disponible','Si tienes dudas, escríbenos por el chat donde te atendemos.');
+ if(d.estado==='respondida')return cupon(d);
+ pon(`<h1>Hola${d.nombre?', '+esc(d.nombre):''}</h1><p class="m">Son 3 preguntas. Al terminar recibes tu bonificación.</p><form novalidate>
+ <fieldset id="q1"><legend><span class="pq">1 de 3</span>¿Cómo fue tu experiencia con nosotros?</legend><div class="st">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="x" value="${n}" aria-label="${n} de 5"><span>★</span></label>`).join('')}</div><div class="en"><span>Mala</span><span>Excelente</span></div></fieldset>
+ <fieldset id="q2"><legend><span class="pq">2 de 3</span>¿Qué te haría volver?</legend><div>${VOLVER.map(t=>`<label class="op"><input type="radio" name="v" value="${t}"><i></i>${t}</label>`).join('')}</div></fieldset>
+ <fieldset><legend><span class="pq">3 de 3 · Opcional</span><label for="mj">¿Qué podríamos mejorar?</label></legend><textarea id="mj" name="m" maxlength="600"></textarea></fieldset>
+ <p class="er" role="alert" hidden></p><button>Enviar y recibir mi bonificación</button><p class="m c">Tus respuestas solo las ve el equipo de Marketitech.</p></form>`);
+ const f=$('form'),er=$('.er');
+ f.onchange=e=>{if(e.target.name==='x')f.querySelectorAll('.st label').forEach((l,i)=>l.classList.toggle('on',i<Number(f.x.value)));const q=e.target.closest('fieldset');if(q)q.classList.remove('falta');if(!$('.falta'))er.hidden=true};
+ f.onsubmit=async e=>{e.preventDefault();const F=[!f.x.value&&'#q1',!f.v.value&&'#q2'].filter(Boolean);
+  if(F.length){F.forEach(q=>$(q).classList.add('falta'));er.textContent=F.length>1?'Faltan las preguntas 1 y 2.':`Falta la pregunta ${F[0][2]}.`;er.hidden=false;$(F[0]).scrollIntoView({behavior:'smooth',block:'center'});$(F[0]+' input').focus({preventScroll:true});return}
+  const b=f.querySelector('button');b.disabled=true;b.textContent='Enviando…';er.hidden=true;
+  try{ver(await rpc('encuesta_enviar',{t:T,p_experiencia:Number(f.x.value),p_volver:f.v.value,p_mejorar:f.m.value}))}
+  catch(x){b.disabled=false;b.textContent='Enviar y recibir mi bonificación';er.textContent='No se pudo enviar. Revisa tu conexión e inténtalo de nuevo; tus respuestas siguen aquí.';er.hidden=false}}}
+function cupon(d){const c=d.cupon,n=esc(d.nombre);if(!c||c.estado!=='disponible')return msg(`¡Gracias${n?', '+n:''}!`,!c||c.estado==='anulado'?'Ya recibimos tus respuestas. El cupón de esta encuesta ya no está disponible.':c.estado==='redimido'?`Ya usaste tu cupón <b>${esc(c.codigo)}</b>.`:`Tu cupón <b>${esc(c.codigo)}</b> venció el ${fd(c.vence)}.`);
+ const P=(c.plataformas||[]).join(', ');
+ pon(`<h1>¡Gracias${n?', '+n:''}!</h1><p class="m">Este es tu cupón. Úsalo una vez${c.uso==='nueva'?`, al comprar una suscripción nueva de ${P?esc(P):'cualquier plataforma'}`:P?' en '+esc(P):''}.</p><div id="cv"></div><button id="cc">Copiar código</button><button class="w" id="gi">Guardar imagen</button><p class="m c">Para usarlo, menciona el código en nuestro chat. Si abres este enlace otra vez, verás el mismo cupón.</p>`);
+ $('#cc').onclick=async e=>{const b=e.target;try{await navigator.clipboard.writeText(c.codigo)}catch(x){const a=document.createElement('textarea');a.value=c.codigo;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}b.textContent='✓ Código copiado';setTimeout(()=>b.textContent='Copiar código',2500)};
+ dibuja(d).then(k=>{const u=k.toDataURL('image/png');$('#cv').innerHTML=`<img src="${u}" alt="Cupón ${esc(c.codigo)}${c.vence?', válido hasta el '+fd(c.vence):''}">`;
+  k.toBlob(bl=>{const fi=new File([bl],`cupon-${c.codigo}.png`,{type:'image/png'});$('#gi').onclick=async()=>{
+   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[fi]})){try{await navigator.share({files:[fi]});return}catch(x){if(x.name==='AbortError')return}}
+   const l=document.createElement('a');l.href=URL.createObjectURL(bl);l.download=fi.name;document.body.appendChild(l);l.click();l.remove()}})})}
+// Misma imagen de los cupones de la app del equipo (odraw en acceso/index.html), sin los logos de plataforma
+async function dibuja(d){const c=d.cupon,W=1080,DY=730,k=document.createElement('canvas');k.width=k.height=W;const x=k.getContext('2d'),F='Inter,system-ui,sans-serif',MO='ui-monospace,SFMono-Regular,Menlo,monospace';
+ try{await Promise.all([500,600,700,800].map(w=>document.fonts.load(`${w} 40px Inter`)))}catch(e){}
+ const rr=(X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()},
+  fit=(t,mx,s,w,f=F)=>{x.font=`${w} ${s}px ${f}`;while(x.measureText(t).width>mx&&s>24){s-=2;x.font=`${w} ${s}px ${f}`}return s},tx=(t,y,co)=>{x.fillStyle=co;x.fillText(t,W/2,y)};
+ x.fillStyle='#fcc131';x.fillRect(0,0,W,W);x.fillStyle='#fff';rr(70,70,W-140,W-140,48);x.fill();x.fillStyle='#fcc131';[70,W-70].forEach(a=>{x.beginPath();x.arc(a,DY,38,0,7);x.fill()});
+ x.setLineDash([14,12]);x.strokeStyle='#e5e7eb';x.lineWidth=4;x.beginPath();x.moveTo(130,DY);x.lineTo(W-130,DY);x.stroke();x.setLineDash([]);
+ const lg=await new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>r(null);i.src='../logo.png'});if(lg)x.drawImage(lg,(W-230)/2,112,230,230*lg.height/lg.width);
+ x.textAlign='center';x.font=`500 34px ${F}`;tx(d.nombre?`¡${d.nombre}, esta oferta es para ti!`:'¡Esta oferta es para ti!',222,'#6b7280');
+ const n=Number(c.beneficio)||0,B=c.tipo==='porcentaje'?[n+'%','DE DESCUENTO']:c.tipo==='dias'?[String(n),n===1?'DÍA GRATIS':'DÍAS GRATIS']:c.tipo==='regalo'?[c.detalle||'Regalo','']:[mny(n),'DE DESCUENTO'],P=(c.plataformas||[]).join(', ');
+ const s=fit(B[0],W-220,240,800);tx(B[0],400+s*.39,'#141414');fit(B[1],W-240,64,700);tx(B[1],400+s*.39+90,'#374151');if(P){fit('En '+P,W-260,40,600);tx('En '+P,660,'#374151')}
+ x.font=`600 28px ${F}`;tx('TU CÓDIGO',DY+62,'#6b7280');x.font=`700 72px ${MO}`;const cw=Math.min(W-240,x.measureText(c.codigo).width+90);
+ x.fillStyle='#fff7e0';rr((W-cw)/2,DY+84,cw,116,22);x.fill();x.setLineDash([16,10]);x.strokeStyle='#ebb32e';x.lineWidth=5;rr((W-cw)/2,DY+84,cw,116,22);x.stroke();x.setLineDash([]);
+ fit(c.codigo,cw-60,72,700,MO);tx(c.codigo,DY+166,'#141414');if(c.vence){x.font=`500 28px ${F}`;tx('Válido hasta el '+fd(c.vence),DY+244,'#4b5563')}return k}
+abrir();
+</script></body></html>
