@@ -1857,6 +1857,7 @@ let NTF='todas';
 // Novedades de cada versión publicada: al publicar un cambio, agrega arriba una entrada (fecha aaaa-mm-dd, título y cambios en español sencillo).
 // Cada entrada sale como notificación "Actualización" durante 30 días, hasta que la persona la archive.
 const VERSIONES=[   // d:1 = la novedad solo le sale al dueño
+ {f:'2027-01-01',t:'Encuesta: la bonificación es sorpresa',c:['La imagen que acompaña la encuesta ya no muestra el valor: invita a responder y habla de una bonificación sorpresa. El cliente descubre cuánto es al terminar, con su cupón.']},
  {f:'2027-01-01',t:'Un solo mensaje de acceso al Portal',c:['En Usuarios → Portal, Copiar mensaje y Restablecer ahora copian el mismo mensaje que sale al registrar un pago.','Se cambia en un solo lugar: Configuración → Ingresos. En Configuración → Portal ves cómo queda.']},
  {f:'2027-01-01',t:'Guía de HBO sin código de ejemplo',c:['La imagen para el cliente ya no muestra números, para que nadie escriba un código que no es el suyo. Ahora dice Aquí verás tu código.']},
  {f:'2027-01-01',t:'Incidencias: nueva imagen para HBO',c:['El problema Suscríbete para seguir disfrutando, de HBO, trae una guía de 4 pasos con el aviso real, lista para copiar y enviar por WhatsApp.','La imagen y el mensaje dicen Estoy de viaje o Estoy en casa, en ese orden.','Puedes cambiar la imagen y el mensaje en Configuración → Incidencias → HBO.']},
@@ -4812,7 +4813,7 @@ async function encrea(r,dp){const a=enapl(r,dp);if(!a||!a.o)return a;
  if(error||!data||!data[0])return{no:'No se pudo crear el enlace de la encuesta: '+emsg(error||{})};nloc('encuestas',data);return{e:data[0]}}
 const enx=e=>({o:byId(D.ofertas||[],e.oferta_id)||{},c:byId(D.clientes,e.cliente_id)||{}});
 // Segundo mensaje en la ventana de la cancelación: imagen, texto y enlace
-function enbox({e}){const{o,c}=enx(e);return `<div class="enb"><b class="ent">2. Envíale la encuesta con su bonificación</b><p class="mu">Era su última suscripción y no tiene deudas. Al terminarla recibe: ${esc(olow(obn(o)))}.</p>
+function enbox({e}){const{o,c}=enx(e);return `<div class="enb"><b class="ent">2. Envíale la encuesta con su bonificación</b><p class="mu">Era su última suscripción y no tiene deudas. Al terminarla descubre su bonificación: ${esc(olow(obn(o)))}.</p>
  <div class="eng"><div class="eni"><span class="spn"></span></div><div><textarea readonly class="cmsg" aria-label="Texto de la encuesta">${esc(otxt(o,c,null,e))}</textarea><div class="enc"><button type="button" class="g" onclick="enci('${e.id}',this)">Copiar imagen</button><button type="button" class="g" onclick="enct('${e.id}',this)">Copiar texto</button></div></div></div></div>`}
 function enimg(g,{e}){const{o,c}=enx(e);odraw(o,c,null,1).then(cv=>{const i=g.querySelector('.eni');if(i)i.innerHTML=`<img src="${cv.toDataURL('image/png')}" alt="Imagen de la encuesta">`})
  setTimeout(()=>{const t=g.querySelector('.enb .cmsg');if(t)t.style.height=t.scrollHeight+4+'px'},0)}
@@ -4935,16 +4936,20 @@ async function odraw(o,c,u,en){const W=1080,H=1080,cv=document.createElement('ca
  const lg=await ologo();if(lg){const w=290,h=w*lg.height/lg.width;x.drawImage(lg,(W-w)/2,110,w,h)}
  x.textAlign='center';x.fillStyle='#6b7280';x.font=`500 34px ${F}`;x.fillText(en?(ONM(c)?`¡${ONM(c)}, tu opinión tiene premio!`:'¡Tu opinión tiene premio!'):ONM(c)?`¡${ONM(c)}, esta oferta es para ti!`:'¡Esta oferta es para ti!',W/2,222);
  // Logo(s) de la plataforma, grandes; si no hay logo, el nombre en una pastilla de su color
- const cpl=ocpl(o),P=[];for(const id of cpl){const im=await plimg((D.plataformas.find(p=>p.id===id)||{}).logo);P.push({id,im})}
+ const cpl=en?[]:ocpl(o),P=[];for(const id of cpl){const im=await plimg((D.plataformas.find(p=>p.id===id)||{}).logo);P.push({id,im})}
  let top=252;if(P.length){const n=P.length,MW=(n>1?760/n-20:720),MH=n>1?110:130,G=40;x.font=`800 ${n>1?44:64}px ${F}`;
   const S=P.map(p=>{if(p.im){const k=Math.min(MW/p.im.width,MH/p.im.height);return{...p,w:p.im.width*k,h:p.im.height*k}}const t=pn(p.id);return{...p,t,w:Math.min(MW,x.measureText(t).width+(n>1?56:80)),h:n>1?80:110}});
   const tw=S.reduce((a,p)=>a+p.w,0)+G*(S.length-1);let X0=(W-tw)/2;const cy=top+MH/2;
   for(const p of S){if(p.im)x.drawImage(p.im,X0,cy-p.h/2,p.w,p.h);else{x.fillStyle=pcol(p.id);rr(X0,cy-p.h/2,p.w,p.h,p.h/2);x.fill();x.fillStyle='#fff';fit(p.t,p.w-40,n>1?44:64,800);x.textBaseline='middle';x.fillText(p.t,X0+p.w/2,cy+2);x.textBaseline='alphabetic'}X0+=p.w+G}
   top+=MH+36}
  // El descuento: el número grande y la palabra debajo
- const n=Number(o.beneficio)||0,rg=o.beneficio_tipo==='regalo',B=rg?null:o.beneficio_tipo==='porcentaje'?[`${n}%`,'de descuento']:o.beneficio_tipo==='dias'?[String(n),n===1?'día gratis':'días gratis']:[mpl(n),'de descuento'];if(B&&o.es_cambio)B[1]+=' al cambiar de suscripción';if(B&&en)B[1]+=' para regresar';
+ const n=Number(o.beneficio)||0,rg=o.beneficio_tipo==='regalo',B=rg?null:o.beneficio_tipo==='porcentaje'?[`${n}%`,'de descuento']:o.beneficio_tipo==='dias'?[String(n),n===1?'día gratis':'días gratis']:[mpl(n),'de descuento'];if(B&&o.es_cambio)B[1]+=' al cambiar de suscripción';
  const room=DY-30-top;x.fillStyle='#141414';
- if(B){const big=Math.min(P.length?200:240,room*.68),s1=fit(B[0],W-220,big,800);const s2=Math.round(Math.min(64,s1*.36));
+ // Encuesta: un regalo cerrado. El valor no se revela hasta que el cliente termina
+ if(en){const gx=W/2,gy=270;x.fillStyle='#fcc131';rr(gx-95,gy+92,190,120,16);x.fill();rr(gx-112,gy+46,224,56,14);x.fill();x.fillStyle='#141414';x.fillRect(gx-15,gy+46,30,166);x.strokeStyle='#141414';x.lineWidth=14;x.lineJoin='round';
+  for(const d of[-1,1]){x.beginPath();x.moveTo(gx,gy+44);x.bezierCurveTo(gx+d*26,gy-22,gx+d*92,gy-22,gx+d*82,gy+18);x.bezierCurveTo(gx+d*76,gy+44,gx+d*36,gy+44,gx,gy+44);x.stroke()}
+  x.fillStyle='#141414';fit('Una bonificación',W-240,104,800);x.fillText('Una bonificación',W/2,592);x.fillStyle='#374151';x.font=`700 46px ${F}`;x.fillText('SORPRESA PARA TI',W/2,660)}
+ else if(B){const big=Math.min(P.length?200:240,room*.68),s1=fit(B[0],W-220,big,800);const s2=Math.round(Math.min(64,s1*.36));
   const y1=top+(room-(s1*.78+18+s2))/2+s1*.78;x.fillStyle='#141414';x.fillText(B[0],W/2,y1);x.fillStyle='#374151';fit(B[1].toUpperCase(),W-240,s2,700);x.fillText(B[1].toUpperCase(),W/2,y1+18+s2)}
  else{const t=obn(o),ws=t.split(' '),R=[];x.font=`800 76px ${F}`;let l='';for(const w of ws){const q=l?l+' '+w:w;if(x.measureText(q).width>W-260&&l){R.push(l);l=w}else l=q}R.push(l);
   const k=Math.min(R.length,3),sz=k>2?60:k>1?70:84,gp=sz+12,y0=top+(room-(k*gp))/2+sz*.8;R.slice(0,3).forEach((r,i)=>{fit(r,W-240,sz,800);x.fillText(r,W/2,y0+i*gp)})}
@@ -6341,7 +6346,7 @@ const GUIA=[
   ["Devolver un saldo usado","Elimina el ingreso donde se usó y el saldo vuelve a quedar disponible."],
   ["Anular","En la columna Estado. Deja de ofrecerse y puedes reactivarlo. Si el cliente sigue con su suscripción, marca mejor su cancelación como Recuperada."]]},
  {ic:"ofertas",t:"Ofertas",d:"Cupones según las condiciones de cada cliente.",p:[
-  ["Encuesta al cancelar","Cuando un cliente sin deudas cancela su última suscripción, la ventana de la cancelación trae un segundo mensaje con imagen y un enlace propio a una encuesta de 3 preguntas. Al terminarla recibe su cupón ahí mismo. Cada enlace se responde una sola vez. Si la cancelación queda Recuperada, el cupón se anula."],
+  ["Encuesta al cancelar","Cuando un cliente sin deudas cancela su última suscripción, la ventana de la cancelación trae un segundo mensaje con imagen y un enlace propio a una encuesta de 3 preguntas. La imagen habla de una bonificación sorpresa, sin decir el valor. Al terminarla recibe su cupón ahí mismo. Cada enlace se responde una sola vez. Si la cancelación queda Recuperada, el cupón se anula."],
   ["Encuestas","En esta pestaña ves la calificación, qué haría volver a cada cliente, qué mejorar y si ya usó su cupón. Si aún no responde, copia otra vez la imagen y el texto. Para cambiar el texto, el valor o los días, edita la oferta que se da Al terminar la encuesta."],
   ["Dar un cupón","En Dar cupón busca a la persona. Cada oferta muestra con ✓ lo que cumple y con ✕ lo que le falta. Dar cupón crea un código de un solo uso, con imagen y texto para enviar."],
   ["¿En qué va el cliente?","En Dar cupón marca Podría irse cuando lo notes dudando, aunque no haya pedido cancelar: habilita las ofertas para retenerlo. Pidió cancelar sale solo si tiene una cancelación Por cancelar; si lo tocas, te lleva a registrarla. Marcar no cancela nada."],
